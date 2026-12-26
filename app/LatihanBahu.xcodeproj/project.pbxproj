@@ -1,0 +1,946 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		8E7F5BE930DFE48A00262D34 /* LatihanBahu Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 8E7F5BE830DFE48A00262D34 /* LatihanBahu Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		8E7F5BD530DFE48A00262D34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8E7F5BBF30DFE48800262D34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8E7F5BC630DFE48800262D34;
+			remoteInfo = LatihanBahu;
+		};
+		8E7F5BDF30DFE48A00262D34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8E7F5BBF30DFE48800262D34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8E7F5BC630DFE48800262D34;
+			remoteInfo = LatihanBahu;
+		};
+		8E7F5BEA30DFE48A00262D34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8E7F5BBF30DFE48800262D34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8E7F5BE730DFE48A00262D34;
+			remoteInfo = "LatihanBahu Watch App";
+		};
+		8E7F5BF830DFE48B00262D34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8E7F5BBF30DFE48800262D34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8E7F5BE730DFE48A00262D34;
+			remoteInfo = "LatihanBahu Watch App";
+		};
+		8E7F5C0230DFE48B00262D34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8E7F5BBF30DFE48800262D34 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8E7F5BE730DFE48A00262D34;
+			remoteInfo = "LatihanBahu Watch App";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		8E7F5C0C30DFE48B00262D34 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolder = Product;
+			files = (
+				8E7F5BE930DFE48A00262D34 /* LatihanBahu Watch App.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		8E7F5BC730DFE48800262D34 /* LatihanBahu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LatihanBahu.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E7F5BD430DFE48A00262D34 /* LatihanBahuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LatihanBahuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E7F5BDE30DFE48A00262D34 /* LatihanBahuUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LatihanBahuUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E7F5BE830DFE48A00262D34 /* LatihanBahu Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "LatihanBahu Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E7F5BF730DFE48B00262D34 /* LatihanBahu Watch AppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "LatihanBahu Watch AppTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8E7F5C0130DFE48B00262D34 /* LatihanBahu Watch AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "LatihanBahu Watch AppUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		8E7F5BC930DFE48800262D34 /* LatihanBahu */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LatihanBahu;
+			sourceTree = "<group>";
+		};
+		8E7F5BD730DFE48A00262D34 /* LatihanBahuTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LatihanBahuTests;
+			sourceTree = "<group>";
+		};
+		8E7F5BE130DFE48A00262D34 /* LatihanBahuUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LatihanBahuUITests;
+			sourceTree = "<group>";
+		};
+		8E7F5BEC30DFE48A00262D34 /* LatihanBahu Watch App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "LatihanBahu Watch App";
+			sourceTree = "<group>";
+		};
+		8E7F5BFA30DFE48B00262D34 /* LatihanBahu Watch AppTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "LatihanBahu Watch AppTests";
+			sourceTree = "<group>";
+		};
+		8E7F5C0430DFE48B00262D34 /* LatihanBahu Watch AppUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "LatihanBahu Watch AppUITests";
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8E7F5BC430DFE48800262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BD130DFE48A00262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BDB30DFE48A00262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BE530DFE48A00262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BF430DFE48B00262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BFE30DFE48B00262D34 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		8E7F5BBE30DFE48800262D34 = {
+			isa = PBXGroup;
+			children = (
+				8E7F5BC930DFE48800262D34 /* LatihanBahu */,
+				8E7F5BD730DFE48A00262D34 /* LatihanBahuTests */,
+				8E7F5BE130DFE48A00262D34 /* LatihanBahuUITests */,
+				8E7F5BEC30DFE48A00262D34 /* LatihanBahu Watch App */,
+				8E7F5BFA30DFE48B00262D34 /* LatihanBahu Watch AppTests */,
+				8E7F5C0430DFE48B00262D34 /* LatihanBahu Watch AppUITests */,
+				8E7F5BC830DFE48800262D34 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8E7F5BC830DFE48800262D34 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8E7F5BC730DFE48800262D34 /* LatihanBahu.app */,
+				8E7F5BD430DFE48A00262D34 /* LatihanBahuTests.xctest */,
+				8E7F5BDE30DFE48A00262D34 /* LatihanBahuUITests.xctest */,
+				8E7F5BE830DFE48A00262D34 /* LatihanBahu Watch App.app */,
+				8E7F5BF730DFE48B00262D34 /* LatihanBahu Watch AppTests.xctest */,
+				8E7F5C0130DFE48B00262D34 /* LatihanBahu Watch AppUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		8E7F5BC630DFE48800262D34 /* LatihanBahu */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5C0D30DFE48B00262D34 /* Build configuration list for PBXNativeTarget "LatihanBahu" */;
+			buildPhases = (
+				8E7F5BC330DFE48800262D34 /* Sources */,
+				8E7F5BC430DFE48800262D34 /* Frameworks */,
+				8E7F5BC530DFE48800262D34 /* Resources */,
+				8E7F5C0C30DFE48B00262D34 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8E7F5BEB30DFE48A00262D34 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8E7F5BC930DFE48800262D34 /* LatihanBahu */,
+			);
+			name = LatihanBahu;
+			productName = LatihanBahu;
+			productReference = 8E7F5BC730DFE48800262D34 /* LatihanBahu.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8E7F5BD330DFE48A00262D34 /* LatihanBahuTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5C1030DFE48B00262D34 /* Build configuration list for PBXNativeTarget "LatihanBahuTests" */;
+			buildPhases = (
+				8E7F5BD030DFE48A00262D34 /* Sources */,
+				8E7F5BD130DFE48A00262D34 /* Frameworks */,
+				8E7F5BD230DFE48A00262D34 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8E7F5BD630DFE48A00262D34 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8E7F5BD730DFE48A00262D34 /* LatihanBahuTests */,
+			);
+			name = LatihanBahuTests;
+			productName = LatihanBahuTests;
+			productReference = 8E7F5BD430DFE48A00262D34 /* LatihanBahuTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		8E7F5BDD30DFE48A00262D34 /* LatihanBahuUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5C1330DFE48B00262D34 /* Build configuration list for PBXNativeTarget "LatihanBahuUITests" */;
+			buildPhases = (
+				8E7F5BDA30DFE48A00262D34 /* Sources */,
+				8E7F5BDB30DFE48A00262D34 /* Frameworks */,
+				8E7F5BDC30DFE48A00262D34 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8E7F5BE030DFE48A00262D34 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8E7F5BE130DFE48A00262D34 /* LatihanBahuUITests */,
+			);
+			name = LatihanBahuUITests;
+			productName = LatihanBahuUITests;
+			productReference = 8E7F5BDE30DFE48A00262D34 /* LatihanBahuUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		8E7F5BE730DFE48A00262D34 /* LatihanBahu Watch App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5C0930DFE48B00262D34 /* Build configuration list for PBXNativeTarget "LatihanBahu Watch App" */;
+			buildPhases = (
+				8E7F5BE430DFE48A00262D34 /* Sources */,
+				8E7F5BE530DFE48A00262D34 /* Frameworks */,
+				8E7F5BE630DFE48A00262D34 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				8E7F5BEC30DFE48A00262D34 /* LatihanBahu Watch App */,
+			);
+			name = "LatihanBahu Watch App";
+			productName = "LatihanBahu Watch App";
+			productReference = 8E7F5BE830DFE48A00262D34 /* LatihanBahu Watch App.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8E7F5BF630DFE48B00262D34 /* LatihanBahu Watch AppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5C1630DFE48B00262D34 /* Build configuration list for PBXNativeTarget "LatihanBahu Watch AppTests" */;
+			buildPhases = (
+				8E7F5BF330DFE48B00262D34 /* Sources */,
+				8E7F5BF430DFE48B00262D34 /* Frameworks */,
+				8E7F5BF530DFE48B00262D34 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8E7F5BF930DFE48B00262D34 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8E7F5BFA30DFE48B00262D34 /* LatihanBahu Watch AppTests */,
+			);
+			name = "LatihanBahu Watch AppTests";
+			productName = "LatihanBahu Watch AppTests";
+			productReference = 8E7F5BF730DFE48B00262D34 /* LatihanBahu Watch AppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		8E7F5C0030DFE48B00262D34 /* LatihanBahu Watch AppUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7F5C1930DFE48B00262D34 /* Build configuration list for PBXNativeTarget "LatihanBahu Watch AppUITests" */;
+			buildPhases = (
+				8E7F5BFD30DFE48B00262D34 /* Sources */,
+				8E7F5BFE30DFE48B00262D34 /* Frameworks */,
+				8E7F5BFF30DFE48B00262D34 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8E7F5C0330DFE48B00262D34 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				8E7F5C0430DFE48B00262D34 /* LatihanBahu Watch AppUITests */,
+			);
+			name = "LatihanBahu Watch AppUITests";
+			productName = "LatihanBahu Watch AppUITests";
+			productReference = 8E7F5C0130DFE48B00262D34 /* LatihanBahu Watch AppUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8E7F5BBF30DFE48800262D34 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					8E7F5BC630DFE48800262D34 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					8E7F5BD330DFE48A00262D34 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 8E7F5BC630DFE48800262D34;
+					};
+					8E7F5BDD30DFE48A00262D34 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 8E7F5BC630DFE48800262D34;
+					};
+					8E7F5BE730DFE48A00262D34 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					8E7F5BF630DFE48B00262D34 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 8E7F5BE730DFE48A00262D34;
+					};
+					8E7F5C0030DFE48B00262D34 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 8E7F5BE730DFE48A00262D34;
+					};
+				};
+			};
+			buildConfigurationList = 8E7F5BC230DFE48800262D34 /* Build configuration list for PBXProject "LatihanBahu" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 8E7F5BBE30DFE48800262D34;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8E7F5BC830DFE48800262D34 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8E7F5BC630DFE48800262D34 /* LatihanBahu */,
+				8E7F5BD330DFE48A00262D34 /* LatihanBahuTests */,
+				8E7F5BDD30DFE48A00262D34 /* LatihanBahuUITests */,
+				8E7F5BE730DFE48A00262D34 /* LatihanBahu Watch App */,
+				8E7F5BF630DFE48B00262D34 /* LatihanBahu Watch AppTests */,
+				8E7F5C0030DFE48B00262D34 /* LatihanBahu Watch AppUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8E7F5BC530DFE48800262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BD230DFE48A00262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BDC30DFE48A00262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BE630DFE48A00262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BF530DFE48B00262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BFF30DFE48B00262D34 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8E7F5BC330DFE48800262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BD030DFE48A00262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BDA30DFE48A00262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BE430DFE48A00262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BF330DFE48B00262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		8E7F5BFD30DFE48B00262D34 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8E7F5BD630DFE48A00262D34 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8E7F5BC630DFE48800262D34 /* LatihanBahu */;
+			targetProxy = 8E7F5BD530DFE48A00262D34 /* PBXContainerItemProxy */;
+		};
+		8E7F5BE030DFE48A00262D34 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8E7F5BC630DFE48800262D34 /* LatihanBahu */;
+			targetProxy = 8E7F5BDF30DFE48A00262D34 /* PBXContainerItemProxy */;
+		};
+		8E7F5BEB30DFE48A00262D34 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8E7F5BE730DFE48A00262D34 /* LatihanBahu Watch App */;
+			targetProxy = 8E7F5BEA30DFE48A00262D34 /* PBXContainerItemProxy */;
+		};
+		8E7F5BF930DFE48B00262D34 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8E7F5BE730DFE48A00262D34 /* LatihanBahu Watch App */;
+			targetProxy = 8E7F5BF830DFE48B00262D34 /* PBXContainerItemProxy */;
+		};
+		8E7F5C0330DFE48B00262D34 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8E7F5BE730DFE48A00262D34 /* LatihanBahu Watch App */;
+			targetProxy = 8E7F5C0230DFE48B00262D34 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		8E7F5C0730DFE48B00262D34 /* Debug configuration for PBXProject "LatihanBahu" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		8E7F5C0830DFE48B00262D34 /* Release configuration for PBXProject "LatihanBahu" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		8E7F5C0A30DFE48B00262D34 /* Debug configuration for PBXNativeTarget "LatihanBahu Watch App" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BLN53B2375;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = LatihanBahu;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.dikibar.LatihanBahu;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				INFOPLIST_FILE = "Watch-Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = com.dikibar.LatihanBahu.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		8E7F5C0B30DFE48B00262D34 /* Release configuration for PBXNativeTarget "LatihanBahu Watch App" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BLN53B2375;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = LatihanBahu;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.dikibar.LatihanBahu;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				INFOPLIST_FILE = "Watch-Info.plist";
+				PRODUCT_BUNDLE_IDENTIFIER = com.dikibar.LatihanBahu.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		8E7F5C0E30DFE48B00262D34 /* Debug configuration for PBXNativeTarget "LatihanBahu" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BLN53B2375;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = LatihanBahu;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dikibar.LatihanBahu;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8E7F5C0F30DFE48B00262D34 /* Release configuration for PBXNativeTarget "LatihanBahu" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BLN53B2375;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = LatihanBahu;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dikibar.LatihanBahu;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		8E7F5C1130DFE48B00262D34 /* Debug configuration for PBXNativeTarget "LatihanBahuTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BLN53B2375;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dikibar.LatihanBahuTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LatihanBahu.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LatihanBahu";
+			};
+			name = Debug;
+		};
+		8E7F5C1230DFE48B00262D34 /* Release configuration for PBXNativeTarget "LatihanBahuTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BLN53B2375;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dikibar.LatihanBahuTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LatihanBahu.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LatihanBahu";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		8E7F5C1430DFE48B00262D34 /* Debug configuration for PBXNativeTarget "LatihanBahuUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BLN53B2375;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dikibar.LatihanBahuUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LatihanBahu;
+			};
+			name = Debug;
+		};
+		8E7F5C1530DFE48B00262D34 /* Release configuration for PBXNativeTarget "LatihanBahuUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BLN53B2375;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dikibar.LatihanBahuUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = LatihanBahu;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		8E7F5C1730DFE48B00262D34 /* Debug configuration for PBXNativeTarget "LatihanBahu Watch AppTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BLN53B2375;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.dikibar.LatihanBahu-Watch-AppTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LatihanBahu Watch App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LatihanBahu Watch App";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		8E7F5C1830DFE48B00262D34 /* Release configuration for PBXNativeTarget "LatihanBahu Watch AppTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BLN53B2375;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.dikibar.LatihanBahu-Watch-AppTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LatihanBahu Watch App.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LatihanBahu Watch App";
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		8E7F5C1A30DFE48B00262D34 /* Debug configuration for PBXNativeTarget "LatihanBahu Watch AppUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BLN53B2375;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.dikibar.LatihanBahu-Watch-AppUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = "LatihanBahu Watch App";
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		8E7F5C1B30DFE48B00262D34 /* Release configuration for PBXNativeTarget "LatihanBahu Watch AppUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = BLN53B2375;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.dikibar.LatihanBahu-Watch-AppUITests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = "LatihanBahu Watch App";
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8E7F5BC230DFE48800262D34 /* Build configuration list for PBXProject "LatihanBahu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5C0730DFE48B00262D34 /* Debug configuration for PBXProject "LatihanBahu" */,
+				8E7F5C0830DFE48B00262D34 /* Release configuration for PBXProject "LatihanBahu" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5C0930DFE48B00262D34 /* Build configuration list for PBXNativeTarget "LatihanBahu Watch App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5C0A30DFE48B00262D34 /* Debug configuration for PBXNativeTarget "LatihanBahu Watch App" */,
+				8E7F5C0B30DFE48B00262D34 /* Release configuration for PBXNativeTarget "LatihanBahu Watch App" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5C0D30DFE48B00262D34 /* Build configuration list for PBXNativeTarget "LatihanBahu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5C0E30DFE48B00262D34 /* Debug configuration for PBXNativeTarget "LatihanBahu" */,
+				8E7F5C0F30DFE48B00262D34 /* Release configuration for PBXNativeTarget "LatihanBahu" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5C1030DFE48B00262D34 /* Build configuration list for PBXNativeTarget "LatihanBahuTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5C1130DFE48B00262D34 /* Debug configuration for PBXNativeTarget "LatihanBahuTests" */,
+				8E7F5C1230DFE48B00262D34 /* Release configuration for PBXNativeTarget "LatihanBahuTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5C1330DFE48B00262D34 /* Build configuration list for PBXNativeTarget "LatihanBahuUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5C1430DFE48B00262D34 /* Debug configuration for PBXNativeTarget "LatihanBahuUITests" */,
+				8E7F5C1530DFE48B00262D34 /* Release configuration for PBXNativeTarget "LatihanBahuUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5C1630DFE48B00262D34 /* Build configuration list for PBXNativeTarget "LatihanBahu Watch AppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5C1730DFE48B00262D34 /* Debug configuration for PBXNativeTarget "LatihanBahu Watch AppTests" */,
+				8E7F5C1830DFE48B00262D34 /* Release configuration for PBXNativeTarget "LatihanBahu Watch AppTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		8E7F5C1930DFE48B00262D34 /* Build configuration list for PBXNativeTarget "LatihanBahu Watch AppUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8E7F5C1A30DFE48B00262D34 /* Debug configuration for PBXNativeTarget "LatihanBahu Watch AppUITests" */,
+				8E7F5C1B30DFE48B00262D34 /* Release configuration for PBXNativeTarget "LatihanBahu Watch AppUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8E7F5BBF30DFE48800262D34 /* Project object */;
+	validationLevel = 1;
+}
