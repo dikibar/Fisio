@@ -1,0 +1,10 @@
+.DS_Store
+.venv/
+__pycache__/
+# Recordings: third-party licences and participant privacy. See data/README.md
+data/raw/
+# Rebuilt by ml/cnn.py
+models/
+xcuserdata/
+DerivedData/
+build/
