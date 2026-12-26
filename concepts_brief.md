@@ -73,7 +73,9 @@ Angka ini usulan awal, belum disetujui fisioterapis.
 
 ## Key Decisions & Staging for Next Steps
 
-1. **D01:** buktikan sensor 50 Hz di jam asli, termasuk saat layar mati. Belum dilakukan.
+Urutan kerja ada di [tiket.md](tiket.md).
+
+1. **S1 (dulu D01):** buktikan sensor 50 Hz di jam asli, termasuk saat layar mati. Belum dilakukan.
 2. **Protokol rekaman perlu diubah sebelum merekam.** [Protokol](protokol_rekaman.md) saat ini hanya punya 2 set benar per hari (`ref` dan `good`). Untuk menguji 1 sampai 3 set acuan, sesi 1 butuh 3 set `ref`, lalu diuji dengan set sesi 2. Tambahannya 2 set per latihan; fisioterapis perlu menyetujui bebannya.
 3. **Terbuka:** fisioterapis yang memeriksa tiga latihan dan contoh perubahan geraknya.
 4. **Tenggat:** Portfolio Clinic 14 dan 19 Januari 2027; pendaftaran 1 Februari 2027.

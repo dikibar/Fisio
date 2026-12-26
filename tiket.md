@@ -1,0 +1,176 @@
+# Tiket: AI/ML dan Swift
+
+Tanggal: 26 Desember 2026. Batas pendaftaran: 1 Februari 2027.
+Sumber: [PRD](PRD.md), [brief konsep](concepts_brief.md), [protokol rekaman](protokol_rekaman.md).
+Tiket ini menggantikan nomor D01–D10; padanannya ada di kolom "Asal".
+
+## Risiko jadwal
+
+1. **Swift menahan AI/ML.** Data sendiri baru bisa direkam setelah S1, S2, dan S3 selesai. Terlambat satu hari di sana berarti rekaman mundur satu hari.
+2. **Rekaman perlu dua hari berbeda per orang.** Ini tidak bisa dipercepat dengan bekerja lebih lama.
+3. **M1 dan M2 bisa dikerjakan sekarang**, tanpa jam dan tanpa peserta.
+
+Jalur terpanjang: `S1 → S2 → S3 → M4 → M5 → M6 → S5 → S7 → S8`
+
+## Ringkasan
+
+| Tiket | Isi | Bergantung pada | Target | Asal |
+|---|---|---|---|---|
+| **M1** | Penghitung repetisi langsung (Python) | – | 30 Des | D03 |
+| **M2** | Batas pribadi dari set acuan | – | 31 Des | D07 |
+| **M3** | Fisioterapis, wawancara, dan revisi protokol | – | 1 Jan | D05 |
+| **M4** | Pembaca data sendiri dan pilot satu orang | S3 | 3 Jan | D06 |
+| **M5** | Rekam 6–8 peserta, dua hari | M3, M4 | 10 Jan | D06 |
+| **M6** | Uji akhir dan pilihan metode | M1, M2, M5 | 13 Jan | D07, D09 |
+| **M7** | Analisis kegagalan dan halaman portofolio | M6 | 29 Jan | D10 |
+| **S1** | Bukti sensor 50 Hz di jam asli | – | 28 Des | D01 |
+| **S2** | Perekam di Watch | S1 | 30 Des | D04 |
+| **S3** | Kirim rekaman ke iPhone lalu ke Mac | S2 | 1 Jan | D04 |
+| **S4** | Penghitung repetisi langsung di Watch | M1, S2 | 14 Jan | D02, D03 |
+| **S5** | Rekam acuan dan bandingkan | M6, S4 | 19 Jan | D03, D08 |
+| **S6** | Riwayat di iPhone | S3, S4 | 22 Jan | – |
+| **S7** | Kondisi gagal, baterai, dan kecepatan | S5 | 24 Jan | D02, D08 |
+| **S8** | Video demo dan README | S7, M6 | 29 Jan | D10 |
+
+Target adalah batas akhir, disusun dari jadwal PRD untuk satu orang. Clinic 14 Jan memakai hasil M6 dan S4. Clinic 19 Jan memakai S5.
+
+---
+
+## Bagian 1: AI/ML
+
+### M1 · Penghitung repetisi langsung
+Penghitung sekarang membaca seluruh set sekaligus. Jam hanya punya data yang sudah lewat.
+
+- [ ] Memproses sampel satu per satu, tanpa melihat data berikutnya.
+- [ ] Diuji pada 280 set SPAR; selisih maksimal 1 pada minimal 90% set.
+- [ ] Hitungan bertambah paling lambat 2 detik setelah repetisi selesai.
+- [ ] Hasil per latihan dilaporkan, terutama tiga latihan versi 1.
+- [ ] Menghasilkan contoh sinyal buatan beserta hitungan yang diharapkan, untuk uji S4.
+
+**Risiko:** angka 90% yang ada berasal dari versi yang melihat seluruh set. Versi langsung bisa lebih rendah.
+
+### M2 · Batas pribadi dari set acuan
+Satu batas untuk semua latihan gagal: 76% gerakan benar pada latihan SQZ ditegur.
+
+- [ ] Batas dihitung dari variasi di dalam set acuan orang itu sendiri, tanpa contoh gerakan salah.
+- [ ] Diuji pada PHYTMO dengan orang yang terpisah, dibandingkan dengan hasil `ml/transfer.py`.
+- [ ] Salah tegur dan gerakan salah yang tertangkap dilaporkan untuk tiap latihan.
+- [ ] Kode siap menerima 1, 2, atau 3 set acuan untuk M6.
+
+**Risiko:** variasi di dalam satu set bisa lebih kecil daripada variasi antarhari. PHYTMO tidak bisa membuktikan hal itu; M6 yang bisa.
+
+### M3 · Fisioterapis, wawancara, dan revisi protokol
+Tiket ini perlu dikerjakan oleh Anda, bukan kode.
+
+- [ ] Fisioterapis memeriksa tiga latihan, contoh perubahan gerak, dan tambahan beban.
+- [ ] Sesi 1 memuat 3 set acuan per latihan, bila disetujui.
+- [ ] Bicara dengan 3 orang yang pernah menjalani fisioterapi; catatan tanpa nama.
+- [ ] 6–8 peserta punya jadwal dua hari.
+
+**Bila tidak ada fisioterapis:** jangan rekam peserta dengan gerakan yang sengaja diubah. Batasi pada hitung repetisi dan gerakan benar, lalu tulis keterbatasannya.
+
+### M4 · Pembaca data sendiri dan pilot satu orang
+- [ ] Membaca berkas sesuai [format rekaman](#format-rekaman) dan menolak berkas yang tidak sesuai, dengan alasan yang jelas.
+- [ ] Memeriksa laju, jeda di atas 0,2 detik, dan percepatan sekitar 1 g saat diam.
+- [ ] Satu orang direkam pada dua hari berbeda, tiga latihan.
+- [ ] M1 dan M2 berjalan pada data itu dari awal sampai akhir.
+
+### M5 · Rekam 6–8 peserta
+- [ ] Persetujuan ditandatangani sebelum merekam.
+- [ ] Pemeriksaan M4 dijalankan sebelum peserta pulang.
+- [ ] Data mentah tetap di `data/raw/own/` dan tidak masuk git.
+- [ ] Dua orang pertama ditetapkan untuk menyetel; sisanya tidak dibuka sampai M6.
+
+### M6 · Uji akhir dan pilihan metode
+- [ ] Metode dan batas dikunci dalam satu commit sebelum data uji dibuka.
+- [ ] Membandingkan jarak dari acuan, random forest, dan jaringan kecil pada pembagian yang sama.
+- [ ] Kurva salah tegur untuk 1, 2, dan 3 set acuan; acuan dari hari pertama, uji dari hari kedua.
+- [ ] Hasil ditampilkan per orang karena pesertanya sedikit.
+- [ ] Metode paling sederhana dipilih bila hasilnya setara.
+- [ ] Menghasilkan parameter untuk S5. Core ML hanya diekspor bila model menang.
+
+### M7 · Analisis kegagalan dan halaman portofolio
+- [ ] Minimal dua kegagalan nyata dengan grafik sinyal, dugaan penyebab, dan perbaikannya.
+- [ ] Menjelaskan pertanyaan, data, hasil, keterbatasan, dan peran Anda.
+- [ ] Setiap angka bisa dibuat ulang dengan perintah di repo.
+
+---
+
+## Bagian 2: Swift
+
+### S1 · Bukti sensor 50 Hz di jam asli
+Kodenya selesai dan lolos uji. Sisanya perlu Apple Watch Anda.
+
+- [ ] Aplikasi terpasang di jam asli; seri dan versi watchOS dicatat.
+- [ ] 60 detik dengan layar menyala dan 60 detik dengan pergelangan diturunkan.
+- [ ] Laju median 45–55 Hz dan jeda terpanjang di bawah 0,2 detik pada keduanya.
+
+**Bila gagal saat layar mati:** coba sesi latihan HealthKit sebelum melanjutkan S2.
+
+### S2 · Perekam di Watch
+- [ ] Memilih kode peserta, hari, latihan, dan jenis set.
+- [ ] Menyimpan berkas sesuai [format rekaman](#format-rekaman).
+- [ ] Sampel diproses di antrean serial, bukan antrean utama.
+- [ ] Data yang sudah terekam tetap ada bila sesi terputus.
+- [ ] Rekaman bisa dihapus, dengan konfirmasi.
+- [ ] Unit test untuk penulisan berkas dan nama berkas.
+
+### S3 · Kirim rekaman ke iPhone lalu ke Mac
+- [ ] Berkas dikirim dengan `WCSession.transferFile` dan tetap terkirim setelah iPhone kembali dekat.
+- [ ] Berkas di Watch baru dihapus setelah iPhone memastikan sudah menerimanya.
+- [ ] iPhone menampilkan daftar berkas dan bisa membagikannya ke Mac.
+- [ ] Jumlah sampel di Watch, iPhone, dan Mac sama.
+
+### S4 · Penghitung repetisi langsung di Watch
+- [ ] Hasil Swift sama dengan Python pada semua contoh dari M1.
+- [ ] Hitungan tampil saat berlatih, dan jam bergetar sekali saat target tercapai.
+- [ ] Pengguna bisa mengoreksi hitungan setelah set.
+- [ ] Dicoba di jam asli untuk tiga latihan, 10 repetisi per latihan, dan selisihnya dicatat.
+
+### S5 · Rekam acuan dan bandingkan
+- [ ] Acuan minimal 8 repetisi per latihan dan sisi; tanggalnya terlihat dan bisa diganti.
+- [ ] Jumlah set acuan mengikuti hasil M6.
+- [ ] Hasil muncul paling lambat 3 detik setelah set, dengan teks dan ikon.
+- [ ] Pesannya "mirip acuan" atau "berbeda dari acuan", bukan "benar" atau "salah".
+- [ ] Tanpa acuan, aplikasi hanya menghitung.
+- [ ] Hasil Swift sama dengan Python pada contoh yang sama.
+
+### S6 · Riwayat di iPhone
+**Dipotong pertama bila terlambat.**
+
+- [ ] Tanggal, latihan, jumlah, dan hasil perbandingan.
+- [ ] Set tersinkron setelah iPhone kembali dekat.
+- [ ] Pengguna bisa menghapus semua data.
+
+### S7 · Kondisi gagal, baterai, dan kecepatan
+- [ ] Izin ditolak, sensor tidak tersedia, dan sesi terputus diuji satu per satu.
+- [ ] Baterai terpakai maksimal 5% untuk 15 menit di jam asli.
+- [ ] Waktu hitung perbandingan diukur di jam asli, maksimal 50 ms.
+- [ ] VoiceOver dan ukuran teks terbesar bisa dipakai.
+
+### S8 · Video demo dan README
+- [ ] Video 15–30 detik dari jam asli; data simulasi, bila ada, diberi tulisan "Simulasi".
+- [ ] README berisi tujuan, cara menjalankan, hasil, keterbatasan, dan sumber data.
+- [ ] Lisensi repo dipilih setelah memeriksa syarat GPL-3.0 dari SPAR.
+
+---
+
+## Titik temu kedua bagian
+
+### Format rekaman
+Ditentukan di S2 dan dibaca di M4. Mengubahnya setelah M5 dimulai berarti merekam ulang.
+
+- Nama: `P01_d1_external_rotation_good.csv`. Set berulang diberi angka, misalnya `ref1`, `ref2`, `ref3`.
+- Kolom: `t,ax,ay,az,wx,wy,wz`.
+- `t` dalam detik dari sampel pertama, memakai waktu dari sensor.
+- `ax ay az` adalah percepatan total termasuk gravitasi, dalam g.
+- `wx wy wz` adalah kecepatan putar, dalam rad/s.
+- Arah sumbu dan tanda gravitasi dicocokkan dengan SPAR saat M4.
+
+### Python dan Swift harus memberi hasil sama
+Python menulis contoh sinyal dan hasil yang diharapkan. Unit test Swift membaca contoh itu. Contohnya dibuat sendiri; data SPAR dan peserta tidak dimasukkan ke repo.
+
+## Cakupan minimum bila terlambat
+
+Tetap dikerjakan: S1, S2, S3, S4, M1, M2, M3, M4, M5, M6, M7, S8.
+Dipotong berurutan: S6, lalu jaringan kecil di M6. Bila S5 juga tidak sempat, tampilkan perbandingan acuan dari Python dan sebutkan bahwa fitur itu belum ada di jam.
