@@ -10,13 +10,21 @@ Arah: pilihan A di [egm_lite_alternatives.md](egm_lite_alternatives.md), disetuj
 
 ## Pekerjaan
 
-- [ ] Git lokal dan repositori GitHub privat; data mentah, model, dan `.venv` tidak ikut.
-- [ ] Proyek Xcode `LatihanBahu` dengan aplikasi Watch, pendamping iPhone, dan target uji.
-- [ ] `MotionStats.swift`: jumlah sampel, laju median, p95 selang, jeda terpanjang, dan panjang percepatan total. Sampel dengan waktu mundur atau tidak valid ditolak.
-- [ ] `MotionSession.swift`: `CMMotionManager` 50 Hz dan `WKExtendedRuntimeSession` jenis fisioterapi. Mulai, berhenti, izin ditolak, sensor tidak tersedia, dan sesi berakhir sendiri.
-- [ ] `ContentView.swift`: status, tombol Mulai dan Berhenti, serta hasil ukur. Terbaca dengan VoiceOver dan teks besar.
-- [ ] Unit test untuk `MotionStats`, termasuk sampel kosong, waktu mundur, dan jeda.
-- [ ] Build dan uji di simulator watchOS.
+- [x] Git lokal; data mentah, model, dan `.venv` tidak ikut.
+- [ ] Push ke `dikibar/Fisio`. Repo itu publik; menunggu keputusan pengguna.
+- [x] Proyek Xcode `LatihanBahu` dengan aplikasi Watch, pendamping iPhone, dan target uji.
+- [x] `MotionStats.swift`: jumlah sampel, laju median, p95 selang, jeda terpanjang, dan panjang percepatan total. Sampel dengan waktu mundur atau tidak valid ditolak.
+- [x] `MotionSession.swift`: `CMMotionManager` 50 Hz dan `WKExtendedRuntimeSession` jenis fisioterapi. Mulai, berhenti, izin ditolak, sensor tidak tersedia, dan sesi berakhir sendiri.
+- [x] `ContentView.swift`: status, tombol Mulai dan Berhenti, serta hasil ukur. Terbaca dengan VoiceOver dan teks besar.
+- [x] Unit test untuk `MotionStats`, termasuk sampel kosong, waktu mundur, dan jeda.
+- [x] Build dan uji di simulator watchOS.
+
+## Hasil uji
+
+- Build lolos untuk watchOS 10 ke atas, tanpa peringatan.
+- 5 unit test `MotionStats` lolos di simulator Apple Watch SE 3 (40 mm).
+- Di simulator watchOS 11.2, tombol Mulai menampilkan "Sensor gerak tidak tersedia", sesuai harapan.
+- Alur dengan data sensor nyata, izin ditolak, dan sesi latar belum teruji.
 
 ## Uji yang ditunda sampai Apple Watch tersambung
 
