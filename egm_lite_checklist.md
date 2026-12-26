@@ -11,7 +11,7 @@ Arah: pilihan A di [egm_lite_alternatives.md](egm_lite_alternatives.md), disetuj
 ## Pekerjaan
 
 - [x] Git lokal; data mentah, model, dan `.venv` tidak ikut.
-- [ ] Push ke `dikibar/Fisio`. Repo itu publik; menunggu keputusan pengguna.
+- [x] Push ke `dikibar/Fisio` (repo publik, disetujui pengguna).
 - [x] Proyek Xcode `LatihanBahu` dengan aplikasi Watch, pendamping iPhone, dan target uji.
 - [x] `MotionStats.swift`: jumlah sampel, laju median, p95 selang, jeda terpanjang, dan panjang percepatan total. Sampel dengan waktu mundur atau tidak valid ditolak.
 - [x] `MotionSession.swift`: `CMMotionManager` 50 Hz dan `WKExtendedRuntimeSession` jenis fisioterapi. Mulai, berhenti, izin ditolak, sensor tidak tersedia, dan sesi berakhir sendiri.
