@@ -70,6 +70,11 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		8E7F5D0030DFE48800262D34 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		8E7F5BC930DFE48800262D34 /* LatihanBahu */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = LatihanBahu;
@@ -139,6 +144,7 @@
 		8E7F5BBE30DFE48800262D34 = {
 			isa = PBXGroup;
 			children = (
+				8E7F5D0030DFE48800262D34 /* Shared */,
 				8E7F5BC930DFE48800262D34 /* LatihanBahu */,
 				8E7F5BD730DFE48A00262D34 /* LatihanBahuTests */,
 				8E7F5BE130DFE48A00262D34 /* LatihanBahuUITests */,
@@ -181,6 +187,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				8E7F5BC930DFE48800262D34 /* LatihanBahu */,
+				8E7F5D0030DFE48800262D34 /* Shared */,
 			);
 			name = LatihanBahu;
 			productName = LatihanBahu;
@@ -241,6 +248,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				8E7F5BEC30DFE48A00262D34 /* LatihanBahu Watch App */,
+				8E7F5D0030DFE48800262D34 /* Shared */,
 			);
 			name = "LatihanBahu Watch App";
 			productName = "LatihanBahu Watch App";

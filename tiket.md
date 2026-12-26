@@ -1,6 +1,7 @@
 # Tiket: AI/ML dan Swift
 
 Tanggal: 26 Desember 2026. Batas pendaftaran: 1 Februari 2027.
+Rancangan sistem: [arsitektur.md](arsitektur.md).
 Sumber: [PRD](PRD.md), [brief konsep](concepts_brief.md), [protokol rekaman](protokol_rekaman.md).
 Tiket ini menggantikan nomor D01–D10; padanannya ada di kolom "Asal".
 
@@ -126,7 +127,7 @@ Kodenya selesai dan lolos uji. Sisanya perlu Apple Watch Anda.
 **Bila gagal saat layar mati:** coba sesi latihan HealthKit sebelum melanjutkan S2.
 
 ### S2 · Perekam di Watch
-Kode selesai 26 Desember 2026: [Recorder.swift](app/LatihanBahu%20Watch%20App/Recorder.swift). Tiket ditutup setelah berhasil merekam di jam asli.
+Kode selesai 26 Desember 2026: [CSVWriter.swift](app/LatihanBahu%20Watch%20App/Data/CSVWriter.swift). Tiket ditutup setelah berhasil merekam di jam asli.
 
 - [x] Memilih kode peserta, hari, latihan, dan jenis set. Pilihan terlihat di atas tombol Mulai.
 - [x] Menyimpan berkas sesuai [format rekaman](#format-rekaman).
@@ -137,10 +138,14 @@ Kode selesai 26 Desember 2026: [Recorder.swift](app/LatihanBahu%20Watch%20App/Re
 - [ ] Satu set terekam di jam asli dan isinya diperiksa. Simulator tidak punya sensor gerak.
 
 ### S3 · Kirim rekaman ke iPhone lalu ke Mac
-- [ ] Berkas dikirim dengan `WCSession.transferFile` dan tetap terkirim setelah iPhone kembali dekat.
-- [ ] Berkas di Watch baru dihapus setelah iPhone memastikan sudah menerimanya.
-- [ ] iPhone menampilkan daftar berkas dan bisa membagikannya ke Mac.
-- [ ] Jumlah sampel di Watch, iPhone, dan Mac sama.
+Kode selesai 26 Desember 2026: [PhoneLink.swift](app/LatihanBahu%20Watch%20App/Data/PhoneLink.swift) dan [WatchLink.swift](app/LatihanBahu/Data/WatchLink.swift). **Pengirimannya belum terbukti:** menurut Apple, `transferFile` tidak didukung simulator.
+
+- [x] Rekaman dikirim otomatis setelah set selesai, dan dicoba lagi saat aplikasi dibuka.
+- [x] Watch menandai "Sudah di iPhone" hanya setelah menerima tanda terima dengan ukuran yang sama.
+- [x] Watch tidak menghapus berkas sendiri, dan memperingatkan bila berkas yang akan dihapus belum terkirim.
+- [x] iPhone menampilkan daftar dan jumlah sampel, bisa membagikan semua, dan bisa menghapus.
+- [ ] Di perangkat asli: rekam satu set saat iPhone jauh, dekatkan, lalu pastikan berkasnya sampai.
+- [ ] Di perangkat asli: jumlah sampel di Watch, iPhone, dan Mac sama.
 
 ### S4 · Penghitung repetisi langsung di Watch
 - [ ] Hasil Swift sama dengan Python pada semua contoh di `ml/fixtures/reps.json`, termasuk sampel tempat hitungan bertambah.
