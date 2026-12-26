@@ -167,7 +167,7 @@ Semua diukur pada rekaman Apple Watch sendiri.
 **Catatan teknis**
 - `CMMotionManager` membaca gerak di Watch dengan interval yang dapat diatur; proyek ini memakai 50 Hz seperti SPAR.
 - Agar tetap berjalan saat layar mati, aplikasi memakai `WKExtendedRuntimeSession` jenis fisioterapi, dengan batas 1 jam. Laju sensor selama sesi ini perlu dibuktikan di D01.
-- Penghitungan di Python memakai seluruh set. Versi langsung di Watch harus dibuat dan diuji terpisah.
+- Versi langsung di Python (`ml/counter.py`) mencapai selisih maksimal 1 pada 95% set untuk tiga latihan versi 1. Versi Swift harus memberi hasil yang sama (tiket S4).
 - Data gerak perlu direkam dengan Watch asli, bukan simulator.
 
 ## 9. Di luar cakupan

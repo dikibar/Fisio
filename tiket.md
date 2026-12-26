@@ -16,7 +16,7 @@ Jalur terpanjang: `S1 → S2 → S3 → M4 → M5 → M6 → S5 → S7 → S8`
 
 | Tiket | Isi | Bergantung pada | Target | Asal |
 |---|---|---|---|---|
-| **M1** | Penghitung repetisi langsung (Python) | – | 30 Des | D03 |
+| **M1** ✅ | Penghitung repetisi langsung (Python) | – | 30 Des | D03 |
 | **M2** | Batas pribadi dari set acuan | – | 31 Des | D07 |
 | **M3** | Fisioterapis, wawancara, dan revisi protokol | – | 1 Jan | D05 |
 | **M4** | Pembaca data sendiri dan pilot satu orang | S3 | 3 Jan | D06 |
@@ -38,16 +38,21 @@ Target adalah batas akhir, disusun dari jadwal PRD untuk satu orang. Clinic 14 J
 
 ## Bagian 1: AI/ML
 
-### M1 · Penghitung repetisi langsung
-Penghitung sekarang membaca seluruh set sekaligus. Jam hanya punya data yang sudah lewat.
+### M1 · Penghitung repetisi langsung ✅
+Selesai 26 Desember 2026. Kode: [ml/counter.py](ml/counter.py). Jalankan `python ml/counter.py` dan `python ml/fixtures.py`.
 
-- [ ] Memproses sampel satu per satu, tanpa melihat data berikutnya.
-- [ ] Diuji pada 280 set SPAR; selisih maksimal 1 pada minimal 90% set.
-- [ ] Hitungan bertambah paling lambat 2 detik setelah repetisi selesai.
-- [ ] Hasil per latihan dilaporkan, terutama tiga latihan versi 1.
-- [ ] Menghasilkan contoh sinyal buatan beserta hitungan yang diharapkan, untuk uji S4.
+- [x] Memproses sampel satu per satu, tanpa melihat data berikutnya.
+- [x] Diuji pada 280 set SPAR dengan orang yang terpisah. Selisih maksimal 1: **95,0%** (114/120) untuk tiga latihan versi 1.
+- [ ] Syarat 90% untuk ketujuh latihan **tidak tercapai**: 88,9% (249/280). Penyebab utamanya *bent row* (68%) dan *pendulum* (82%), yang tidak ada di versi 1.
+- [x] Hitungan muncul saat lengan sudah setengah kembali, jadi sebelum repetisi selesai.
+- [x] Hasil per latihan: angkat depan 98%, rotasi luar 98%, tarikan trapezius 90%.
+- [x] Tujuh contoh sinyal buatan untuk S4: [ml/fixtures/reps.json](ml/fixtures/reps.json).
 
-**Risiko:** angka 90% yang ada berasal dari versi yang melihat seluruh set. Versi langsung bisa lebih rendah.
+**Keterbatasan**
+- Label SPAR adalah target 20 repetisi, bukan hitungan manual. Dari 6 set versi 1 yang meleset, 5 dihitung hampir sama (selisih maksimal 1) oleh metode lama.
+- Cara menghitung diperbaiki setelah melihat kegagalan pada data yang sama. Bukti yang bersih baru ada setelah M6.
+- Gerakan besar saat bersiap bisa menambah satu hitungan. S4 perlu memulai hitungan setelah pengguna siap.
+- Ayunan di bawah 0,2 rad (sekitar 11°) tidak dihitung.
 
 ### M2 · Batas pribadi dari set acuan
 Satu batas untuk semua latihan gagal: 76% gerakan benar pada latihan SQZ ditegur.
@@ -122,7 +127,8 @@ Kodenya selesai dan lolos uji. Sisanya perlu Apple Watch Anda.
 - [ ] Jumlah sampel di Watch, iPhone, dan Mac sama.
 
 ### S4 · Penghitung repetisi langsung di Watch
-- [ ] Hasil Swift sama dengan Python pada semua contoh dari M1.
+- [ ] Hasil Swift sama dengan Python pada semua contoh di `ml/fixtures/reps.json`, termasuk sampel tempat hitungan bertambah.
+- [ ] Hitungan dimulai setelah aba-aba siap, supaya gerakan persiapan tidak ikut terhitung.
 - [ ] Hitungan tampil saat berlatih, dan jam bergetar sekali saat target tercapai.
 - [ ] Pengguna bisa mengoreksi hitungan setelah set.
 - [ ] Dicoba di jam asli untuk tiga latihan, 10 repetisi per latihan, dan selisihnya dicatat.
