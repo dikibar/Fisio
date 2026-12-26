@@ -120,18 +120,21 @@ Tiket ini perlu dikerjakan oleh Anda, bukan kode.
 Kodenya selesai dan lolos uji. Sisanya perlu Apple Watch Anda.
 
 - [ ] Aplikasi terpasang di jam asli; seri dan versi watchOS dicatat.
-- [ ] 60 detik dengan layar menyala dan 60 detik dengan pergelangan diturunkan.
+- [ ] Dengan perekam S2: 60 detik dengan layar menyala dan 60 detik dengan pergelangan diturunkan.
 - [ ] Laju median 45–55 Hz dan jeda terpanjang di bawah 0,2 detik pada keduanya.
 
 **Bila gagal saat layar mati:** coba sesi latihan HealthKit sebelum melanjutkan S2.
 
 ### S2 · Perekam di Watch
-- [ ] Memilih kode peserta, hari, latihan, dan jenis set.
-- [ ] Menyimpan berkas sesuai [format rekaman](#format-rekaman).
-- [ ] Sampel diproses di antrean serial, bukan antrean utama.
-- [ ] Data yang sudah terekam tetap ada bila sesi terputus.
-- [ ] Rekaman bisa dihapus, dengan konfirmasi.
-- [ ] Unit test untuk penulisan berkas dan nama berkas.
+Kode selesai 26 Desember 2026: [Recorder.swift](app/LatihanBahu%20Watch%20App/Recorder.swift). Tiket ditutup setelah berhasil merekam di jam asli.
+
+- [x] Memilih kode peserta, hari, latihan, dan jenis set. Pilihan terlihat di atas tombol Mulai.
+- [x] Menyimpan berkas sesuai [format rekaman](#format-rekaman).
+- [x] Sampel diproses di antrean serial, bukan antrean utama.
+- [x] Data ditulis tiap 50 sampel, jadi paling banyak sekitar 1 detik hilang bila aplikasi mati mendadak.
+- [x] Rekaman lama tidak pernah ditimpa; harus dihapus dulu, dengan konfirmasi.
+- [x] Unit test untuk penulisan berkas dan nama berkas.
+- [ ] Satu set terekam di jam asli dan isinya diperiksa. Simulator tidak punya sensor gerak.
 
 ### S3 · Kirim rekaman ke iPhone lalu ke Mac
 - [ ] Berkas dikirim dengan `WCSession.transferFile` dan tetap terkirim setelah iPhone kembali dekat.

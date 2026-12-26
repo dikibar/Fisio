@@ -1,7 +1,7 @@
 import Foundation
 
 /// Timing quality of a motion stream, measured from the sensor's own timestamps.
-struct MotionStats: Equatable {
+nonisolated struct MotionStats: Equatable {
     private(set) var count = 0
     private(set) var rejected = 0
     private(set) var dimmedCount = 0
@@ -12,16 +12,19 @@ struct MotionStats: Equatable {
     /// - Parameters:
     ///   - acceleration: length of gravity + user acceleration, in g; about 1 at rest.
     ///   - dimmed: true when the app was not in the foreground with the screen lit.
-    mutating func add(timestamp: TimeInterval, acceleration: Double, dimmed: Bool) {
+    /// - Returns: false when the sample was rejected.
+    @discardableResult
+    mutating func add(timestamp: TimeInterval, acceleration: Double, dimmed: Bool) -> Bool {
         guard timestamp.isFinite, acceleration.isFinite, last.map({ timestamp > $0 }) ?? true else {
             rejected += 1
-            return
+            return false
         }
         if let last { intervals.append(timestamp - last) }
         last = timestamp
         count += 1
         if dimmed { dimmedCount += 1 }
         meanAcceleration += (acceleration - meanAcceleration) / Double(count)
+        return true
     }
 
     var duration: TimeInterval { intervals.reduce(0, +) }

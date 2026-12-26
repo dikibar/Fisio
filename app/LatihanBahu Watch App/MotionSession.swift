@@ -2,7 +2,7 @@ import CoreMotion
 import Observation
 import WatchKit
 
-/// Reads wrist motion at 50 Hz and keeps the app running while the wrist is down.
+/// Records wrist motion at 50 Hz and keeps the app running while the wrist is down.
 @Observable
 final class MotionSession: NSObject, WKExtendedRuntimeSessionDelegate {
     enum State: Equatable {
@@ -14,24 +14,37 @@ final class MotionSession: NSObject, WKExtendedRuntimeSessionDelegate {
     private(set) var stats = MotionStats()
     /// Why background running is off, or nil while it is on or not needed.
     private(set) var backgroundProblem: String?
-    @ObservationIgnored var isDimmed = false
+    @ObservationIgnored var isDimmed = false {
+        didSet { passDimmed() }
+    }
 
     @ObservationIgnored private let motion = CMMotionManager()
     @ObservationIgnored private var runtime: WKExtendedRuntimeSession?
-    @ObservationIgnored private var live = MotionStats()
+    @ObservationIgnored private var recorder: Recorder?
 
     var isActive: Bool { state == .waiting || state == .running }
 
-    func start() {
+    func start(savingTo url: URL) {
         guard !isActive else { return }
-        live = MotionStats()
-        stats = live
+        stats = MotionStats()
         backgroundProblem = nil
         guard motion.isDeviceMotionAvailable else {
             state = .failed("Sensor gerak tidak tersedia di perangkat ini.")
             return
         }
+        let recorder: Recorder
+        do {
+            recorder = try Recorder(url: url)
+        } catch CocoaError.fileWriteFileExists {
+            state = .failed("Set ini sudah direkam. Hapus rekaman lama untuk mengulang.")
+            return
+        } catch {
+            state = .failed("Berkas tidak bisa dibuat: \(error.localizedDescription)")
+            return
+        }
+        self.recorder = recorder
         state = .waiting
+        passDimmed()
 
         let runtime = WKExtendedRuntimeSession()
         runtime.delegate = self
@@ -39,9 +52,15 @@ final class MotionSession: NSObject, WKExtendedRuntimeSessionDelegate {
         self.runtime = runtime
 
         motion.deviceMotionUpdateInterval = 1.0 / 50
-        // shortcut: samples arrive on the main queue, move to a serial queue when they are also saved or classified
-        motion.startDeviceMotionUpdates(to: .main) { [weak self] sample, error in
-            MainActor.assumeIsolated { self?.receive(sample, error) }
+        recorder.start(motion) { [weak self, weak recorder] result in
+            guard let self, self.isActive, let recorder, recorder === self.recorder else { return }
+            switch result {
+            case .success(let stats):
+                self.stats = stats
+                self.state = .running
+            case .failure(let error):
+                self.end(.failed(Self.message(for: error)))
+            }
         }
     }
 
@@ -52,30 +71,32 @@ final class MotionSession: NSObject, WKExtendedRuntimeSessionDelegate {
 
     private func end(_ newState: State) {
         motion.stopDeviceMotionUpdates()
-        let old = runtime
+        let oldRuntime = runtime
         runtime = nil                          // so its invalidation is not reported as a problem
-        old?.invalidate()
-        stats = live
-        state = newState
+        oldRuntime?.invalidate()
+        guard let recorder else { return }
+        self.recorder = nil
+        var closeError: Error?
+        recorder.queue.addOperations([BlockOperation {
+            do { try recorder.close() } catch { closeError = error }
+        }], waitUntilFinished: true)
+        stats = recorder.stats
+        state = closeError.map { .failed(Self.message(for: $0)) } ?? newState
     }
 
-    private func receive(_ sample: CMDeviceMotion?, _ error: Error?) {
-        guard isActive else { return }         // late callbacks after stop
-        if let error {
-            let denied = (error as NSError).code == Int(CMErrorMotionActivityNotAuthorized.rawValue)
-                || (error as NSError).code == Int(CMErrorNotAuthorized.rawValue)
-            end(.failed(denied
-                ? "Izin gerak ditolak. Aktifkan di Settings, Privacy & Security, Motion & Fitness."
-                : "Sensor berhenti: \(error.localizedDescription)"))
-            return
+    private func passDimmed() {
+        guard let recorder else { return }
+        recorder.queue.addOperation { [isDimmed] in recorder.isDimmed = isDimmed }
+    }
+
+    private static func message(for error: Error) -> String {
+        let code = (error as NSError).code
+        guard (error as NSError).domain == CMErrorDomain else {
+            return "Rekaman berhenti, data sebelumnya tersimpan: \(error.localizedDescription)"
         }
-        guard let sample else { return }
-        let x = sample.gravity.x + sample.userAcceleration.x
-        let y = sample.gravity.y + sample.userAcceleration.y
-        let z = sample.gravity.z + sample.userAcceleration.z
-        live.add(timestamp: sample.timestamp, acceleration: (x * x + y * y + z * z).squareRoot(), dimmed: isDimmed)
-        state = .running
-        if live.count % 50 == 0 { stats = live }   // redraw about once a second
+        return code == Int(CMErrorMotionActivityNotAuthorized.rawValue) || code == Int(CMErrorNotAuthorized.rawValue)
+            ? "Izin gerak ditolak. Aktifkan di Settings, Privacy & Security, Motion & Fitness."
+            : "Sensor berhenti: \(error.localizedDescription)"
     }
 
     // MARK: WKExtendedRuntimeSessionDelegate
