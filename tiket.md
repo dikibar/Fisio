@@ -17,7 +17,7 @@ Jalur terpanjang: `S1 → S2 → S3 → M4 → M5 → M6 → S5 → S7 → S8`
 | Tiket | Isi | Bergantung pada | Target | Asal |
 |---|---|---|---|---|
 | **M1** ✅ | Penghitung repetisi langsung (Python) | – | 30 Des | D03 |
-| **M2** | Batas pribadi dari set acuan | – | 31 Des | D07 |
+| **M2** ✅ | Batas pribadi dari set acuan | – | 31 Des | D07 |
 | **M3** | Fisioterapis, wawancara, dan revisi protokol | – | 1 Jan | D05 |
 | **M4** | Pembaca data sendiri dan pilot satu orang | S3 | 3 Jan | D06 |
 | **M5** | Rekam 6–8 peserta, dua hari | M3, M4 | 10 Jan | D06 |
@@ -54,15 +54,28 @@ Selesai 26 Desember 2026. Kode: [ml/counter.py](ml/counter.py). Jalankan `python
 - Gerakan besar saat bersiap bisa menambah satu hitungan. S4 perlu memulai hitungan setelah pengguna siap.
 - Ayunan di bawah 0,2 rad (sekitar 11°) tidak dihitung.
 
-### M2 · Batas pribadi dari set acuan
-Satu batas untuk semua latihan gagal: 76% gerakan benar pada latihan SQZ ditegur.
+### M2 · Batas pribadi dari set acuan ✅
+Selesai 26 Desember 2026. Kode: [ml/reference.py](ml/reference.py). Jalankan `python ml/reference.py`.
 
-- [ ] Batas dihitung dari variasi di dalam set acuan orang itu sendiri, tanpa contoh gerakan salah.
-- [ ] Diuji pada PHYTMO dengan orang yang terpisah, dibandingkan dengan hasil `ml/transfer.py`.
-- [ ] Salah tegur dan gerakan salah yang tertangkap dilaporkan untuk tiap latihan.
-- [ ] Kode siap menerima 1, 2, atau 3 set acuan untuk M6.
+Nilai sebuah set = jaraknya dari acuan dibagi variasi di dalam acuan itu. Nilai 1 berarti "sama bedanya dengan acuan terhadap dirinya sendiri".
 
-**Risiko:** variasi di dalam satu set bisa lebih kecil daripada variasi antarhari. PHYTMO tidak bisa membuktikan hal itu; M6 yang bisa.
+- [x] Batas dihitung dari variasi di dalam set acuan orang itu sendiri, tanpa contoh gerakan salah.
+- [x] Diuji pada PHYTMO; ambang diambil dari orang lain dan latihan lain.
+- [x] Hasil tiap latihan (gerakan salah tertangkap / gerakan benar salah ditegur):
+
+| Latihan | Satu batas untuk semua | Batas pribadi |
+|---|---|---|
+| Tekuk siku (EFE) | 67% / 1% | 85% / 3% |
+| Lengan ke atas kepala (EAH) | 58% / 0% | 87% / 5% |
+| Meremas (SQZ) | 100% / 76% | 72% / 9% |
+
+- [x] Kode menerima 1, 2, atau 3 set acuan. Untuk 2 dan 3 set baru diuji dengan angka buatan, karena PHYTMO hanya punya 2 set benar per orang dan lengan.
+
+**Keterbatasan**
+- SQZ hanya 72%, di bawah target 80% gerakan salah tertangkap.
+- Salah tegur tidak merata: terjadi pada 10 dari 30 orang bila batasnya 1,73.
+- Acuan dan set uji berasal dari kumpulan rekaman yang sama. Perubahan antarhari belum terukur; M6 yang mengujinya.
+- Acuan perlu minimal 10 detik gerakan.
 
 ### M3 · Fisioterapis, wawancara, dan revisi protokol
 Tiket ini perlu dikerjakan oleh Anda, bukan kode.

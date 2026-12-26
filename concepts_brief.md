@@ -36,7 +36,7 @@ Setiap sel berisi: gerakan salah yang tertangkap / gerakan benar yang salah dite
 * **Pemisahannya sudah baik tanpa ML.** AUC jarak sederhana 0,99, 0,99, dan 0,95.
 * **Yang gagal adalah batasnya.** Batas dari dua latihan lain terlalu longgar untuk EFE dan EAH, dan terlalu ketat untuk SQZ.
 * **Model terlatih tidak menyelesaikan SQZ.** Pada latihan baru, AUC random forest turun ke 0,71 dan regresi logistik ke 0,18, lebih buruk daripada menebak.
-* **Akibatnya:** hipotesis utama bergeser dari "model apa yang terbaik" ke "bagaimana menetapkan batas per orang dan per latihan". Beberapa set acuan mungkin cukup untuk mengukur variasi wajar seseorang. **Ini belum diuji.**
+* **Akibatnya:** hipotesis utama bergeser dari "model apa yang terbaik" ke "bagaimana menetapkan batas per orang dan per latihan". Uji M2: batas dari variasi di dalam satu set acuan menurunkan salah tegur SQZ dari 76% ke 9%, dengan 72% gerakan salah tertangkap. Pengaruh jumlah set acuan dan perubahan antarhari **belum diuji**.
 
 ### Keberatan terkuat
 
