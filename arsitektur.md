@@ -61,7 +61,7 @@ Domain meminta hal dari luar lewat protokol: `MotionSource`, `RecordingWriter`, 
 |---|---|---|---|
 | iPhone → jam | Rencana, waktu hapus semua, permintaan rekam acuan | `updateApplicationContext` | Yang terbaru terkirim saat dekat |
 | iPhone → jam | Koreksi, hapus set, tanda terima | `transferUserInfo` | Mengantre |
-| Jam → iPhone | Set selesai, set dihapus | `transferUserInfo` | Mengantre, dan dikirim ulang sampai ada tanda terima |
+| Jam → iPhone | Set selesai, set dihapus | `transferUserInfo` | Mengantre. Set dikirim ulang sampai ada tanda terima; penghapusan dikirim sekali |
 | Jam → iPhone | Ringkasan acuan, status sensor, waktu rencana diterima | `updateApplicationContext` | Yang terbaru terkirim saat dekat |
 
 ## Mode latihan dan mode riset
@@ -87,6 +87,12 @@ Keduanya selalu ikut dikompilasi. Tanda `RISET` memilih mana yang dibuka, di `La
 | `ml/counter.py` | Penghitung repetisi dan ujinya |
 | `ml/reference.py` | Batas pribadi dan ujinya |
 | `ml/fixtures.py` | Contoh sinyal untuk Swift |
+| `ml/which.py` | Mengenali latihan lain dari acuan milik pengguna, dan ujinya |
+| `ml/shortreps.py` | Pemeriksaan awal penilaian tiap repetisi (M8) |
+| `ml/own.py` | Membaca dan memeriksa rekaman sendiri |
+| `ml/final.py` | Uji akhir: pilih batas, kunci, lalu uji (M6, M8) |
+| `ml/failures.py` | Grafik kegagalan untuk README |
+| `ml/test_ml.py` | Uji unit, tanpa data unduhan |
 | `ml/evaluate.py`, `ml/cnn.py`, `ml/transfer.py` | Pembanding |
 
 Satu berkas menjawab satu pertanyaan dan bisa dijalankan langsung. Struktur ini tidak diubah karena masih kecil dan perintahnya sudah dirujuk di tiket.
@@ -95,4 +101,5 @@ Satu berkas menjawab satu pertanyaan dan bisa dijalankan langsung. Struktur ini 
 
 - Batas perbandingan 1,73 berasal dari data publik; diganti dengan hasil M6 di `Method`.
 - Hasil tiap repetisi disembunyikan sampai M8 lolos. Ganti `Method.judgesSingleReps`.
-- Pengenal latihan otomatis (`j-latihan-mana`, `j-latihan-diganti`) belum dibuat karena metodenya belum ada.
+- Swift membandingkan dengan satu set acuan. Bila M6 memilih 2 atau 3, bagian itu perlu ditambah.
+- Koreksi, penghapusan, dan pengiriman set belum terbukti di perangkat asli.

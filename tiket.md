@@ -89,8 +89,11 @@ Tiket ini perlu dikerjakan oleh Anda, bukan kode.
 **Bila tidak ada fisioterapis:** jangan rekam peserta dengan gerakan yang sengaja diubah. Batasi pada hitung repetisi dan gerakan benar, lalu tulis keterbatasannya.
 
 ### M4 · Pembaca data sendiri dan pilot satu orang
-- [ ] Membaca berkas sesuai [format rekaman](#format-rekaman) dan menolak berkas yang tidak sesuai, dengan alasan yang jelas.
-- [ ] Memeriksa laju, jeda di atas 0,2 detik, dan percepatan sekitar 1 g saat diam.
+Kode selesai 27 Desember 2026: [ml/own.py](ml/own.py). Jalankan `python ml/own.py`. Baru dicoba dengan berkas buatan.
+
+- [x] Membaca berkas sesuai [format rekaman](#format-rekaman) dan menolak berkas yang tidak sesuai, dengan alasan yang jelas.
+- [x] Memeriksa laju, jeda di atas 0,2 detik, dan percepatan sekitar 1 g saat diam.
+- [x] Membuang 3 detik pertama seperti aplikasi, dan menyebut set yang belum ada.
 - [ ] Satu orang direkam pada dua hari berbeda, tiga latihan.
 - [ ] M1 dan M2 berjalan pada data itu dari awal sampai akhir.
 
@@ -101,6 +104,8 @@ Tiket ini perlu dikerjakan oleh Anda, bukan kode.
 - [ ] Dua orang pertama ditetapkan untuk menyetel; sisanya tidak dibuka sampai M6.
 
 ### M6 · Uji akhir dan pilihan metode
+Skrip siap 27 Desember 2026: [ml/final.py](ml/final.py). `tune` memilih batas dari P01 dan P02; `test` menolak berjalan sampai `ml/limits.json` di-commit. Seluruh alurnya sudah berjalan pada orang buatan, belum pada rekaman asli.
+
 - [ ] Metode dan batas dikunci dalam satu commit sebelum data uji dibuka.
 - [ ] Membandingkan jarak dari acuan, random forest, dan jaringan kecil pada pembagian yang sama.
 - [ ] Kurva salah tegur untuk 1, 2, dan 3 set acuan; acuan dari hari pertama, uji dari hari kedua.
@@ -108,10 +113,20 @@ Tiket ini perlu dikerjakan oleh Anda, bukan kode.
 - [ ] Metode paling sederhana dipilih bila hasilnya setara.
 - [ ] Menghasilkan parameter untuk S5. Core ML hanya diekspor bila model menang.
 
+**Bila M6 memilih 2 atau 3 set acuan:** Swift baru menghitung dengan satu set acuan. `Comparator`, `TrainingBook`, dan layar rekam perlu ditambah, lalu contoh ujinya dibuat ulang.
+
+### M8 · Penilaian tiap repetisi
+Syaratnya ada di [PRD pengembangan](PRD_pengembangan.md). Pemeriksaan awal pada data publik: [ml/shortreps.py](ml/shortreps.py).
+
+- [x] Diperiksa pada set benar: batas 0,8 menandai 22% set PHYTMO dan 6% set SPAR. Batas syaratnya 10%, jadi **belum terbukti**.
+- [ ] Diuji pada set `short` milik peserta sendiri, bersama M6.
+
+Sampai lolos, `Method.judgesSingleReps` tetap `false`.
+
 ### M7 · Analisis kegagalan dan halaman portofolio
-- [ ] Minimal dua kegagalan nyata dengan grafik sinyal, dugaan penyebab, dan perbaikannya.
+- [x] Minimal dua kegagalan nyata dengan grafik sinyal, dugaan penyebab, dan perbaikannya. Ada tiga dari data publik: [docs/failures](docs/failures). Kegagalan dari rekaman sendiri menyusul.
 - [ ] Menjelaskan pertanyaan, data, hasil, keterbatasan, dan peran Anda.
-- [ ] Setiap angka bisa dibuat ulang dengan perintah di repo.
+- [x] Setiap angka di [README](README.md) bisa dibuat ulang dengan perintah di repo.
 
 ---
 
@@ -176,15 +191,16 @@ Kode selesai 27 Desember 2026. Di pasangan simulator, rencana, acuan, dan pengha
 - [x] Pengguna bisa menghapus semua data, dan iPhone menunggu jawaban jam sebelum menyatakan selesai.
 
 ### S7 · Kondisi gagal, baterai, dan kecepatan
-- [ ] Izin ditolak, sensor tidak tersedia, dan sesi terputus diuji satu per satu.
+- [x] Izin ditolak, sensor tidak tersedia, dan sesi terputus diuji satu per satu dengan sensor tiruan. Di jam asli belum.
+- [x] Penyimpanan penuh, ketukan dua kali, rencana yang dikosongkan, dan pergantian hari di tengah latihan tidak menghilangkan set.
 - [ ] Baterai terpakai maksimal 5% untuk 15 menit di jam asli.
-- [ ] Waktu hitung perbandingan diukur di jam asli, maksimal 50 ms.
-- [ ] VoiceOver dan ukuran teks terbesar bisa dipakai. Label dan teks ukuran `accessibility-large` sudah diperiksa di simulator iPhone; VoiceOver belum dicoba langsung.
+- [ ] Waktu hitung perbandingan diukur di jam asli, maksimal 50 ms. Di Mac: 0,3 ms untuk set 40 detik, 4,8 ms untuk set 300 detik.
+- [ ] VoiceOver dan ukuran teks terbesar bisa dipakai. Pemeriksa aksesibilitas Apple lolos pada semua layar contoh iPhone dan Watch: label, area sentuh, dan sifat elemen. Ukuran teks terbesar sudah dilihat di simulator iPhone; VoiceOver belum dicoba langsung.
 
 ### S8 · Video demo dan README
 - [ ] Video 15–30 detik dari jam asli; data simulasi, bila ada, diberi tulisan "Simulasi".
-- [ ] README berisi tujuan, cara menjalankan, hasil, keterbatasan, dan sumber data.
-- [ ] Lisensi repo dipilih setelah memeriksa syarat GPL-3.0 dari SPAR.
+- [x] [README](README.md) berisi tujuan, cara menjalankan, hasil, keterbatasan, dan sumber data.
+- [ ] Lisensi repo dipilih setelah memeriksa syarat GPL-3.0 dari SPAR. Data SPAR dan model yang dilatih darinya tidak ada di repo atau aplikasi; yang ada hanya pengaturan penghitung yang dipilih dari data itu dan dua grafik sinyal. Pilihannya ada pada Anda.
 
 ---
 

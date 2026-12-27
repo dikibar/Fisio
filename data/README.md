@@ -6,6 +6,8 @@ Shoulder Physiotherapy Activity Recognition, https://github.com/dmbee/SPAR-datas
 
 280 set, 20 orang, 7 latihan bahu, dua sisi, Apple Watch 2 dan 3, 50 Hz, 203 menit. Kolom: `ax ay az` (g, termasuk gravitasi) dan `wx wy wz` (rad/s). Setiap berkas berisi 20 repetisi menurut README-nya.
 
+Label 20 repetisi itu target, bukan hitungan. Pada S15 (angkat depan, kiri) sinyalnya memuat sekitar 15 repetisi, dan pada S20 (tarikan trapezius, kiri) sekitar 25; lihat `ml/failures.py`.
+
 Sitasi: Burns dkk. (2018), *Shoulder physiotherapy exercise recognition: machine learning the inertial signals from a smartwatch*, Physiological Measurement 39. Preprint: arXiv 1802.01489.
 
 ## `raw/phytmo_forearm`

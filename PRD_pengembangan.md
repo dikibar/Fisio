@@ -29,17 +29,18 @@ Rilis itu memuat 69 dari 77 layar. Delapan layar sisanya ditunda karena metodeny
 
 ## 2. Kondisi sekarang
 
-Diperiksa 27 Desember 2026 pada commit `2499942`.
+Diperiksa 27 Desember 2026.
 
 | Bagian | Kondisi | Bukti |
 |---|---|---|
 | Penghitung repetisi (Python) | Jadi | Selisih maksimal 1 pada 114 dari 120 set untuk tiga latihan versi 1 |
 | Batas pribadi dari acuan (Python) | Jadi, belum diuji di Apple Watch | PHYTMO: 72–87% gerakan salah tertangkap, 3–9% gerakan benar keliru ditegur |
-| Perekam di jam | Jadi, belum dicoba di jam asli | 15 uji unit lolos di simulator |
-| Kirim rekaman ke iPhone | Jadi, belum dicoba di perangkat asli | 4 uji unit lolos; `transferFile` tidak didukung simulator |
-| Hitung dan bandingkan di jam | Belum ada | – |
-| Rencana, riwayat, dan acuan di iPhone | Belum ada | iPhone baru menampilkan daftar berkas |
-| Tampilan sesuai desain | Belum ada | Kode memakai `List` bawaan sistem |
+| Perekam di jam | Jadi, belum dicoba di jam asli | Uji unit lolos di simulator |
+| Kirim rekaman ke iPhone | Jadi, belum dicoba di perangkat asli | Uji unit lolos; `transferFile` tidak didukung simulator |
+| Hitung dan bandingkan di jam | Jadi, belum dicoba di jam asli | Hasil Swift sama dengan Python pada semua contoh |
+| Rencana, riwayat, dan acuan di iPhone | Jadi; pengiriman set belum terbukti | `transferUserInfo` tidak didukung simulator |
+| Tampilan sesuai desain | Jadi | Diperiksa di simulator 40 mm, 46 mm, dan iPhone |
+| Pengenal latihan | Jadi, dari acuan milik pengguna sendiri | PHYTMO: 35% latihan lain ketahuan, 0 dari 312 set benar ditanya tanpa perlu |
 
 **Perangkat:** Xcode sudah melihat iPhone 15 Anda, tetapi **belum melihat Apple Watch**. Ini hambatan pertama; lihat F0.
 
@@ -50,7 +51,7 @@ Desain, tiket, dan bukti ternyata tidak selalu cocok. Keputusan di kolom kanan b
 | # | Temuan | Keputusan |
 |---|---|---|
 | T1 | Desain menulis "9 dari 12 mirip" dan "3 terakhir lebih pendek". Metode M2 hanya menilai **satu set utuh**, bukan tiap repetisi. | Status set tetap dari metode M6. Tinggi tiap lipatan diambil dari besar ayunan tiap repetisi. Angka "9 dari 12" hanya tampil bila tiket **M8** lolos. |
-| T2 | Layar "Latihan mana?" butuh pengenal latihan. Model yang ada dilatih dari SPAR (GPL-3.0), dan akurasinya per 4 detik turun ke 0,58–0,66 pada orang terburuk. | Ditunda. Akibatnya syarat K5 "latihan tampak berbeda dari pilihan" juga ditunda. |
+| T2 | Layar "Latihan mana?" butuh pengenal latihan. Model yang ada dilatih dari SPAR (GPL-3.0), dan akurasinya per 4 detik turun ke 0,58–0,66 pada orang terburuk. | Dibangun tanpa model terlatih: set dibandingkan dengan acuan latihan lain milik pengguna sendiri, dan jam hanya bertanya bila bedanya jelas. Syarat K5 terpenuhi bila pengguna punya acuan untuk latihan itu. |
 | T3 | "Hapus semua data" bisa ikut menghapus rekaman peserta riset, karena keduanya berada di aplikasi yang sama. | Data latihan disimpan di folder terpisah, `Latihan/`. Tombol hapus hanya menyentuh folder itu. |
 | T4 | Acuan minimal 8 repetisi, tetapi metode juga butuh minimal **10 detik gerakan**. Pada SPAR, 8 dari 120 set begitu cepat sehingga 8 repetisi selesai sebelum 10 detik. | Rekaman baru dianggap cukup bila kedua syarat terpenuhi. |
 | T5 | Teks izin di jam berbunyi "Data tetap di jam Anda", padahal rekaman dikirim ke iPhone. | Diganti di F0: "Data tetap di Apple Watch dan iPhone kamu." |
@@ -83,15 +84,13 @@ Awalan `j-` berarti Apple Watch dan `p-` berarti iPhone. Nama layar sama dengan 
 | **R3b** Hasil di iPhone | 22 Jan | `p-hari-ini` `p-hari-ini-kosong` `p-riwayat` `p-riwayat-kosong` `p-jam-belum-terhubung` `p-rincian-satu-hari` `p-detail-set` `p-detail-set-mirip` `p-detail-tanpa-acuan` `p-koreksi-jumlah` `p-hapus-set` | 11 |
 | **R3c** Data dan privasi | 22 Jan | `p-kelola-data` `p-konfirmasi-hapus` `p-data-terhapus` `p-menunggu-jam` `p-status-izin` `p-tentang-aplikasi` | 6 |
 | **R3d** Acuan di iPhone | 22 Jan | `p-daftar-acuan` `p-detail-acuan` `p-acuan-kosong` `p-ganti-acuan` `p-rekam-di-jam` `p-rencana-latihan` `p-rencana-diperbarui` `p-hentikan-latihan` | 8 |
-| **Setelah 1 Feb** | – | `p-dua-lengan` `j-lengan-kiri` `j-lanjut-lengan-kiri` `j-latihan-mana` `j-latihan-diganti` `p-set-untuk-dibahas` `p-sudah-dibahas` `p-tidak-ada-yang-berbeda` | 8 |
-
-**Selama layar yang ditunda belum ada:**
-- Pilihan lengan hanya satu, kanan atau kiri. Bentuk datanya sudah memuat lengan, jadi dua lengan nanti tidak mengubah data lama.
-- Kartu "Untuk fisioterapis" di `p-hari-ini` disembunyikan. Tombol yang tidak melakukan apa pun tidak boleh tampil.
+| **Semula setelah 1 Feb, sudah dibuat** | – | `p-dua-lengan` `j-lengan-kiri` `j-lanjut-lengan-kiri` `j-latihan-mana` `j-latihan-diganti` `p-set-untuk-dibahas` `p-sudah-dibahas` `p-tidak-ada-yang-berbeda` | 8 |
 
 **Bila terlambat, potong dengan urutan ini:** R3d, lalu R3a (jam memakai rencana bawaan), lalu R3b selain riwayat dan rincian. R3c tidak dipotong selama ada data yang disimpan di iPhone.
 
 ## 5. Kebutuhan per fase
+
+Tanda centang berarti terbukti dengan uji unit atau di simulator. Yang masih kosong menunggu jam asli, iPhone asli, atau rekaman peserta.
 
 Sebuah fase selesai bila semua syaratnya tercentang **dan** pemeriksaan di bagian 9 lolos.
 
@@ -103,7 +102,7 @@ Tiket S1, sisa S2 dan S3. Perlu tangan Anda. Target 28 Desember, paling lambat 1
 - [ ] Rekam satu set saat iPhone jauh, lalu dekatkan. Jumlah sampel di jam, iPhone, dan Mac sama.
 - [ ] Jendela izin sensor dicatat: muncul atau tidak (T6).
 - [ ] Menekan Digital Crown di tengah set: catat apakah sesi latar berhenti.
-- [ ] Teks izin diperbaiki (T5).
+- [x] Teks izin diperbaiki (T5).
 
 **Bila laju sensor gagal saat pergelangan turun:** coba `HKWorkoutSession`. Konsekuensinya, aplikasi perlu izin HealthKit dan latihan ikut memengaruhi cincin aktivitas.
 
@@ -112,16 +111,15 @@ Tiket S4. Kodenya bisa dimulai sekarang, karena M1 sudah selesai. Pengujian tera
 
 *Sebagai orang yang berlatih sendiri, saya ingin jam menghitung repetisi, supaya saya bisa fokus pada gerakan.*
 
-- [ ] `RepCounter` versi Swift menghitung pada sampel yang sama persis dengan Python, untuk ketujuh contoh di `ml/fixtures/reps.json`.
-- [ ] Hitungan dimulai setelah hitung mundur 3 detik. Gerakan sebelum itu diabaikan.
+- [x] `RepCounter` versi Swift menghitung pada sampel yang sama persis dengan Python, untuk ketujuh contoh di `ml/fixtures/reps.json`.
+- [x] Hitungan dimulai setelah hitung mundur 3 detik. Gerakan sebelum itu diabaikan.
 - [ ] Angka di layar bertambah paling lambat 2 detik setelah repetisi selesai.
 - [ ] Jam bergetar tepat satu kali saat target tercapai, juga saat layar redup. Repetisi setelahnya tetap dihitung.
-- [ ] Menekan Selesai sebelum target memunculkan konfirmasi "Akhiri di 8?".
-- [ ] Tanpa repetisi selama 15 detik 🔶, muncul "Belum terbaca".
-- [ ] Bila sesi terputus atau aplikasi mati, repetisi yang sudah dihitung masih ada saat aplikasi dibuka lagi.
-- [ ] Jumlah bisa dikoreksi. Hitungan asli dari sensor tetap disimpan terpisah.
-- [ ] Set bisa dihapus dengan konfirmasi.
-- [ ] Sebelum R3a ada, jam memakai rencana bawaan: tiga latihan, lengan kanan, 12 repetisi, 3 set.
+- [x] Menekan Selesai sebelum target memunculkan konfirmasi "Akhiri di 8?".
+- [x] Tanpa satu pun repetisi selama 15 detik 🔶, muncul "Belum terbaca". Bila sudah ada repetisi, angkanya tetap tampil.
+- [x] Bila sesi terputus atau aplikasi mati, repetisi yang sudah dihitung masih ada saat aplikasi dibuka lagi.
+- [x] Jumlah bisa dikoreksi. Hitungan asli dari sensor tetap disimpan terpisah.
+- [x] Set bisa dihapus dengan konfirmasi.
 - [ ] Di jam asli: tiga latihan, masing-masing 10 repetisi, dan selisihnya dicatat.
 
 ### F2 · Rekam acuan dan bandingkan (R2)
@@ -129,16 +127,16 @@ Tiket S5. Perekaman bisa dibangun lebih awal. Perbandingannya menunggu keputusan
 
 *Sebagai orang yang didampingi fisioterapis, saya ingin merekam contoh gerakan saya, supaya set di rumah bisa dibandingkan dengannya.*
 
-- [ ] Tombol Selesai baru aktif setelah minimal 8 repetisi **dan** 10 detik gerakan (T4).
-- [ ] Rekaman yang terputus atau kurang tidak pernah menjadi acuan.
-- [ ] Setelah merekam, pengguna melihat jumlahnya, lalu memilih Ulang atau Simpan.
-- [ ] Acuan lama tetap dipakai sampai acuan baru disimpan.
+- [x] Tombol Selesai baru aktif setelah minimal 8 repetisi **dan** 10 detik gerakan (T4).
+- [x] Rekaman yang terputus atau kurang tidak pernah menjadi acuan.
+- [x] Setelah merekam, pengguna melihat jumlahnya, lalu memilih Ulang atau Simpan.
+- [x] Acuan lama tetap dipakai sampai acuan baru disimpan.
 - [ ] Jumlah set acuan mengikuti hasil M6: 1, 2, atau 3. **Desain baru menggambarkan satu set.** Bila M6 memilih lebih, ketiga layar rekam perlu tambahan "set 1 dari n".
 - [ ] Hasil muncul paling lambat 3 detik setelah set selesai, dengan teks dan ikon.
-- [ ] Tanpa acuan, hasilnya "Belum ada acuan", dan jumlah tetap tersimpan.
-- [ ] Set tidak dibandingkan, dan tampil "Hanya dihitung", bila durasinya di bawah 4 detik, ada jeda sensor di atas 0,2 detik, atau set sempat terputus.
-- [ ] Hasil Swift sama dengan Python pada contoh di `ml/fixtures/reference.json`. Berkas ini belum ada dan dibuat di M6 dari sinyal buatan.
-- [ ] Kata "salah" dan "benar" tidak muncul di layar mana pun.
+- [x] Tanpa acuan, hasilnya "Belum ada acuan", dan jumlah tetap tersimpan.
+- [x] Set tidak dibandingkan, dan tampil "Hanya dihitung", bila durasinya di bawah 4 detik, ada jeda sensor di atas 0,2 detik, atau set sempat terputus.
+- [x] Hasil Swift sama dengan Python pada contoh di `ml/fixtures/reference.json`, dari sinyal buatan.
+- [x] Kata "salah" dan "benar" tidak muncul di layar mana pun.
 
 ### F3 · iPhone (R3)
 Tiket S6, diperluas. Tidak bergantung pada data peserta.
@@ -146,28 +144,28 @@ Tiket S6, diperluas. Tidak bergantung pada data peserta.
 *Sebagai pengguna, saya ingin mengatur latihan di iPhone dan melihat hasilnya di sana, supaya saya tahu apakah porsinya terpenuhi.*
 
 **R3a, persiapan dan rencana**
-- [ ] Pengguna memilih satu sampai tiga latihan, lengan, jumlah repetisi, dan jumlah set.
+- [x] Pengguna memilih satu sampai tiga latihan, lengan, jumlah repetisi, dan jumlah set.
 - [ ] Rencana sampai ke jam walau jam sedang tidak terhubung saat dikirim.
-- [ ] iPhone membedakan "belum ada jam" dari "aplikasi belum ada di jam".
-- [ ] Pengguna bisa mulai tanpa acuan.
+- [x] iPhone membedakan "belum ada jam" dari "aplikasi belum ada di jam".
+- [x] Pengguna bisa mulai tanpa acuan.
 
 **R3b, hasil**
 - [ ] Set muncul di iPhone setelah jam terhubung, tanpa dobel dan tanpa hilang.
-- [ ] Hari ini, Riwayat, dan rincian menampilkan tanggal, latihan, jumlah, dan hasil.
-- [ ] Keadaan kosong dan "jam belum terhubung" memakai layarnya sendiri.
+- [x] Hari ini, Riwayat, dan rincian menampilkan tanggal, latihan, jumlah, dan hasil.
+- [x] Keadaan kosong dan "jam belum terhubung" memakai layarnya sendiri.
 - [ ] Koreksi jumlah tidak mengubah hasil perbandingan. Hapus set berlaku di kedua perangkat.
 
 **R3c, data dan privasi**
-- [ ] "Hapus semua data" menghapus set, acuan, dan rencana di iPhone saat itu juga.
-- [ ] Bila jam jauh, iPhone menampilkan "Tinggal data di jam" sampai jam mengonfirmasi.
-- [ ] Set lama yang baru tiba dari jam setelah penghapusan tidak muncul kembali.
-- [ ] Rekaman riset tidak ikut terhapus (T3).
-- [ ] Kredit BodyParts3D tampil di Tentang aplikasi.
+- [x] "Hapus semua data" menghapus set, acuan, dan rencana di iPhone saat itu juga.
+- [x] Bila jam jauh, iPhone menampilkan "Tinggal data di jam" sampai jam mengonfirmasi.
+- [x] Set lama yang baru tiba dari jam setelah penghapusan tidak muncul kembali.
+- [x] Rekaman riset tidak ikut terhapus (T3).
+- [x] Kredit BodyParts3D tampil di Tentang aplikasi.
 
 **R3d, acuan**
-- [ ] Acuan tampil dengan tanggal dan jumlah repetisinya.
-- [ ] Hasil set lama tidak berubah saat acuan diganti.
-- [ ] Mengubah target tidak menghapus acuan. Menghentikan latihan tidak menghapus riwayat.
+- [x] Acuan tampil dengan tanggal dan jumlah repetisinya.
+- [x] Hasil set lama tidak berubah saat acuan diganti.
+- [x] Mengubah target tidak menghapus acuan. Menghentikan latihan tidak menghapus riwayat.
 
 ### F4 · Kualitas
 Tiket S7. Target 24 Januari.
@@ -175,15 +173,15 @@ Tiket S7. Target 24 Januari.
 - [ ] Semua batas di bagian 8 diukur di jam asli, dan angkanya ditulis di [tiket.md](tiket.md).
 - [ ] VoiceOver dapat menyelesaikan alur utama: pilih, mulai, selesai, dan baca hasil.
 - [ ] Ukuran teks terbesar tidak memotong angka, tombol, atau hasil.
-- [ ] Semua gerak dekoratif berhenti saat Kurangi Gerakan aktif.
-- [ ] Tampilan diperiksa di jam terkecil yang didukung (40 mm) dan di ukuran jam Anda.
+- [x] Semua gerak dekoratif berhenti saat Kurangi Gerakan aktif.
+- [x] Tampilan diperiksa di jam terkecil yang didukung (40 mm) dan di ukuran jam Anda.
 
 ### F5 · Rilis portofolio
 Tiket S8 dan M7. Target 29 Januari.
 
 - [ ] Video 15–30 detik dari jam asli. Data simulasi diberi tulisan "Simulasi".
-- [ ] README berbahasa Inggris: tujuan, cara menjalankan, hasil, keterbatasan, sumber data.
-- [ ] Setiap angka bisa dibuat ulang dengan perintah di repo.
+- [x] README berbahasa Inggris: tujuan, cara menjalankan, hasil, keterbatasan, sumber data.
+- [x] Setiap angka bisa dibuat ulang dengan perintah di repo.
 - [ ] Lisensi repo dipilih setelah syarat GPL-3.0 dari SPAR diperiksa.
 
 ## 6. Rancangan teknis
@@ -312,14 +310,10 @@ Urutan membangun: warna dan huruf, lalu komponen bersama, lalu layar. Setiap lay
 | Simulator | Tampilan semua layar di 40 mm, 46 mm, dan iPhone, dengan data contoh | Setiap akhir rilis |
 | Perangkat asli | Sensor, getar, layar redup, pengiriman, baterai | F0, lalu setiap akhir rilis |
 
-Perintah berikut sudah dicoba dan lolos pada 27 Desember 2026. Keduanya bisa dijalankan bersamaan dari folder `app`:
+Semua uji dijalankan bersamaan. Tambahkan `ui` untuk uji alur dan aksesibilitas:
 
 ```bash
-xcodebuild test -project LatihanBahu.xcodeproj -scheme "LatihanBahu Watch App" -destination 'platform=watchOS Simulator,name=Apple Watch Series 12 (46mm)' -derivedDataPath build/watch -only-testing:"LatihanBahu Watch AppTests"
-```
-
-```bash
-xcodebuild test -project LatihanBahu.xcodeproj -scheme LatihanBahu -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath build/ios -only-testing:LatihanBahuTests
+tools/test.sh
 ```
 
 **Sebuah pekerjaan selesai bila:** syaratnya tercentang, uji unit lolos, layarnya sudah dilihat di simulator, dan bagian yang memakai sensor atau pengiriman sudah dicoba di perangkat asli. Bila belum dicoba di perangkat asli, tulis begitu di tiketnya.
@@ -351,7 +345,7 @@ Tanggal adalah batas akhir, diambil dari [tiket.md](tiket.md).
 
 ## 11. Alat kerja Claude Code
 
-Repo ini belum punya `CLAUDE.md` atau folder `.claude/`. Yang berikut paling berguna untuk proyek ini. **Belum ada yang dipasang.**
+Dipasang 27 Desember 2026: [CLAUDE.md](CLAUDE.md), [.claude/](.claude/), dan skrip di [tools/](tools/). Hook sudah dicoba satu per satu.
 
 | Jenis | Usulan | Alasan |
 |---|---|---|
@@ -363,27 +357,7 @@ Repo ini belum punya `CLAUDE.md` atau folder `.claude/`. Yang berikut paling ber
 | Subagent | `peninjau-watch` | Meninjau perubahan jam untuk hal yang tidak tertangkap uji: kerja berat di sesi latar, antrean, layar redup, dan getar |
 | MCP dan plugin | Tidak perlu tambahan | Xcode, simulator, dan Figma sudah tersambung |
 
-Hook pertama, untuk `.claude/settings.json`:
-
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "if jq -r '.tool_input.file_path // empty' | grep -qE '/(data/raw|ml/fixtures)/'; then echo 'Rekaman dan contoh uji tidak diubah langsung. Contoh uji dibuat oleh skrip di ml/.' >&2; exit 2; fi"
-          }
-        ]
-      }
-    ]
-  }
-}
-```
-
-Hook ini hanya menjaga alat Edit dan Write. Perintah terminal masih bisa mengubah berkas itu, jadi cadangan rekaman peserta tetap perlu.
+Kedua hook ada di [.claude/settings.json](.claude/settings.json). Hook pertama hanya menjaga alat Edit dan Write. Perintah terminal masih bisa mengubah berkas itu, jadi cadangan rekaman peserta tetap perlu.
 
 ## 12. Risiko
 
