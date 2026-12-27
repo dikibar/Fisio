@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The set is far from the chosen exercise and much closer to another one. Only the user knows which it was.
+/// The set looks like another exercise than the chosen one. Only the user knows which it was.
 struct WhichExerciseScreen: View {
     let flow: WorkoutFlow
     let chosen: Movement

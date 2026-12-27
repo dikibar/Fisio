@@ -10,7 +10,7 @@ report "Kata yang tidak boleh tampil di layar:" \
 report "Permintaan jaringan:" \
   "$(grep -rnE --include='*.swift' 'URLSession|URLRequest|NWConnection|import Network|WKWebView' "${sources[@]}")"
 report "Domain mengimpor teknologi:" \
-  "$(grep -rnE --include='*.swift' '^import (CoreMotion|WatchKit|WatchConnectivity|SwiftUI|UIKit)' app/*/Domain)"
+  "$(grep -rnE --include='*.swift' '^import (CoreMotion|CoreML|WatchKit|WatchConnectivity|SwiftUI|UIKit)' app/*/Domain)"
 report "Data mentah atau model di git:" \
-  "$(git ls-files --cached | grep -E '^data/raw/|^models/|sets\.csv$|P[0-9]{2}_d[12]_.*\.csv$')"
+  "$(git ls-files --cached | grep -E '^data/raw/|^models/|\.mlpackage/|sets\.csv$|P[0-9]{2}_d[12]_.*\.csv$')"
 exit $bad

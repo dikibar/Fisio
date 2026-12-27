@@ -111,7 +111,9 @@ Skrip siap 27 Desember 2026: [ml/final.py](ml/final.py). `tune` memilih batas da
 - [ ] Kurva salah tegur untuk 1, 2, dan 3 set acuan; acuan dari hari pertama, uji dari hari kedua.
 - [ ] Hasil ditampilkan per orang karena pesertanya sedikit.
 - [ ] Metode paling sederhana dipilih bila hasilnya setara.
-- [ ] Menghasilkan parameter untuk S5. Core ML hanya diekspor bila model menang.
+- [ ] Menghasilkan parameter untuk S5. Core ML untuk **menilai gerakan** hanya diekspor bila model menang.
+- [x] Core ML untuk **mengenali latihan** dipasang 28 Desember 2026: [ml/recognise.py](ml/recognise.py). Menang dari cara acuan pada set SPAR yang sama (94% dan 71%).
+- [ ] Model pengenal latihan dilatih ulang dengan rekaman sendiri, dan kecepatannya diukur di jam asli.
 
 **Bila M6 memilih 2 atau 3 set acuan:** Swift baru menghitung dengan satu set acuan. `Comparator`, `TrainingBook`, dan layar rekam perlu ditambah, lalu contoh ujinya dibuat ulang.
 

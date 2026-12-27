@@ -56,6 +56,8 @@ nonisolated enum Method {
     /// A set that is different, and this much closer to the reference of another exercise, may be that exercise.
     /// The most careful value tested in ml/which.py: it misses some, but rarely asks without need.
     static let otherExercise = 0.3
+    /// The trained model must find one exercise more likely than all others together. Tested in ml/recognise.py.
+    static let sureExercise = 0.5
     /// shortcut: single reps are not judged until ticket M8 passes; then set this to true.
     static let judgesSingleReps = false
     /// A rep below this share of the reference is called shorter. Used only when single reps are judged.

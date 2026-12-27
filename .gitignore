@@ -3,8 +3,9 @@
 __pycache__/
 # Recordings: third-party licences and participant privacy. See data/README.md
 data/raw/
-# Rebuilt by ml/cnn.py
+# Made by ml/recognise.py export from GPL-3.0 data
 models/
+*.mlpackage/
 xcuserdata/
 DerivedData/
 build/

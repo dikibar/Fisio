@@ -23,11 +23,16 @@ nonisolated enum Comparator {
         return distance(set, other) / distance(set, chosen)
     }
 
+    /// Empty when the signal is shorter than one window.
+    static func windows(_ x: [[Double]]) -> [[[Double]]] {
+        guard x.count >= window else { return [] }
+        return stride(from: 0, through: x.count - window, by: hop).map { Array(x[$0..<$0 + window]) }
+    }
+
     /// Per window: mean, spread, lowest, highest, and mean change of the six channels.
     private static func features(_ x: [[Double]]) -> [[Double]] {
-        guard x.count >= window else { return [] }
-        return stride(from: 0, through: x.count - window, by: hop).map { start in
-            let channels = (0..<6).map { c in x[start..<start + window].map { $0[c] } }
+        windows(x).map { window in
+            let channels = (0..<6).map { c in window.map { $0[c] } }
             let means = channels.map(mean)
             return means
                 + zip(channels, means).map { values, m in mean(values.map { ($0 - m) * ($0 - m) }).squareRoot() }

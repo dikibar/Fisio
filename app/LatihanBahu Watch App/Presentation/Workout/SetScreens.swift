@@ -247,7 +247,9 @@ struct ComparingScreen: View {
         WatchScreen(title: flow.setTitle) {
             VStack(spacing: CGFloat(16).scaled) {
                 Ribbon(heights: flow.liveHeights, staggered: true).frame(height: CGFloat(52).scaled).padding(.horizontal, 4)
-                Message(title: "Membandingkan", detail: "dengan acuanmu", alignment: .center)
+                let hasReference = flow.job.map { flow.book.references[$0.movement] != nil } ?? false
+                Message(title: hasReference ? "Membandingkan" : "Membaca gerakan", detail: hasReference ? "dengan acuanmu" : "latihan apa ini",
+                        alignment: .center)
             }
         } actions: {}
     }

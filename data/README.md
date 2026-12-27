@@ -36,4 +36,4 @@ uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -r ml/re
 .venv/bin/python ml/evaluate.py count
 ```
 
-Pilihan lain: `exercise`, `quality`, dan `exercise-cnn 0`. Tiga yang pertama selesai dalam kurang dari 20 detik; `exercise-cnn` bisa sampai 4 menit. `ml/cnn.py` melatih model pada semua orang dan mengekspornya ke `models/`.
+Pilihan lain: `exercise`, `quality`, dan `exercise-cnn 0`. Tiga yang pertama selesai dalam kurang dari 20 detik; `exercise-cnn` bisa sampai 4 menit. `ml/recognise.py` menguji model pengenal latihan (sekitar 2 menit); dengan `export` ia melatih pada semua orang dan menaruh model Core ML di aplikasi jam. Berkas model tidak masuk git karena lisensi SPAR.

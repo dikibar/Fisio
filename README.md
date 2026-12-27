@@ -20,9 +20,11 @@ This project asks something smaller: **does this set differ from *your own* exam
 |---|---|---|
 | Count reps while they happen | Turning speed around the main axis of the wrist, one sample at a time | [counter.py](ml/counter.py), [RepCounter.swift](app/LatihanBahu%20Watch%20App/Domain/RepCounter.swift) |
 | Compare with the reference | Distance to the reference, divided by the variation inside the reference | [reference.py](ml/reference.py), [Comparator.swift](app/LatihanBahu%20Watch%20App/Domain/Comparator.swift) |
-| Notice another exercise | The same distance, measured to the person's other references | [which.py](ml/which.py) |
+| Notice another exercise | A small neural network in Core ML, averaged over the set; when it is not sure, the distance to the person's other references | [recognise.py](ml/recognise.py), [which.py](ml/which.py), [Recogniser.swift](app/LatihanBahu%20Watch%20App/Domain/Recogniser.swift) |
 
-There is no trained model in the app. A random forest and a small neural network were built for comparison; the final test decides whether either earns its place. Python is where the method is tested, and Swift has to give the same result on [made-up signals](ml/fixtures).
+The app has one trained model, and it only answers *which exercise was this?* It never judges how the movement was done, and the Watch asks the person before it changes anything. Similar or different always comes from the person's own reference. The network earned its place on the same second halves of SPAR sets, with people it had not seen: the references alone noticed 71% of the sets of another exercise, the app's rule with the network 94%, both without a needless question in 120 sets.
+
+Python is where the method is tested, and Swift has to give the same result on [made-up signals](ml/fixtures).
 
 ## Results on public data
 
@@ -34,7 +36,9 @@ Counting and comparing were tested on people who were not used to choose the set
 | Same, all seven exercises | 88.9% of 280 sets, below the 90% target | SPAR | `ml/counter.py` |
 | Are changed movements noticed? | **72–87%** per exercise | PHYTMO | `ml/reference.py` |
 | Are right movements flagged by mistake? | **3–9%** per exercise | PHYTMO | `ml/reference.py` |
-| Is another exercise noticed? | 35%, without a needless question in 312 right sets | PHYTMO | `ml/which.py` |
+| Is another exercise noticed, from the person's references only? | 35%, without a needless question in 312 right sets | PHYTMO | `ml/which.py` |
+| Same, network only, no reference needed | **87%** of 240 pairs, 1 needless question in 120 sets; **50%** for the worst person | SPAR | `ml/recognise.py` |
+| Same, both together as in the app | **94%** of 240 pairs, none needless in 120; 58% for the worst person | SPAR, second halves | `ml/recognise.py` |
 | Can single short reps be judged? | **Not proven**: up to 22% of right sets flagged. The app hides this result. | PHYTMO | `ml/shortreps.py` |
 
 ### What went wrong, and why
@@ -53,6 +57,9 @@ Drawn by `ml/failures.py`.
 - In PHYTMO, the reference and the tested set come from the same collection. Change between days is not measured yet.
 - False alarms are uneven: at the limit in the app, 10 of 30 people had at least one.
 - The limit in the app (1.73) is provisional. [final.py](ml/final.py) replaces it after recording people on two different days. It refuses to show test results until the limits are committed.
+- The network has seen 20 people and seven exercises. Of the sets of an exercise that the app does not have, 5% are taken for one that it does.
+- The network was not tested on people outside SPAR. The Watch worn the other way around was only simulated, by turning the signals.
+- The network is trained on SPAR, which has a GPL-3.0 licence. What that means for a trained model is not settled, so the model file is not in this repository. Before the app is distributed it should be trained again on our own recordings.
 - Sensor rate, vibration, battery, speed on the Watch, and delivery of sets between the devices still need a real Apple Watch.
 
 ## Run it
@@ -65,7 +72,13 @@ Drawn by `ml/failures.py`.
 uv venv --python 3.11 .venv && uv pip install --python .venv/bin/python -r ml/requirements.txt
 ```
 
-The tests need no download. The result commands need the two datasets in `data/raw/`; see [data/README.md](data/README.md).
+The Core ML model is made from SPAR on your own Mac, in about two minutes. Without it the app builds and runs, and notices another exercise from the person's references only.
+
+```bash
+.venv/bin/python ml/recognise.py export
+```
+
+The tests need no download; the ones for the Core ML file are skipped when it is missing. The result commands need the two datasets in `data/raw/`; see [data/README.md](data/README.md).
 
 **Tests.** The first command runs Python, Watch and iPhone tests at the same time. The second adds the interface tests.
 

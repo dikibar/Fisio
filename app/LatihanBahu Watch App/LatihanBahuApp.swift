@@ -43,7 +43,7 @@ struct WorkoutParts {
         let session = RecordingSession(source: source, background: PhysicalTherapyBackground(),
                                        openWriter: { _ in throw RecordingFailure.other("Hanya untuk versi riset") })
         flow = WorkoutFlow(live: LiveSet(session: session), book: book,
-                           sensorIsAvailable: { source.isAvailable }, haptics: WristHaptics())
+                           sensorIsAvailable: { source.isAvailable }, haptics: WristHaptics(), model: CoreMLExerciseModel())
         link = TrainingLink(book: book)
     }
 }

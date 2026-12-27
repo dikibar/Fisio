@@ -38,12 +38,12 @@ flowchart TD
 
 | Lapisan | Isi | Aturan |
 |---|---|---|
-| **Domain** | `RecordingSession`, `RepCounter`, `Comparator`, `LiveSet`, `TrainingBook`, `MotionStats`, `RecordingName`, `Ports` | Tidak mengimpor CoreMotion, WatchKit, WatchConnectivity, atau SwiftUI |
-| **Data** | `DeviceMotionSource`, `PhysicalTherapyBackground`, `CSVWriter`, `RecordingStore`, `PhoneLink`, `TrainingLink`, `WristHaptics` | Satu berkas untuk satu teknologi |
+| **Domain** | `RecordingSession`, `RepCounter`, `Comparator`, `Recogniser`, `LiveSet`, `TrainingBook`, `MotionStats`, `RecordingName`, `Ports` | Tidak mengimpor CoreMotion, WatchKit, WatchConnectivity, atau SwiftUI |
+| **Data** | `DeviceMotionSource`, `PhysicalTherapyBackground`, `CSVWriter`, `RecordingStore`, `PhoneLink`, `TrainingLink`, `WristHaptics`, `CoreMLExerciseModel` | Satu berkas untuk satu teknologi |
 | **Presentation** | `Workout/` untuk latihan, `Research/` untuk perekam | Semua teks untuk pengguna ada di sini |
 | **App** | `LatihanBahuApp` | Satu-satunya tempat bagian-bagian disambungkan |
 
-Domain meminta hal dari luar lewat protokol: `MotionSource`, `RecordingWriter`, `BackgroundKeeper`, `Haptics`, `PhoneSender`, dan `Storage`. Protokol dibuat karena uji memerlukan sensor tiruan; tidak ada protokol untuk bagian yang tidak perlu diganti.
+Domain meminta hal dari luar lewat protokol: `MotionSource`, `RecordingWriter`, `BackgroundKeeper`, `Haptics`, `ExerciseModel`, `PhoneSender`, dan `Storage`. Protokol dibuat karena uji memerlukan sensor tiruan; tidak ada protokol untuk bagian yang tidak perlu diganti.
 
 ## Lapisan aplikasi iPhone
 
@@ -77,6 +77,8 @@ Keduanya selalu ikut dikompilasi. Tanda `RISET` memilih mana yang dibuka, di `La
 | Berkas tidak pernah ditimpa | Rekaman peserta tidak bisa diulang | Mengulang set berarti menghapus dulu; di iPhone versi lama disimpan sebagai `(lama n)` |
 | Watch hanya percaya tanda terima dari iPhone | Di simulator, sistem melaporkan pengiriman berhasil padahal berkas tidak sampai | Kirim ulang terjadi saat aplikasi dibuka lagi |
 | Berkas tidak dihapus otomatis dari Watch | Salinan ganda lebih aman selama pengumpulan data | Pengguna menghapus sendiri; layar menunjukkan mana yang sudah di iPhone |
+| Model hanya mengenali latihan, tidak menilai gerakan | Penilaian dari acuan pribadi tidak butuh contoh gerakan orang lain | Urutannya: acuan pribadi, lalu model, lalu acuan latihan lain. Jam bertanya dan tidak pernah mengganti latihan sendiri |
+| Berkas model tidak masuk git | Dilatih dari SPAR (GPL-3.0) | Dibuat dengan `ml/recognise.py export`. Tanpa berkas itu aplikasi tetap berjalan dengan acuan saja |
 | Metode hitung ditulis dua kali, Python dan Swift | Python untuk menguji, Swift untuk jam | `ml/fixtures/reps.json` memastikan hasilnya sama |
 
 ## Bagian Python
@@ -88,12 +90,14 @@ Keduanya selalu ikut dikompilasi. Tanda `RISET` memilih mana yang dibuka, di `La
 | `ml/reference.py` | Batas pribadi dan ujinya |
 | `ml/fixtures.py` | Contoh sinyal untuk Swift |
 | `ml/which.py` | Mengenali latihan lain dari acuan milik pengguna, dan ujinya |
+| `ml/recognise.py` | Melatih, menguji, dan mengekspor model Core ML pengenal latihan |
 | `ml/shortreps.py` | Pemeriksaan awal penilaian tiap repetisi (M8) |
 | `ml/own.py` | Membaca dan memeriksa rekaman sendiri |
 | `ml/final.py` | Uji akhir: pilih batas, kunci, lalu uji (M6, M8) |
 | `ml/failures.py` | Grafik kegagalan untuk README |
 | `ml/test_ml.py` | Uji unit, tanpa data unduhan |
-| `ml/evaluate.py`, `ml/cnn.py`, `ml/transfer.py` | Pembanding |
+| `ml/cnn.py` | Bentuk jaringan kecil dan cara melatihnya |
+| `ml/evaluate.py`, `ml/transfer.py` | Pembanding |
 
 Satu berkas menjawab satu pertanyaan dan bisa dijalankan langsung. Struktur ini tidak diubah karena masih kecil dan perintahnya sudah dirujuk di tiket.
 
@@ -101,5 +105,6 @@ Satu berkas menjawab satu pertanyaan dan bisa dijalankan langsung. Struktur ini 
 
 - Batas perbandingan 1,73 berasal dari data publik; diganti dengan hasil M6 di `Method`.
 - Hasil tiap repetisi disembunyikan sampai M8 lolos. Ganti `Method.judgesSingleReps`.
+- Model Core ML dilatih dari data publik. Latih ulang dengan rekaman sendiri sebelum aplikasi disebarkan; kecepatannya di jam asli belum diukur.
 - Swift membandingkan dengan satu set acuan. Bila M6 memilih 2 atau 3, bagian itu perlu ditambah.
 - Koreksi, penghapusan, dan pengiriman set belum terbukti di perangkat asli.

@@ -38,6 +38,14 @@ protocol BackgroundKeeper {
     func stop()
 }
 
+/// A trained model that recognises exercises.
+nonisolated protocol ExerciseModel: Sendable {
+    /// For each window how likely every exercise is, by name. It also knows exercises that the app does not have.
+    /// - Parameter windows: 4 s at 50 Hz, six numbers per sample: ax ay az wx wy wz.
+    /// - Returns: nil when the model cannot be used.
+    func likelihoods(_ windows: [[[Double]]]) -> [[String: Double]]?
+}
+
 protocol Haptics {
     func success()
 }

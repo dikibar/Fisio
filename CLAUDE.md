@@ -5,7 +5,7 @@ Aplikasi Apple Watch dan iPhone yang menghitung repetisi latihan bahu dan memban
 ## Aturan tetap
 
 - Teks untuk pengguna berbahasa Indonesia, menyapa "kamu". Hasil hanya "Mirip acuan" atau "Berbeda dari acuan". Jangan pakai kata "salah" atau "benar", derajat, atau saran medis. Kode dan komentar berbahasa Inggris.
-- `Domain/` tidak mengimpor CoreMotion, WatchKit, WatchConnectivity, atau SwiftUI.
+- `Domain/` tidak mengimpor CoreMotion, CoreML, WatchKit, WatchConnectivity, atau SwiftUI.
 - Metode hitung ada di Python dan Swift. Ubah Python dulu, jalankan `ml/fixtures.py`, lalu samakan Swift. `ml/fixtures/` tidak diedit tangan.
 - Batas metode ada di `Method` (`app/Shared/Domain/WorkoutSet.swift`). `judgesSingleReps` tetap `false` sampai tiket M8 lolos pada data sendiri.
 - Rekaman peserta (`data/raw/own/`) tidak pernah diubah, dihapus, atau masuk git. Jangan menulis nama peserta di mana pun.

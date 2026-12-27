@@ -27,10 +27,10 @@ final class WorkoutFlowTests {
         book.apply(PhoneState(plan: Plan(items: items, updated: day)))
     }
 
-    private func flow() -> WorkoutFlow {
+    private func flow(model: ExerciseModel? = nil) -> WorkoutFlow {
         let session = RecordingSession(source: source, background: background, openWriter: { _ in throw RecordingFailure.alreadyRecorded })
         return WorkoutFlow(live: LiveSet(session: session), book: book, sensorIsAvailable: { [source] in source.isAvailable },
-                           haptics: haptics, settings: settings, pause: { _ in await Task.yield() })
+                           haptics: haptics, model: model, settings: settings, pause: { _ in await Task.yield() })
     }
 
     /// 3 s still, so that the countdown is over.
@@ -346,6 +346,63 @@ final class WorkoutFlowTests {
         #expect(flow.screen == question)
         flow.switchExercise()
         #expect(book.sets.first?.movement == raise, "the other exercise is no longer in the plan")
+    }
+
+    @Test func theModelNoticesAnotherExerciseWithoutAnyReference() async throws {
+        plan(PlanItem(.forwardElevation), PlanItem(.externalRotation))
+        let rotate = Movement(exercise: .externalRotation, side: .right)
+        let flow = flow(model: FakeModel(answer: ["external_rotation": 0.9, "forward_elevation": 0.1]))
+        try await startSet(flow)
+        reps(9)
+        try await until { flow.live.count == 9 }
+        flow.finish()
+        #expect(flow.screen == .comparing)
+        try await until { flow.screen == .whichExercise(chosen: raise, read: rotate) }
+        flow.switchExercise()
+        let set = try #require(book.sets.first)
+        #expect(set.movement == rotate && set.outcome == .noReference && set.counted == 9 && flow.screen == .exerciseSwitched(from: raise, id: set.id))
+    }
+
+    @Test(arguments: [["forward_elevation": 0.9], ["external_rotation": 0.5, "pendulum": 0.5], ["pendulum": 0.9], ["trapezius_row": 0.9]])
+    func theModelDoesNotAskWithoutNeed(_ answer: [String: Double]) async throws {
+        plan(PlanItem(.forwardElevation), PlanItem(.externalRotation))      // the row is not planned
+        let flow = flow(model: FakeModel(answer: answer))
+        try await startSet(flow)
+        reps(9)
+        try await until { flow.live.count == 9 }
+        flow.finish()
+        try await until { !self.book.sets.isEmpty }
+        #expect(book.sets.first?.movement == raise && book.sets.first?.outcome == .noReference)
+    }
+
+    @Test func nothingIsReadWhenThereIsNothingToAsk() async throws {
+        let flow = flow(model: FakeModel(answer: ["external_rotation": 0.9]))       // the plan has one exercise
+        try await startSet(flow)
+        reps(9)
+        try await until { flow.live.count == 9 }
+        flow.finish()
+        #expect(flow.screen != .comparing && book.sets.first?.outcome == .noReference)
+    }
+
+    @Test func aFinishedSetIsSafeWhileItIsRead() async throws {
+        plan(PlanItem(.forwardElevation), PlanItem(.externalRotation))
+        let flow = flow(model: FakeModel(answer: ["external_rotation": 0.9]))
+        try await startSet(flow)
+        reps(9)
+        flow.finish()                       // before the last reps have reached the screen
+        #expect(flow.screen == .comparing && book.draft()?.counted == 9)
+    }
+
+    @Test func theOwnReferenceHasTheFirstWord() async throws {
+        plan(PlanItem(.forwardElevation), PlanItem(.externalRotation))
+        saveReference(raise, axis: SIMD3(0, 0, 1))
+        let flow = flow(model: FakeModel(answer: ["external_rotation": 0.9]))
+        try await startSet(flow)
+        reps(10)
+        try await until { flow.live.count == 10 }
+        flow.finish()
+        try await until { !self.book.sets.isEmpty }
+        #expect(book.sets.first?.movement == raise && book.sets.first?.outcome == .similar)
     }
 
     @Test func aSetThatCannotBeSavedIsOfferedAgain() async throws {

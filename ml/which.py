@@ -46,13 +46,13 @@ def load_spar():
             f = features(windows(x))
             half = len(f) // 2
             sets.setdefault((p, side), {})[EXERCISES[e]] = (f[:half], f[half + 1:])
-    for (p, _), halves in sets.items():
+    for (p, side), halves in sets.items():
         refs = {e: a for e, (a, _) in halves.items()}
         if len(refs) < 3 or min(map(len, refs.values())) < 4:
             continue
         for done, (_, f) in halves.items():
             for chosen in refs:
-                yield compare(p, chosen, done, 0, f, refs)
+                yield compare(p, chosen, done, 0, f, refs) | {"side": side}
 
 
 def report(name, d):

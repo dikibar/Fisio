@@ -1,8 +1,4 @@
-"""Small 1D-CNN over 4 s of wrist motion. Run directly to export the exercise model to Core ML."""
-import time
-from pathlib import Path
-
-import numpy as np
+"""Small 1D-CNN over 4 s of wrist motion. ml/recognise.py exports it to Core ML."""
 import torch
 from torch import nn
 
@@ -43,26 +39,3 @@ def train(X, y, classes, seed=0, epochs=25):
 def predict(net, X):
     with torch.no_grad():
         return net(torch.tensor(X, dtype=torch.float32)).numpy()
-
-
-if __name__ == "__main__":
-    import coremltools as ct
-
-    from data import EXERCISES
-    from evaluate import exercise_windows
-    _, y, _, X = exercise_windows()
-    net = train(X, y, len(EXERCISES))
-    sample = torch.tensor(X[:1], dtype=torch.float32)
-    model = ct.convert(torch.jit.trace(net, sample), inputs=[ct.TensorType("motion", sample.shape)],
-                       outputs=[ct.TensorType("probabilities")], minimum_deployment_target=ct.target.watchOS10)
-    model.user_defined_metadata["classes"] = ",".join(EXERCISES)
-    out = Path(__file__).resolve().parents[1] / "models/ShoulderExercise.mlpackage"
-    out.parent.mkdir(exist_ok=True)
-    model.save(str(out))
-    idx = np.random.default_rng(0).choice(len(X), 200, replace=False)
-    ref, t = predict(net, X[idx]), time.perf_counter()
-    got = np.concatenate([model.predict({"motion": X[i:i + 1].astype(np.float32)})["probabilities"] for i in idx])
-    ms = (time.perf_counter() - t) / len(idx) * 1000
-    kb = sum(f.stat().st_size for f in out.rglob("*") if f.is_file()) / 1024
-    print(f"{out.name}: {kb:.0f} KB, {ms:.2f} ms per window on this Mac, max difference {np.abs(ref - got).max():.4f}")
-    assert np.abs(ref - got).max() < 0.02
