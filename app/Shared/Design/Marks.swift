@@ -11,6 +11,7 @@ struct OutcomeBadge: View {
             .foregroundStyle(outcome == .different ? .white : .ink)
             .frame(width: size, height: size)
             .background(background, in: .circle)
+            .accessibilityElement(children: .ignore)     // the checkmark symbol would add "selected"
             .accessibilityLabel(label)
     }
 

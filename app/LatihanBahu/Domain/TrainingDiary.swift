@@ -103,6 +103,7 @@ final class TrainingDiary {
             dates = Dates()
             try storage.write(dates, "dates")
         }
+        if watch == WatchState() { watch.wipedAt = now }   // no Watch has ever reported, so there is nothing to wait for
         state = PhoneState(plan: nil, wipedAt: now, request: nil)
         saveState()
     }
@@ -167,5 +168,36 @@ final class TrainingDiary {
             problem = error.localizedDescription
             return false
         }
+    }
+}
+
+/// All sets of one movement on one day.
+nonisolated struct DaySets: Identifiable {
+    struct ID: Hashable {
+        let day: Date
+        let movement: Movement
+    }
+
+    let id: ID
+    let sets: [WorkoutSet]
+    var movement: Movement { id.movement }
+}
+
+nonisolated extension Array where Element == WorkoutSet {
+    /// Newest day first; within a day in the order they were done.
+    func byDay(calendar: Calendar = .current) -> [(day: Date, movements: [DaySets])] {
+        Dictionary(grouping: self) { calendar.startOfDay(for: $0.start) }
+            .sorted { $0.key > $1.key }
+            .map { day, sets in
+                let groups = Dictionary(grouping: sets, by: \.movement).map { DaySets(id: .init(day: day, movement: $0), sets: $1) }
+                return (day, groups.sorted { ($0.sets.first?.start ?? day) < ($1.sets.first?.start ?? day) })
+            }
+    }
+
+    /// Number of sets for each day of the week that contains `date`.
+    func week(of date: Date, calendar: Calendar = .current) -> [(day: Date, count: Int)] {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: date) else { return [] }
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: week.start) }
+            .map { day in (day, count { calendar.isDate($0.start, inSameDayAs: day) }) }
     }
 }

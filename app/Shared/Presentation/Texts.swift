@@ -76,7 +76,7 @@ nonisolated extension Date {
     /// "20 Desember 2026"
     var fullDay: String { formatted(.dateTime.day().month(.wide).year().locale(Self.indonesian)) }
     /// "10.02"
-    var clock: String { formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute().locale(Self.indonesian)) }
+    var clock: String { formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits).locale(Self.indonesian)) }
     /// "Sab"
     var weekday: String { formatted(.dateTime.weekday(.abbreviated).locale(Self.indonesian)) }
 }
