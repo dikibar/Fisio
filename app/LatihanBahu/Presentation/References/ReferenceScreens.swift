@@ -44,7 +44,7 @@ private struct ReferenceCard: View {
             ExerciseCard(movement: movement) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(movement.exercise.title).font(.app(22, .semibold, relativeTo: .title2)).foregroundStyle(.ink)
-                        .frame(width: 140, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                        .modifier(BesidePicture(width: 140))
                     Text("\(reference.map { $0.recorded.dayMonth } ?? "Belum direkam"), \(movement.side.lower)")
                         .font(.app(14, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink)
                     Spacer(minLength: 16)

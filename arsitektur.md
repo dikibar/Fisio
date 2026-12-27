@@ -1,6 +1,6 @@
 # Rancangan sistem
 
-Berlaku sejak 26 Desember 2026. Tanda *rencana* berarti belum dibuat.
+Berlaku sejak 27 Desember 2026. Tanda *rencana* berarti belum dibuat.
 
 ## Gambaran besar
 
@@ -8,10 +8,11 @@ Berlaku sejak 26 Desember 2026. Tanda *rencana* berarti belum dibuat.
 flowchart LR
   subgraph Watch[Apple Watch]
     S[Sensor 50 Hz] --> R[RecordingSession] --> C[Berkas CSV]
-    R -.rencana.-> H[Hitung repetisi dan bandingkan acuan]
+    R --> H[Hitung repetisi dan bandingkan acuan] --> B[TrainingBook: set dan acuan]
   end
   subgraph Phone[iPhone]
-    P[Simpan dan tampilkan]
+    P[Rekaman riset]
+    T[TrainingDiary: rencana dan riwayat]
   end
   subgraph Mac[Mac]
     M[Python: uji metode]
@@ -20,6 +21,7 @@ flowchart LR
   P -->|tanda terima: nama dan ukuran| C
   P -->|Bagikan, AirDrop| M
   M -.->|aturan dan contoh uji| H
+  B <-->|rencana, set, ringkasan acuan| T
 ```
 
 Tidak ada server, akun, atau kamera. Data hanya berpindah antara perangkat milik peneliti.
@@ -36,14 +38,35 @@ flowchart TD
 
 | Lapisan | Isi | Aturan |
 |---|---|---|
-| **Domain** | `RecordingSession`, `MotionStats`, `RecordingName`, `Ports` | Tidak mengimpor CoreMotion, WatchKit, WatchConnectivity, atau SwiftUI |
-| **Data** | `DeviceMotionSource`, `PhysicalTherapyBackground`, `CSVWriter`, `RecordingStore`, `PhoneLink` | Satu berkas untuk satu teknologi |
-| **Presentation** | `RecordView`, `RecordingsView`, `StatsSection`, `Titles` | Semua teks untuk pengguna ada di sini |
+| **Domain** | `RecordingSession`, `RepCounter`, `Comparator`, `LiveSet`, `TrainingBook`, `MotionStats`, `RecordingName`, `Ports` | Tidak mengimpor CoreMotion, WatchKit, WatchConnectivity, atau SwiftUI |
+| **Data** | `DeviceMotionSource`, `PhysicalTherapyBackground`, `CSVWriter`, `RecordingStore`, `PhoneLink`, `TrainingLink`, `WristHaptics` | Satu berkas untuk satu teknologi |
+| **Presentation** | `Workout/` untuk latihan, `Research/` untuk perekam | Semua teks untuk pengguna ada di sini |
 | **App** | `LatihanBahuApp` | Satu-satunya tempat bagian-bagian disambungkan |
 
-Domain meminta tiga hal lewat protokol: `MotionSource`, `RecordingWriter`, dan `BackgroundKeeper`. Protokol dibuat karena uji memerlukan sensor tiruan; tidak ada protokol untuk bagian yang tidak perlu diganti.
+Domain meminta hal dari luar lewat protokol: `MotionSource`, `RecordingWriter`, `BackgroundKeeper`, `Haptics`, `PhoneSender`, dan `Storage`. Protokol dibuat karena uji memerlukan sensor tiruan; tidak ada protokol untuk bagian yang tidak perlu diganti.
 
-Aplikasi iPhone hanya menerima, menampilkan, membagikan, dan menghapus berkas, jadi cukup punya **Data** dan **Presentation**. Kode yang dipakai kedua aplikasi ada di `app/Shared`.
+## Lapisan aplikasi iPhone
+
+| Lapisan | Isi |
+|---|---|
+| **Domain** | `TrainingDiary`: satu-satunya pemilik rencana, set, acuan, dan status jam |
+| **Data** | `WatchLink` (satu-satunya sambungan ke jam), `ReceivedStore` |
+| **Presentation** | `AppView` (navigasi), `Setup/`, `Today/`, `History/`, `References/`, `Settings/`, `Components/`, `Research/` |
+
+`app/Shared` berisi yang dipakai keduanya: bentuk data, pesan, aturan sinkron (`SetLedger`), penyimpanan JSON, teks, dan gaya tampilan.
+
+## Yang dikirim antara jam dan iPhone
+
+| Arah | Isi | Cara | Bila perangkat jauh |
+|---|---|---|---|
+| iPhone → jam | Rencana, waktu hapus semua, permintaan rekam acuan | `updateApplicationContext` | Yang terbaru terkirim saat dekat |
+| iPhone → jam | Koreksi, hapus set, tanda terima | `transferUserInfo` | Mengantre |
+| Jam → iPhone | Set selesai, set dihapus | `transferUserInfo` | Mengantre, dan dikirim ulang sampai ada tanda terima |
+| Jam → iPhone | Ringkasan acuan, status sensor, waktu rencana diterima | `updateApplicationContext` | Yang terbaru terkirim saat dekat |
+
+## Mode latihan dan mode riset
+
+Keduanya selalu ikut dikompilasi. Tanda `RISET` memilih mana yang dibuka, di `LatihanBahuApp.swift` masing-masing aplikasi.
 
 ## Keputusan penting
 
@@ -54,7 +77,7 @@ Aplikasi iPhone hanya menerima, menampilkan, membagikan, dan menghapus berkas, j
 | Berkas tidak pernah ditimpa | Rekaman peserta tidak bisa diulang | Mengulang set berarti menghapus dulu; di iPhone versi lama disimpan sebagai `(lama n)` |
 | Watch hanya percaya tanda terima dari iPhone | Di simulator, sistem melaporkan pengiriman berhasil padahal berkas tidak sampai | Kirim ulang terjadi saat aplikasi dibuka lagi |
 | Berkas tidak dihapus otomatis dari Watch | Salinan ganda lebih aman selama pengumpulan data | Pengguna menghapus sendiri; layar menunjukkan mana yang sudah di iPhone |
-| Metode hitung ditulis dua kali, Python dan Swift | Python untuk menguji, Swift untuk jam | `ml/fixtures/reps.json` memastikan hasilnya sama (*rencana*, S4) |
+| Metode hitung ditulis dua kali, Python dan Swift | Python untuk menguji, Swift untuk jam | `ml/fixtures/reps.json` memastikan hasilnya sama |
 
 ## Bagian Python
 
@@ -68,8 +91,8 @@ Aplikasi iPhone hanya menerima, menampilkan, membagikan, dan menghapus berkas, j
 
 Satu berkas menjawab satu pertanyaan dan bisa dijalankan langsung. Struktur ini tidak diubah karena masih kecil dan perintahnya sudah dirujuk di tiket.
 
-## Rencana berikutnya
+## Yang belum selesai
 
-- **S4:** `RepCounter` masuk ke Domain dan menerima sampel yang sama dengan `RecordingWriter`.
-- **S5:** perbandingan acuan masuk ke Domain; penyimpanan acuan masuk ke Data.
-- **S6:** bentuk data riwayat masuk ke `app/Shared`.
+- Batas perbandingan 1,73 berasal dari data publik; diganti dengan hasil M6 di `Method`.
+- Hasil tiap repetisi disembunyikan sampai M8 lolos. Ganti `Method.judgesSingleReps`.
+- Pengenal latihan otomatis (`j-latihan-mana`, `j-latihan-diganti`) belum dibuat karena metodenya belum ada.

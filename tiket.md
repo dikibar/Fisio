@@ -120,6 +120,8 @@ Tiket ini perlu dikerjakan oleh Anda, bukan kode.
 ### S1 · Bukti sensor 50 Hz di jam asli
 Kodenya selesai dan lolos uji. Sisanya perlu Apple Watch Anda.
 
+Aplikasi sekarang terbuka dalam mode latihan. Untuk membuka **perekam riset**, tambahkan `RISET` di Xcode: target `LatihanBahu Watch App` dan `LatihanBahu` → Build Settings → *Active Compilation Conditions* → Debug. Hapus lagi untuk kembali ke mode latihan.
+
 - [ ] Aplikasi terpasang di jam asli; seri dan versi watchOS dicatat.
 - [ ] Dengan perekam S2: 60 detik dengan layar menyala dan 60 detik dengan pergelangan diturunkan.
 - [ ] Laju median 45–55 Hz dan jeda terpanjang di bawah 0,2 detik pada keduanya.
@@ -148,32 +150,36 @@ Kode selesai 26 Desember 2026: [PhoneLink.swift](app/LatihanBahu%20Watch%20App/D
 - [ ] Di perangkat asli: jumlah sampel di Watch, iPhone, dan Mac sama.
 
 ### S4 · Penghitung repetisi langsung di Watch
-- [ ] Hasil Swift sama dengan Python pada semua contoh di `ml/fixtures/reps.json`, termasuk sampel tempat hitungan bertambah.
-- [ ] Hitungan dimulai setelah aba-aba siap, supaya gerakan persiapan tidak ikut terhitung.
-- [ ] Hitungan tampil saat berlatih, dan jam bergetar sekali saat target tercapai.
-- [ ] Pengguna bisa mengoreksi hitungan setelah set.
+Kode selesai 27 Desember 2026: [RepCounter.swift](app/LatihanBahu%20Watch%20App/Domain/RepCounter.swift). Baru dicoba di simulator dengan ayunan buatan.
+
+- [x] Hasil Swift sama dengan Python pada semua contoh di `ml/fixtures/reps.json`, termasuk sampel tempat hitungan bertambah.
+- [x] Hitungan dimulai setelah aba-aba siap, supaya gerakan persiapan tidak ikut terhitung.
+- [x] Hitungan tampil saat berlatih, dan jam bergetar sekali saat target tercapai.
+- [x] Pengguna bisa mengoreksi hitungan setelah set.
 - [ ] Dicoba di jam asli untuk tiga latihan, 10 repetisi per latihan, dan selisihnya dicatat.
 
 ### S5 · Rekam acuan dan bandingkan
-- [ ] Acuan minimal 8 repetisi per latihan dan sisi; tanggalnya terlihat dan bisa diganti.
+Kode selesai 27 Desember 2026: [Comparator.swift](app/LatihanBahu%20Watch%20App/Domain/Comparator.swift). Batas 1,73 masih **sementara**, dari data publik M2, dan diganti setelah M6. Hasil tiap repetisi disembunyikan sampai M8 (`Method.judgesSingleReps`).
+
+- [x] Acuan minimal 8 repetisi per latihan dan sisi; tanggalnya terlihat dan bisa diganti.
 - [ ] Jumlah set acuan mengikuti hasil M6.
-- [ ] Hasil muncul paling lambat 3 detik setelah set, dengan teks dan ikon.
-- [ ] Pesannya "mirip acuan" atau "berbeda dari acuan", bukan "benar" atau "salah".
-- [ ] Tanpa acuan, aplikasi hanya menghitung.
-- [ ] Hasil Swift sama dengan Python pada contoh yang sama.
+- [ ] Hasil muncul paling lambat 3 detik setelah set, dengan teks dan ikon. Terpenuhi di simulator, belum diukur di jam asli.
+- [x] Pesannya "mirip acuan" atau "berbeda dari acuan", bukan "benar" atau "salah".
+- [x] Tanpa acuan, aplikasi hanya menghitung.
+- [x] Hasil Swift sama dengan Python pada contoh yang sama.
 
 ### S6 · Riwayat di iPhone
-**Dipotong pertama bila terlambat.**
+Kode selesai 27 Desember 2026. Di pasangan simulator, rencana, acuan, dan penghapusan terbukti sampai ke perangkat lain. **Pengiriman set belum terbukti:** `transferUserInfo` tidak didukung simulator.
 
-- [ ] Tanggal, latihan, jumlah, dan hasil perbandingan.
+- [x] Tanggal, latihan, jumlah, dan hasil perbandingan.
 - [ ] Set tersinkron setelah iPhone kembali dekat.
-- [ ] Pengguna bisa menghapus semua data.
+- [x] Pengguna bisa menghapus semua data, dan iPhone menunggu jawaban jam sebelum menyatakan selesai.
 
 ### S7 · Kondisi gagal, baterai, dan kecepatan
 - [ ] Izin ditolak, sensor tidak tersedia, dan sesi terputus diuji satu per satu.
 - [ ] Baterai terpakai maksimal 5% untuk 15 menit di jam asli.
 - [ ] Waktu hitung perbandingan diukur di jam asli, maksimal 50 ms.
-- [ ] VoiceOver dan ukuran teks terbesar bisa dipakai.
+- [ ] VoiceOver dan ukuran teks terbesar bisa dipakai. Label dan teks ukuran `accessibility-large` sudah diperiksa di simulator iPhone; VoiceOver belum dicoba langsung.
 
 ### S8 · Video demo dan README
 - [ ] Video 15–30 detik dari jam asli; data simulasi, bila ada, diberi tulisan "Simulasi".

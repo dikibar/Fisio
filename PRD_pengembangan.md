@@ -1,6 +1,6 @@
 # PRD Pengembangan: dari perekam riset ke aplikasi jadi
 
-Status: draf 1, 27 Desember 2026. Batas pendaftaran: **1 Februari 2027**.
+Status: kode F1, F2, dan F3 selesai 27 Desember 2026 dan baru diuji di simulator; F0 (bukti di perangkat asli) belum dikerjakan. Batas pendaftaran: **1 Februari 2027**.
 
 Dokumen ini menjelaskan apa yang dibangun, urutannya, dan kapan sebuah bagian dianggap selesai.
 

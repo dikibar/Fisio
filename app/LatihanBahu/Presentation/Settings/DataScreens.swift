@@ -9,7 +9,7 @@ struct DataScreen: View {
         let sets = diary.sets, references = diary.references.count
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 14) {
+                AdaptiveRow {
                     NumberCard(value: sets.count, text: sets.first.map { "set sejak \($0.start.dayMonth)" } ?? "set tersimpan")
                     NumberCard(value: references, text: "acuan tersimpan")
                 }

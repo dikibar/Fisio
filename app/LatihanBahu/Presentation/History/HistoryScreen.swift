@@ -85,10 +85,10 @@ private struct WeekCard: View {
 
     var body: some View {
         let total = week.reduce(0) { $0 + $1.count }, most = max(6, week.map(\.count).max() ?? 0)
-        HStack(alignment: .bottom, spacing: 14) {
+        AdaptiveRow(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 0) {
                 NumberText(value: total, size: 52)
-                Text("set minggu ini").font(.app(14, relativeTo: .subheadline)).foregroundStyle(.inkSoft).frame(width: 74, alignment: .leading)
+                Text("set minggu ini").font(.app(14, relativeTo: .subheadline)).foregroundStyle(.inkSoft).modifier(BesidePicture(width: 74))
             }
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(week, id: \.day) { day, count in

@@ -39,6 +39,32 @@ extension View {
     }
 }
 
+/// Side by side, or below each other when the text is very large.
+struct AdaptiveRow<Content: View>: View {
+    var alignment = VerticalAlignment.center
+    var spacing: CGFloat = 14
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing)) : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        layout { content }
+    }
+}
+
+/// Keeps text beside the picture of a card. Very large text gets the full width; the card then has no picture.
+struct BesidePicture: ViewModifier {
+    let width: CGFloat
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: textSize.isAccessibilitySize ? .infinity : width, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 struct TitleBlock: View {
     let title: String
     var detail = ""
@@ -122,7 +148,7 @@ struct PicturePage<Scene: View, Content: View>: View {
                     case .fade: LinearGradient(colors: [bottom.opacity(0), bottom], startPoint: .top, endPoint: .bottom).frame(height: 110)
                     }
                 }
-                .frame(height: height)
+                .containerRelativeFrame(.vertical) { available, _ in min(height, available * 0.58) }     // leaves room for the text on small phones
                 .overlay(alignment: .top) {      // keeps the bar title readable on dark muscle
                     LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 150)
                 }

@@ -158,7 +158,7 @@ private struct ChoiceLabel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(exercise.title).font(.app(23, .semibold, relativeTo: .title2)).foregroundStyle(.ink)
-                .frame(width: 120, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                .modifier(BesidePicture(width: 120))
             Text(exercise.equipment).font(.app(14, relativeTo: .subheadline)).foregroundStyle(.inkSoft)
             Spacer(minLength: 8)
             Image(systemName: isChosen ? "checkmark" : "plus")

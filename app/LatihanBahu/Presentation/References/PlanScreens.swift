@@ -32,9 +32,9 @@ private struct PlanCard: View {
         ExerciseCard(movement: item.movements.first ?? Movement(exercise: item.exercise, side: .right)) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(item.exercise.title).font(.app(22, .semibold, relativeTo: .title2)).foregroundStyle(.ink)
-                    .frame(width: 150, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                    .modifier(BesidePicture(width: 150))
                 Text(item.scheduleText).font(.app(14, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink)
-                    .frame(width: 150, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                    .modifier(BesidePicture(width: 150))
                 Spacer(minLength: 12)
                 HStack(alignment: .firstTextBaseline) {
                     Text(item.repsText).font(.app(40, .semibold, relativeTo: .title)).foregroundStyle(.ink)

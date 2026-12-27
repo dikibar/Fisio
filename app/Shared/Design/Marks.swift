@@ -57,6 +57,7 @@ struct DoneMark: View {
                 .background(.action, in: .circle)
                 .scaleEffect(isShown || reduceMotion ? 1 : 0.3)
                 .animation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.4), value: isShown)
+                .accessibilityHidden(true)
         }
         .onAppear { isShown = true }
         .accessibilityHidden(true)

@@ -109,6 +109,7 @@ struct ExerciseCard<Content: View>: View {
     let movement: Movement
     var isHighlighted = true
     @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         content
@@ -118,6 +119,7 @@ struct ExerciseCard<Content: View>: View {
                 ZStack {
                     Glow(center: UnitPoint(x: 1, y: 0)).opacity(0.6)
                     PlacedPicture(picture: .exercise(movement.exercise), side: movement.side, rect: rect, canvas: 345, isHighlighted: isHighlighted)
+                        .opacity(textSize.isAccessibilitySize ? 0 : 1)
                     LinearGradient(stops: [.init(color: .white, location: 0.36), .init(color: .white.opacity(0), location: 0.62)],
                                    startPoint: .leading, endPoint: .trailing)
                 }

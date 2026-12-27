@@ -39,10 +39,10 @@ struct ShoulderPicture: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack {
-            Image(picture.base).resizable().scaledToFit()
+        ZStack {      // each image is hidden itself, because watchOS still reads them inside a hidden stack
+            Image(picture.base).resizable().scaledToFit().accessibilityHidden(true)
             if let muscle = picture.muscle {
-                Image(muscle).resizable().scaledToFit()
+                Image(muscle).resizable().scaledToFit().accessibilityHidden(true)
                     .opacity(isHighlighted && (isLit || reduceMotion) ? 1 : 0)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.7), value: isLit)
                     .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: isHighlighted)
