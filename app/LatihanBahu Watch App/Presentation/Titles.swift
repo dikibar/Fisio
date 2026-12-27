@@ -1,13 +1,3 @@
-extension RecordingName.Exercise {
-    var title: String {
-        switch self {
-        case .forwardElevation: "Angkat depan"
-        case .externalRotation: "Rotasi luar"
-        case .trapeziusRow: "Tarikan trapezius"
-        }
-    }
-}
-
 extension RecordingName.Kind {
     var title: String {
         switch self {

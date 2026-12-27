@@ -4,7 +4,7 @@ struct RecordView: View {
     let session: RecordingSession
     let store: RecordingStore
     let phone: PhoneLink
-    @State private var exercise = RecordingName.Exercise.forwardElevation
+    @State private var exercise = Exercise.forwardElevation
     @State private var kind = RecordingName.Kind.ref1
     @AppStorage("person") private var person = 1
     @AppStorage("day") private var day = 1
@@ -34,7 +34,7 @@ struct RecordView: View {
                             ForEach(1...2, id: \.self) { Text("\($0)") }
                         }
                         Picker("Latihan", selection: $exercise) {
-                            ForEach(RecordingName.Exercise.allCases, id: \.self) { Text($0.title) }
+                            ForEach(Exercise.allCases, id: \.self) { Text($0.title) }
                         }
                         Picker("Jenis", selection: $kind) {
                             ForEach(RecordingName.Kind.allCases, id: \.self) { Text($0.title) }

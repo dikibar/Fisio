@@ -1,7 +1,8 @@
 """Made-up gyroscope signals with known answers, shared with the Swift tests. Run: python ml/fixtures.py
 
 Writes ml/fixtures/reps.json: for each case the samples (rad/s, 50 Hz) and the 0-based sample at
-which each count must happen. No recorded data is used.
+which each count must happen. Writes ml/fixtures/reference.json: one made-up reference set, other sets,
+and the score each must get. No recorded data is used.
 """
 import json
 from pathlib import Path
@@ -9,7 +10,8 @@ from pathlib import Path
 import numpy as np
 
 from counter import RepCounter
-from data import HZ
+from data import HZ, features, windows
+from reference import score
 
 TILTED = np.array([0.6, -0.48, 0.64])
 
@@ -39,6 +41,35 @@ CASES = {
     "still": ([rest(10)], (1, 0, 0), True, 0),
 }
 
+
+
+def arm_set(n, angle, seconds, rng):
+    """Six channels for `n` reps of raising the arm: gravity turns with the arm, plus a little noise."""
+    w = np.concatenate([swing(angle, seconds), swing(-angle, seconds)] * n)
+    a = np.cumsum(w) / HZ
+    x = np.column_stack([-np.cos(a), np.sin(a), 0 * a, 0.1 * w, 0 * w, w])
+    return (x + rng.normal(0, 0.02, x.shape)).round(4)
+
+
+# name: (reps, angle in rad, seconds per half rep)
+SETS = {"same": (12, 1.5, 1.2), "shorter": (12, 0.9, 1.2), "faster": (12, 1.5, 0.6), "too_short": (1, 1.5, 1.2)}
+
+
+def write_reference():
+    rng = np.random.default_rng(1)
+    ref = arm_set(10, 1.5, 1.2, rng)
+    saved = []
+    for name, args in SETS.items():
+        x = arm_set(*args, rng)
+        f = features(windows(x))
+        saved.append(dict(name=name, samples=x.tolist(), score=float(score(f, [features(windows(ref))])) if len(f) else None))
+    s = {c["name"]: c["score"] for c in saved}
+    assert s["same"] < 1.73 < min(s["shorter"], s["faster"]) and s["too_short"] is None, s
+    path = Path(__file__).parent / "fixtures/reference.json"
+    path.write_text(json.dumps(dict(hz=HZ, reference=ref.tolist(), cases=saved), separators=(",", ":")) + "\n")
+    print({k: v and round(v, 2) for k, v in s.items()}, f"{path.stat().st_size // 1024} KB")
+
+
 if __name__ == "__main__":
     rng, saved = np.random.default_rng(0), []
     for name, (pieces, axis, noisy, expected) in CASES.items():
@@ -59,3 +90,4 @@ if __name__ == "__main__":
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(dict(hz=HZ, cases=saved), separators=(",", ":")) + "\n")
     print(f"{len(saved)} cases, {path.stat().st_size // 1024} KB")
+    write_reference()

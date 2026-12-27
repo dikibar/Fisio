@@ -1,0 +1,272 @@
+import Foundation
+import Testing
+@testable import LatihanBahu_Watch_App
+
+/// Whole sets with a made-up sensor and no waiting.
+@MainActor
+final class WorkoutFlowTests {
+    private let source = FakeSource()
+    private let background = FakeBackground()
+    private let haptics = FakeHaptics()
+    private let files = JSONFiles(directory: .temporaryDirectory.appending(path: UUID().uuidString))
+    private let settings: UserDefaults
+    private let settingsName = UUID().uuidString
+    private let book: TrainingBook
+    private var time = 0.0
+
+    init() {
+        settings = UserDefaults(suiteName: settingsName)!
+        settings.set(true, forKey: "isSetUp")
+        book = TrainingBook(storage: files)
+        plan(PlanItem(.forwardElevation, sets: 2))
+    }
+
+    deinit { UserDefaults().removePersistentDomain(forName: settingsName) }
+
+    private func plan(_ items: PlanItem...) {
+        book.apply(PhoneState(plan: Plan(items: items, updated: day)))
+    }
+
+    private func flow() -> WorkoutFlow {
+        let session = RecordingSession(source: source, background: background, openWriter: { _ in throw RecordingFailure.alreadyRecorded })
+        return WorkoutFlow(live: LiveSet(session: session), book: book, sensorIsAvailable: { [source] in source.isAvailable },
+                           haptics: haptics, settings: settings, pause: { _ in await Task.yield() })
+    }
+
+    /// 3 s still, so that the countdown is over.
+    private func getReady() {
+        for _ in 0..<151 { move(0) }
+    }
+
+    /// Two seconds and 1.5 rad per rep.
+    private func reps(_ n: Int) {
+        for i in 0..<n * 100 { move(0.75 * .pi * sin(Double(i % 100) * 0.02 * .pi)) }
+    }
+
+    private func still(_ seconds: Double) {
+        for _ in 0..<Int(seconds * 50) { move(0) }
+    }
+
+    private func move(_ speed: Double) {
+        time += 0.02
+        source.send(.success(MotionSample(timestamp: time, acceleration: SIMD3(0, 0, -1), rotation: SIMD3(0, 0, speed))))
+    }
+
+    private func until(_ what: String = "", _ condition: () -> Bool) async throws {
+        for _ in 0..<300 where !condition() { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(condition(), "\(what)")
+    }
+
+    private func startSet(_ flow: WorkoutFlow) async throws {
+        flow.choose(.forwardElevation)
+        if case .invite(let movement) = flow.screen { flow.skipReference(movement) }
+        guard case .prepare(let assignment) = flow.screen else { Issue.record("\(flow.screen)"); return }
+        flow.start(.workout(assignment))
+        try await until("counting") { flow.screen == .counting }
+        getReady()
+    }
+
+    @Test func aFullSetVibratesOnceAndIsSaved() async throws {
+        let flow = flow()
+        try await startSet(flow)
+        #expect(background.isRunning)
+        reps(14)
+        try await until { flow.live.count == 14 }
+        #expect(haptics.count == 1)
+        flow.askToEnd()
+        guard case .result(let id) = flow.screen else { Issue.record("\(flow.screen)"); return }
+        #expect(book.set(id)?.counted == 14 && book.set(id)?.outcome == .noReference && book.set(id)?.target == 12)
+        #expect(book.draft() == nil && !source.isRunning && !background.isRunning)
+        flow.afterResult(id)
+        #expect(flow.screen == .prepare(Assignment(movement: raise, target: 12, number: 2, sets: 2)))
+    }
+
+    @Test func movingBeforeTheCountdownEndsDoesNotCount() async throws {
+        let flow = flow()
+        flow.choose(.forwardElevation)
+        flow.skipReference(raise)
+        flow.start(.workout(Assignment(movement: raise, target: 12, number: 1, sets: 2)))
+        reps(1)
+        still(1.1)
+        reps(3)
+        try await until { flow.live.count == 3 }
+        still(1)
+        #expect(flow.live.count == 3)
+    }
+
+    @Test func endingEarlyAsksFirst() async throws {
+        let flow = flow()
+        try await startSet(flow)
+        reps(8)
+        try await until { flow.live.count == 8 }
+        flow.askToEnd()
+        #expect(flow.screen == .confirmEnd && source.isRunning)
+        flow.carryOn()
+        #expect(flow.screen == .counting)
+        flow.askToEnd()
+        flow.finish()
+        #expect(book.sets.first?.counted == 8 && haptics.count == 0)
+    }
+
+    @Test func aSetWithoutRepsIsNotSaved() async throws {
+        let flow = flow()
+        try await startSet(flow)
+        flow.askToEnd()
+        flow.finish()
+        #expect(flow.screen == .today && book.sets.isEmpty)
+    }
+
+    @Test func fifteenSecondsWithoutARepIsReported() async throws {
+        let flow = flow()
+        try await startSet(flow)
+        still(12)
+        reps(1)
+        try await until { flow.live.count == 1 }
+        #expect(flow.screen == .counting)
+        flow.finish()
+        try await startSet(flow)
+        still(16)
+        try await until { flow.screen == .unread }
+        #expect(!source.isRunning)
+    }
+
+    @Test func anInterruptedSetKeepsItsRepsAndCanGoOn() async throws {
+        let flow = flow()
+        try await startSet(flow)
+        reps(7)
+        try await until { flow.live.count == 7 }
+        background.onExpire()
+        #expect(flow.screen == .interrupted && book.draft()?.counted == 7)
+        flow.continueInterrupted()
+        try await until { flow.screen == .counting }
+        getReady()
+        reps(5)
+        try await until { flow.live.count == 12 }
+        #expect(haptics.count == 1)
+        flow.askToEnd()
+        #expect(book.sets.first?.counted == 12)
+    }
+
+    @Test func aSuspendedAppCountsAsInterrupted() async throws {
+        let flow = flow()
+        try await startSet(flow)
+        reps(3)
+        time += 5
+        reps(1)
+        try await until { flow.screen == .interrupted }
+        #expect(book.draft()?.counted ?? 0 >= 3)
+        flow.finish()
+        #expect(book.sets.first?.counted ?? 0 >= 3)
+    }
+
+    @Test func aCrashLosesNoCountedRep() async throws {
+        let first = flow()
+        try await startSet(first)
+        reps(6)
+        try await until { first.live.count == 6 }
+        let second = WorkoutFlow(live: LiveSet(session: RecordingSession(source: FakeSource(), background: FakeBackground(), openWriter: { _ in throw RecordingFailure.alreadyRecorded })),
+                                 book: TrainingBook(storage: files), sensorIsAvailable: { true }, haptics: haptics, settings: settings)
+        #expect(second.screen == .interrupted)
+        second.finish()
+        #expect(second.book.sets.first?.counted == 6)
+    }
+
+    @Test func aReferenceNeedsEightRepsAndTenSeconds() async throws {
+        let flow = flow()
+        flow.choose(.forwardElevation)
+        #expect(flow.screen == .invite(raise))
+        flow.start(.reference(raise))
+        try await until { flow.screen == .recording }
+        getReady()
+        reps(6)
+        try await until { flow.live.count == 6 }
+        #expect(!flow.hasEnoughForReference)
+        reps(4)
+        try await until { flow.live.count == 10 && flow.hasEnoughForReference }
+        #expect(haptics.count == 1)
+        flow.finishRecording()
+        #expect(flow.screen == .review && flow.recordedReps == 10 && book.references.isEmpty)
+        flow.saveRecording()
+        #expect(flow.screen == .referenceSaved(raise) && book.references[raise]?.summary.reps == 10)
+
+        flow.afterRecording()
+        guard case .prepare(let assignment) = flow.screen else { Issue.record("\(flow.screen)"); return }
+        flow.start(.workout(assignment))
+        try await until { flow.screen == .counting }
+        getReady()
+        reps(12)
+        try await until { flow.live.count == 12 }
+        flow.askToEnd()
+        #expect(flow.screen == .comparing)
+        try await until { !self.book.sets.isEmpty }
+        #expect(book.sets.first?.outcome == .similar && book.sets.first?.referenceID == book.references[raise]?.summary.id)
+    }
+
+    @Test func aBrokenOrShortRecordingNeverReplacesTheReference() async throws {
+        let old = ReferenceRecording(summary: ReferenceSummary(movement: raise, recorded: day, swings: [1]), samples: [])
+        _ = book.save(old)
+        let flow = flow()
+        flow.start(.reference(raise))
+        try await until { flow.screen == .recording }
+        getReady()
+        reps(4)
+        still(16)
+        try await until { flow.screen == .recordingShort }
+        flow.repeatRecording()
+        try await until { flow.screen == .recording }
+        getReady()
+        reps(3)
+        try await until { flow.live.count == 3 }
+        background.onExpire()
+        #expect(flow.screen == .recordingBroken)
+        #expect(book.references[raise]?.summary == old.summary && book.sets.isEmpty)
+    }
+
+    @Test func aMissingOrRefusedSensorIsExplained() async throws {
+        source.isAvailable = false
+        let flow = flow()
+        flow.start(.workout(Assignment(movement: raise, target: 12, number: 1, sets: 2)))
+        #expect(flow.screen == .sensorMissing && book.sensor == .missing)
+        source.isAvailable = true
+        flow.retrySensor()
+        source.send(.failure(RecordingFailure.motionDenied))
+        try await until { flow.screen == .sensorDenied }
+        #expect(book.sensor == .denied)
+    }
+
+    @Test func theDayEndsAfterTheLastExercise() async throws {
+        plan(PlanItem(.forwardElevation, right: 12, left: 12, sets: 1))
+        let flow = flow()
+        let now = Date.now, left = Movement(exercise: .forwardElevation, side: .left)
+        let first = finished(at: now), second = finished(left, at: now + 1)
+        _ = book.add(first)
+        flow.afterResult(first.id)
+        #expect(flow.screen == .invite(left))
+        _ = book.add(second)
+        flow.afterResult(second.id)
+        #expect(flow.screen == .exerciseDone(.forwardElevation))
+        flow.afterExercise()
+        #expect(flow.screen == .allDone)
+    }
+
+    @Test func aPlanFromTheIPhoneOpensTheApp() {
+        plan()
+        settings.removeObject(forKey: "isSetUp")
+        let flow = flow()
+        #expect(flow.screen == .waitingForPlan)
+        plan(PlanItem(.externalRotation, right: nil, left: 10))
+        flow.planChanged()
+        #expect(flow.screen == .wearWatch(.left))
+        flow.watchIsOn(.left)
+        flow.acceptSensor()
+        #expect(flow.screen == .ready)
+        flow.recordFirstReference()
+        #expect(flow.screen == .invite(Movement(exercise: .externalRotation, side: .left)))
+    }
+}
+
+@MainActor
+private final class FakeHaptics: Haptics {
+    private(set) var count = 0
+    func success() { count += 1 }
+}

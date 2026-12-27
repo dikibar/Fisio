@@ -1,0 +1,356 @@
+import Foundation
+import Observation
+
+/// Decides which screen comes next on the Watch. The screens only show state and call these functions.
+@Observable
+final class WorkoutFlow {
+    enum Screen: Equatable {
+        case waitingForPlan, wearWatch(Side), sensorIntro, sensorDenied, sensorMissing, ready
+        case today, invite(Movement), prepare(Assignment), countdown
+        case counting, confirmEnd, interrupted, unread, comparing
+        case result(UUID), correct(UUID), confirmDelete(UUID), exerciseDone(Exercise), allDone
+        case recording, confirmStopRecording, recordingBroken, recordingShort, review, confirmDiscard
+        case referenceSaved(Movement), referenceReplaced(old: Date, new: Date), otherArm(Movement)
+    }
+
+    enum Job: Equatable {
+        case workout(Assignment)
+        case reference(Movement)
+
+        var movement: Movement {
+            switch self {
+            case .workout(let assignment): assignment.movement
+            case .reference(let movement): movement
+            }
+        }
+    }
+
+    private(set) var screen = Screen.today
+    private(set) var job: Job?
+    private(set) var countdown = 3
+    /// The arm that wears the Watch, as far as the user has told us.
+    private(set) var wornSide: Side?
+    let live: LiveSet
+    let book: TrainingBook
+
+    @ObservationIgnored private let sensorIsAvailable: () -> Bool
+    @ObservationIgnored private let haptics: Haptics
+    @ObservationIgnored private let settings: UserDefaults
+    @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let pause: (Duration) async throws -> Void
+    @ObservationIgnored private var declined: Set<Movement> = []
+    @ObservationIgnored private var draft: WorkoutSet?
+    @ObservationIgnored private var recorded: ReferenceRecording?
+    @ObservationIgnored private var saidEnough = false
+    @ObservationIgnored private var waiting: Task<Void, Error>?
+
+    init(live: LiveSet, book: TrainingBook, sensorIsAvailable: @escaping () -> Bool, haptics: Haptics,
+         settings: UserDefaults = .standard, now: @escaping () -> Date = { .now },
+         pause: @escaping (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) {
+        self.live = live
+        self.book = book
+        self.sensorIsAvailable = sensorIsAvailable
+        self.haptics = haptics
+        self.settings = settings
+        self.now = now
+        self.pause = pause
+        live.onChange = { [weak self] in self?.liveChanged($0) }
+        open()
+    }
+
+    var today: [WorkoutSet] { book.today(now()) }
+    var hasEnoughForReference: Bool { live.count >= Method.referenceReps && live.seconds >= Method.referenceSeconds }
+    var recordedReps: Int { recorded?.summary.reps ?? live.count }
+
+    /// True while a set is running, so nothing else may change the screen.
+    private var isLive: Bool {
+        [.countdown, .counting, .confirmEnd, .recording, .confirmStopRecording].contains(screen)
+    }
+
+    // MARK: Start
+
+    func open() {
+        if let draft = book.draft(), !draft.swings.isEmpty {
+            self.draft = draft
+            job = .workout(Assignment(movement: draft.movement, target: draft.target,
+                                      number: book.sets.on(draft.start).count { $0.movement == draft.movement } + 1,
+                                      sets: item(draft.movement.exercise)?.sets ?? 1))
+            screen = .interrupted
+        } else {
+            goHome()
+        }
+    }
+
+    /// The iPhone changed the plan. A running set is never disturbed.
+    func planChanged() {
+        guard !isLive else { return }
+        if book.plan?.items.isEmpty ?? true {
+            screen = .waitingForPlan
+        } else if screen == .waitingForPlan {
+            goHome()
+        } else if case .prepare(let old) = screen {
+            choose(old.movement.exercise)
+        }
+    }
+
+    /// The iPhone asked for a new reference, so an earlier "Nanti" no longer counts.
+    func requestChanged() {
+        if let movement = book.request?.movement { declined.remove(movement) }
+    }
+
+    func goHome() {
+        if let first = book.plan?.items.first {
+            screen = settings.bool(forKey: "isSetUp") ? .today : .wearWatch(first.movements.first?.side ?? .right)
+        } else {
+            screen = .waitingForPlan
+        }
+    }
+
+    func watchIsOn(_ side: Side) {
+        wornSide = side
+        screen = .sensorIntro
+    }
+
+    func acceptSensor() {
+        guard sensorIsAvailable() else { return showMissingSensor() }
+        settings.set(true, forKey: "isSetUp")
+        screen = .ready
+    }
+
+    func retrySensor() {
+        if let job { start(job) } else { screen = .sensorIntro }
+    }
+
+    func recordFirstReference() {
+        let movements = book.plan?.items.flatMap(\.movements) ?? []
+        if let movement = movements.first(where: book.wantsReference) { screen = .invite(movement) } else { screen = .today }
+    }
+
+    // MARK: Workout
+
+    func choose(_ exercise: Exercise) {
+        guard let item = item(exercise), let first = item.movements.first else { return goHome() }
+        let assignment = Assignment.next(for: item, doneToday: today) ?? Assignment(
+            movement: first, target: item[first.side] ?? 12,
+            number: today.count { $0.movement == first } + 1, sets: item.sets)
+        if book.wantsReference(assignment.movement), !declined.contains(assignment.movement) {
+            screen = .invite(assignment.movement)
+        } else {
+            screen = .prepare(assignment)
+        }
+    }
+
+    func skipReference(_ movement: Movement) {
+        declined.insert(movement)
+        choose(movement.exercise)
+    }
+
+    func start(_ job: Job) {
+        self.job = job
+        wornSide = job.movement.side
+        saidEnough = false
+        recorded = nil
+        if case .workout(let assignment) = job {
+            draft = WorkoutSet(movement: assignment.movement, start: now(), end: now(), target: assignment.target, counted: 0, swings: [])
+        }
+        run(continuing: [])
+    }
+
+    func continueInterrupted() {
+        run(continuing: draft?.swings ?? [])
+    }
+
+    func askToEnd() {
+        guard case .workout(let assignment) = job else { return screen = .confirmStopRecording }
+        if live.count >= assignment.target { finish() } else { screen = .confirmEnd }
+    }
+
+    func carryOn() {
+        if case .reference = job { screen = .recording } else { screen = .counting }
+    }
+
+    /// Ends the set and shows its result. A set without reps is not saved.
+    func finish() {
+        waiting?.cancel()
+        let wasInterrupted = screen == .interrupted
+        let signal = live.end()
+        guard var set = draft else { return goHome() }
+        if !wasInterrupted {
+            set.swings = signal.swings
+            set.counted = signal.swings.count
+            set.end = now()
+        }
+        guard set.counted > 0 else {
+            forgetDraft()
+            return goHome()
+        }
+        guard let reference = book.references[set.movement] else {
+            set.outcome = .noReference
+            return save(set)
+        }
+        set.referenceID = reference.summary.id
+        set.referenceSwing = reference.summary.usualSwing
+        guard signal.isWhole, !wasInterrupted else {
+            set.outcome = .countedOnly
+            return save(set)
+        }
+        screen = .comparing
+        waiting = Task { [set, pause] in
+            async let score = Self.score(signal.samples, reference.samples)
+            try await pause(.seconds(1.5))      // long enough to see what is happening
+            var set = set
+            set.outcome = await score.map { $0 > Method.limit ? .different : .similar } ?? .countedOnly
+            try Task.checkCancellation()
+            save(set)
+        }
+    }
+
+    func show(_ screen: Screen) { self.screen = screen }
+
+    func correct(_ id: UUID, to reps: Int) {
+        book.correct(id, to: reps)
+        screen = .result(id)
+    }
+
+    func delete(_ id: UUID) {
+        guard let exercise = book.set(id)?.movement.exercise else { return goHome() }
+        book.delete(id)
+        choose(exercise)
+    }
+
+    func afterResult(_ id: UUID) {
+        guard let exercise = book.set(id)?.movement.exercise, let item = item(exercise) else { return goHome() }
+        if Assignment.next(for: item, doneToday: today) == nil { screen = .exerciseDone(exercise) } else { choose(exercise) }
+    }
+
+    func afterExercise() {
+        let isAllDone = book.plan?.items.allSatisfy { Assignment.next(for: $0, doneToday: today) == nil } ?? false
+        screen = isAllDone ? .allDone : .today
+    }
+
+    // MARK: Reference
+
+    func finishRecording() {
+        guard case .reference(let movement) = job else { return }
+        let signal = live.end()
+        guard signal.isWhole else { return screen = .recordingBroken }
+        recorded = ReferenceRecording(summary: ReferenceSummary(movement: movement, recorded: now(), swings: signal.swings),
+                                      samples: signal.samples)
+        screen = .review
+    }
+
+    func stopRecording() {
+        live.end()
+        goHome()
+    }
+
+    func repeatRecording() {
+        if let job { start(job) }
+    }
+
+    func saveRecording() {
+        guard let recorded else { return }
+        let movement = recorded.summary.movement
+        let old = book.references[movement]?.summary.recorded
+        guard book.save(recorded) else { return }   // the review stays open and shows the problem
+        self.recorded = nil
+        screen = old.map { .referenceReplaced(old: $0, new: recorded.summary.recorded) } ?? .referenceSaved(movement)
+    }
+
+    func afterRecording() {
+        guard let movement = job?.movement, let item = item(movement.exercise) else { return goHome() }
+        if let other = item.movements.first(where: { $0 != movement && book.references[$0] == nil && !declined.contains($0) }) {
+            screen = .otherArm(other)
+        } else {
+            choose(movement.exercise)
+        }
+    }
+
+    // MARK: Private
+
+    private func item(_ exercise: Exercise) -> PlanItem? { book.plan?.items.first { $0.exercise == exercise } }
+
+    private func run(continuing earlier: [Double]) {
+        waiting?.cancel()
+        screen = .countdown
+        live.begin(continuing: earlier)
+        guard screen == .countdown else { return }  // the sensor failed at once
+        waiting = Task { [pause] in
+            for n in stride(from: Int(RepWriter.getReadySeconds), to: 0, by: -1) {
+                countdown = n
+                try await pause(.seconds(1))
+                try Task.checkCancellation()
+            }
+            if screen == .countdown { carryOn() }
+        }
+    }
+
+    private func liveChanged(_ change: LiveSet.Change) {
+        switch change {
+        case .rep:
+            book.report(.working)
+            guard case .workout(let assignment) = job else { return checkEnough() }
+            keepDraft()
+            if live.count == assignment.target { haptics.success() }
+        case .second:
+            if case .reference = job { checkEnough() }
+        case .quiet:
+            if case .reference = job, live.count > 0 {
+                if screen == .recording, live.count < Method.referenceReps { leave(for: .recordingShort) }
+            } else if live.count == 0, screen == .counting || screen == .recording {
+                leave(for: .unread)
+            }
+        case .interrupted:
+            waiting?.cancel()
+            guard case .workout = job else { return screen = .recordingBroken }
+            keepDraft()
+            screen = live.count > 0 ? .interrupted : .unread
+        case .failed(.sensorUnavailable):
+            showMissingSensor()
+        case .failed:
+            waiting?.cancel()
+            book.report(.denied)
+            screen = .sensorDenied
+        }
+    }
+
+    private func checkEnough() {
+        guard hasEnoughForReference, !saidEnough else { return }
+        saidEnough = true
+        haptics.success()
+    }
+
+    private func leave(for next: Screen) {
+        live.end()
+        screen = next
+    }
+
+    private func showMissingSensor() {
+        waiting?.cancel()
+        book.report(.missing)
+        screen = .sensorMissing
+    }
+
+    private func keepDraft() {
+        guard var set = draft else { return }
+        set.swings = live.swings
+        set.counted = live.count
+        set.end = now()
+        draft = set
+        book.saveDraft(set)
+    }
+
+    private func forgetDraft() {
+        draft = nil
+        book.removeDraft()
+    }
+
+    private func save(_ set: WorkoutSet) {
+        if book.add(set) { forgetDraft() }   // otherwise the draft is the only copy on disk
+        screen = .result(set.id)
+    }
+
+    private nonisolated static func score(_ samples: [[Double]], _ reference: [[Double]]) async -> Double? {
+        await Task.detached { Comparator.score(samples, reference: reference) }.value
+    }
+}

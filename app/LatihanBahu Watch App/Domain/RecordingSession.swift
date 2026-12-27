@@ -1,7 +1,8 @@
 import Foundation
 import Observation
 
-/// Records one set: reads the sensor, measures its quality, and hands every good sample to the writer.
+/// Runs the sensor for one set, measures its quality, and hands every good sample to a writer:
+/// a CSV file for research, or the rep counter for a workout.
 @Observable
 final class RecordingSession {
     enum State: Equatable {
@@ -33,6 +34,10 @@ final class RecordingSession {
     }
 
     func start(_ name: RecordingName) {
+        start { try openWriter(name) }
+    }
+
+    func start(_ makeWriter: () throws -> RecordingWriter) {
         guard !isActive else { return }
         stats = MotionStats()
         backgroundProblem = nil
@@ -42,7 +47,7 @@ final class RecordingSession {
         }
         let pipeline: Pipeline
         do {
-            pipeline = Pipeline(writer: try openWriter(name))
+            pipeline = Pipeline(writer: try makeWriter())
         } catch {
             state = .failed(RecordingFailure(error))
             return

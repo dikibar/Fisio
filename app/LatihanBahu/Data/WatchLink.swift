@@ -1,20 +1,49 @@
 import Observation
 import WatchConnectivity
 
-/// Receives recordings from the Watch and answers with a receipt once each one is saved.
+/// The iPhone's only connection to the Watch. Workout messages go to `TrainingDiary`;
+/// research recordings are saved and answered with a receipt.
 @Observable
-final class WatchLink: NSObject, WCSessionDelegate {
+final class WatchLink: NSObject, WatchSender, WCSessionDelegate {
     private(set) var recordings: [ReceivedStore.Recording] = []
     private(set) var problem: String?
     @ObservationIgnored private nonisolated let store: ReceivedStore
+    @ObservationIgnored private let diary: TrainingDiary
 
-    init(store: ReceivedStore) {
+    init(store: ReceivedStore, diary: TrainingDiary) {
         self.store = store
+        self.diary = diary
         super.init()
         reload()
+        diary.sender = self
         WCSession.default.delegate = self
         WCSession.default.activate()
     }
+
+    // MARK: Workouts
+
+    func send(_ event: PhoneEvent) {
+        guard WCSession.default.activationState == .activated, let content = try? Envelope.pack(event) else { return }
+        WCSession.default.transferUserInfo(content)
+        refresh()
+    }
+
+    /// Fails while no Watch is paired. `refresh` tries again when that changes.
+    func publish(_ state: PhoneState) {
+        guard WCSession.default.activationState == .activated, let content = try? Envelope.pack(state) else { return }
+        try? WCSession.default.updateApplicationContext(content)
+    }
+
+    func refresh() {
+        let session = WCSession.default
+        guard WCSession.isSupported(), session.activationState == .activated else { return }
+        let old = diary.presence
+        diary.presence = !session.isPaired ? .notPaired : !session.isWatchAppInstalled ? .appMissing : .ready
+        diary.hasUndelivered = !session.outstandingUserInfoTransfers.isEmpty
+        if diary.presence == .ready, old != .ready { diary.publish() }
+    }
+
+    // MARK: Research recordings
 
     func delete(_ recording: ReceivedStore.Recording) {
         do { try store.delete(recording) } catch { problem = error.localizedDescription }
@@ -24,6 +53,8 @@ final class WatchLink: NSObject, WCSessionDelegate {
     private func reload() {
         do { recordings = try store.recordings() } catch { problem = error.localizedDescription }
     }
+
+    // MARK: WCSessionDelegate
 
     /// The system deletes the file when this returns, so it must be saved here and not on the main thread.
     nonisolated func session(_ session: WCSession, didReceive file: WCSessionFile) {
@@ -40,7 +71,35 @@ final class WatchLink: NSObject, WCSessionDelegate {
         }
     }
 
-    nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {}
+    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
+        guard let event = Envelope.open(WatchEvent.self, userInfo) else { return }
+        Task { @MainActor in diary.handle(event) }
+    }
+
+    nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
+        guard let state = Envelope.open(WatchState.self, context) else { return }
+        Task { @MainActor in
+            diary.apply(state)
+            refresh()
+        }
+    }
+
+    nonisolated func session(_ session: WCSession, didFinish transfer: WCSessionUserInfoTransfer, error: Error?) {
+        Task { @MainActor in refresh() }
+    }
+
+    nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
+        let received = Envelope.open(WatchState.self, session.receivedApplicationContext)
+        Task { @MainActor in
+            if let received { diary.apply(received) }
+            refresh()
+        }
+    }
+
+    nonisolated func sessionWatchStateDidChange(_ session: WCSession) {
+        Task { @MainActor in refresh() }
+    }
+
     nonisolated func sessionDidBecomeInactive(_ session: WCSession) {}
     nonisolated func sessionDidDeactivate(_ session: WCSession) { session.activate() }
 }

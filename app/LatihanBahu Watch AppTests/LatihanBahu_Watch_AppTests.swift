@@ -168,12 +168,12 @@ struct RecordingSessionTests {
     }
 }
 
-nonisolated private func sample(_ i: Int) -> MotionSample {
+nonisolated func sample(_ i: Int) -> MotionSample {
     MotionSample(timestamp: 500 + Double(i) * 0.02, acceleration: SIMD3(0, 0, -1), rotation: SIMD3(0.5, 0, 0))
 }
 
 @MainActor
-private final class FakeSource: MotionSource {
+final class FakeSource: MotionSource {
     var isAvailable = true
     private(set) var isRunning = false
     private(set) var queue: OperationQueue?
@@ -193,7 +193,7 @@ private final class FakeSource: MotionSource {
 }
 
 @MainActor
-private final class FakeBackground: BackgroundKeeper {
+final class FakeBackground: BackgroundKeeper {
     private(set) var isRunning = false
     private(set) var onExpire: () -> Void = {}
 
