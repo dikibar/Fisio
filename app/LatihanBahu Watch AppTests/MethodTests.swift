@@ -19,8 +19,8 @@ struct MethodTests {
     }
 
     private struct References: Decodable {
-        struct Case: Decodable { let name: String, samples: [[Double]], score: Double? }
-        let reference: [[Double]], cases: [Case]
+        struct Case: Decodable { let name: String, samples: [[Double]], score: Double?, ratio: Double? }
+        let reference: [[Double]], other: [[Double]], cases: [Case]
     }
 
     @Test func countsAtTheSameSamplesAsPython() throws {
@@ -39,13 +39,25 @@ struct MethodTests {
 
     @Test func scoresLikePython() throws {
         let fixture = try fixture("reference", References.self)
-        #expect(fixture.cases.count == 4)
+        #expect(fixture.cases.count == 5)
         for example in fixture.cases {
             let score = Comparator.score(example.samples, reference: fixture.reference)
             if let expected = example.score {
                 #expect(abs(try #require(score) - expected) < 1e-9, "\(example.name)")
             } else {
                 #expect(score == nil, "\(example.name)")
+            }
+        }
+    }
+
+    @Test func findsAnotherExerciseLikePython() throws {
+        let fixture = try fixture("reference", References.self)
+        for example in fixture.cases {
+            let ratio = Comparator.ratio(example.samples, to: fixture.other, than: fixture.reference)
+            if let expected = example.ratio {
+                #expect(abs(try #require(ratio) - expected) < 1e-9, "\(example.name)")
+            } else {
+                #expect(ratio == nil, "\(example.name)")
             }
         }
     }

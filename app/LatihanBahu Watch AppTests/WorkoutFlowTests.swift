@@ -39,17 +39,35 @@ final class WorkoutFlowTests {
     }
 
     /// Two seconds and 1.5 rad per rep.
-    private func reps(_ n: Int) {
-        for i in 0..<n * 100 { move(0.75 * .pi * sin(Double(i % 100) * 0.02 * .pi)) }
+    private func reps(_ n: Int, size: Double = 1, axis: SIMD3<Double> = SIMD3(0, 0, 1)) {
+        for i in 0..<n * 100 { move(size * 0.75 * .pi * sin(Double(i % 100) * 0.02 * .pi), axis: axis) }
     }
 
     private func still(_ seconds: Double) {
         for _ in 0..<Int(seconds * 50) { move(0) }
     }
 
-    private func move(_ speed: Double) {
+    private func move(_ speed: Double, axis: SIMD3<Double> = SIMD3(0, 0, 1)) {
         time += 0.02
-        source.send(.success(MotionSample(timestamp: time, acceleration: SIMD3(0, 0, -1), rotation: SIMD3(0, 0, speed))))
+        source.send(.success(MotionSample(timestamp: time, acceleration: SIMD3(0, 0, -1), rotation: axis * speed)))
+    }
+
+    /// Ten reps like those of `reps`, turning about the given axis.
+    private func saveReference(_ movement: Movement, axis: SIMD3<Double>) {
+        let samples = (0..<1000).map { i in
+            let w = axis * 0.75 * .pi * sin(Double(i % 100) * 0.02 * .pi) * (i < 500 ? 1 : 1.02)
+            return [0, 0, -1, w.x, w.y, w.z]
+        }
+        _ = book.save(ReferenceRecording(summary: ReferenceSummary(movement: movement, recorded: day, swings: Array(repeating: 1.5, count: 10)),
+                                         samples: samples))
+    }
+
+    /// A set of the chosen exercise, with references for two exercises.
+    private func twoReferences() -> WorkoutFlow {
+        plan(PlanItem(.forwardElevation, sets: 2), PlanItem(.externalRotation, right: 10, sets: 3))
+        saveReference(raise, axis: SIMD3(0, 0, 1))
+        saveReference(rotate, axis: SIMD3(1, 0, 0))
+        return flow()
     }
 
     private func until(_ what: String = "", _ condition: () -> Bool) async throws {
@@ -200,6 +218,43 @@ final class WorkoutFlowTests {
         #expect(flow.screen == .comparing)
         try await until { !self.book.sets.isEmpty }
         #expect(book.sets.first?.outcome == .similar && book.sets.first?.referenceID == book.references[raise]?.summary.id)
+    }
+
+    @Test func anotherExerciseIsAskedAboutAndCanStay() async throws {
+        let flow = twoReferences()
+        try await startSet(flow)
+        reps(9, axis: SIMD3(1, 0, 0))
+        try await until { flow.live.count == 9 }
+        flow.finish()
+        try await until { flow.screen == .whichExercise(chosen: raise, read: rotate) }
+        #expect(book.sets.isEmpty && book.draft()?.counted == 9, "nothing is decided before the answer")
+        flow.keepExercise()
+        #expect(book.sets.first?.movement == raise && book.sets.first?.outcome == .different && book.draft() == nil)
+    }
+
+    @Test func aSwitchedSetIsComparedWithTheOtherReference() async throws {
+        let flow = twoReferences()
+        try await startSet(flow)
+        reps(9, axis: SIMD3(1, 0, 0))
+        try await until { flow.live.count == 9 }
+        flow.finish()
+        try await until { flow.screen == .whichExercise(chosen: raise, read: rotate) }
+        flow.switchExercise()
+        let set = try #require(book.sets.first)
+        #expect(flow.screen == .exerciseSwitched(from: raise, id: set.id) && book.sets.count == 1 && book.draft() == nil)
+        #expect(set.movement == rotate && set.counted == 9 && set.target == 10 && set.outcome == .similar)
+        #expect(set.referenceID == book.references[rotate]?.summary.id)
+        #expect(flow.job == .workout(Assignment(movement: rotate, target: 10, number: 1, sets: 3)))
+    }
+
+    @Test func anotherWayOfDoingTheSameExerciseIsNotAskedAbout() async throws {
+        let flow = twoReferences()
+        try await startSet(flow)
+        reps(9, size: 2.5)
+        try await until { flow.live.count == 9 }
+        flow.finish()
+        try await until { !self.book.sets.isEmpty }
+        #expect(book.sets.first?.movement == raise && book.sets.first?.outcome == .different)
     }
 
     @Test func aBrokenOrShortRecordingNeverReplacesTheReference() async throws {

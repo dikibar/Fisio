@@ -16,6 +16,13 @@ nonisolated enum Comparator {
         return variation > 0 ? distance(set, ref) / variation : nil
     }
 
+    /// How far a set is from another reference, as a share of the distance to the chosen one. Nil when a signal is too short.
+    static func ratio(_ samples: [[Double]], to other: [[Double]], than chosen: [[Double]]) -> Double? {
+        let set = features(samples), other = features(other), chosen = features(chosen)
+        guard !set.isEmpty, !other.isEmpty, !chosen.isEmpty else { return nil }
+        return distance(set, other) / distance(set, chosen)
+    }
+
     /// Per window: mean, spread, lowest, highest, and mean change of the six channels.
     private static func features(_ x: [[Double]]) -> [[Double]] {
         guard x.count >= window else { return [] }

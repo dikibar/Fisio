@@ -27,21 +27,32 @@ private struct ExerciseRow: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
-                ExerciseThumbnail(exercise: item.exercise, side: item.movements.first?.side ?? .right, size: CGFloat(48).scaled)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(item.exercise.shortTitle).font(.app(16, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
-                    Text("\(done) dari \(item.totalSets) set").font(.app(15)).foregroundStyle(.inkSoft)
-                }
-                .foregroundStyle(.ink)
-                Spacer(minLength: 0)
-            }
-            .padding(7)
-            .background(.quiet, in: .rect(cornerRadius: 24))
+            ExerciseLabel(movement: item.movements.first ?? Movement(exercise: item.exercise, side: .right),
+                          detail: "\(done) dari \(item.totalSets) set")
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// One exercise in a list.
+struct ExerciseLabel: View {
+    let movement: Movement
+    let detail: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ExerciseThumbnail(exercise: movement.exercise, side: movement.side, size: CGFloat(48).scaled)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(movement.exercise.shortTitle).font(.app(16, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(detail).font(.app(15)).foregroundStyle(.inkSoft)
+            }
+            .foregroundStyle(.ink)
+            Spacer(minLength: 0)
+        }
+        .padding(7)
+        .background(.quiet, in: .rect(cornerRadius: 24))
     }
 }
 

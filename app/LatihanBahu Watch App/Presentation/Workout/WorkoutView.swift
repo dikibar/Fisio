@@ -37,6 +37,9 @@ private struct CurrentScreen: View {
         case .interrupted: InterruptedScreen(flow: flow)
         case .unread: UnreadScreen(flow: flow)
         case .comparing: ComparingScreen(flow: flow)
+        case .whichExercise(let chosen, let read): WhichExerciseScreen(flow: flow, chosen: chosen, read: read)
+        case .exerciseSwitched(let old, let id):
+            if let set = flow.book.set(id) { ExerciseSwitchedScreen(flow: flow, old: old, set: set) }
         case .result(let id): if let set = flow.book.set(id) { ResultScreen(flow: flow, set: set) }
         case .correct(let id): if let set = flow.book.set(id) { CorrectScreen(flow: flow, set: set) }
         case .confirmDelete(let id): if let set = flow.book.set(id) { ConfirmDeleteScreen(flow: flow, set: set) }

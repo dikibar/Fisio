@@ -63,6 +63,9 @@ enum SampleScreens {
         case "interrupted": workout(7, then: .interrupted)
         case "unread": workout(0, then: .unread)
         case "comparing": workout(12, then: .comparing)
+        case "which": flow.show(.whichExercise(chosen: right, read: Movement(exercise: .externalRotation, side: .right)))
+        case "switched":
+            flow.show(.exerciseSwitched(from: right, id: add(.similar, Movement(exercise: .externalRotation, side: .right))))
         case "similar": workout(12, then: .result(add(.similar)))
         case "different": workout(12, then: .result(add(.different)))
         case "noReference": workout(12, then: .result(add(.noReference)))

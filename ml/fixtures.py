@@ -11,7 +11,8 @@ import numpy as np
 
 from counter import RepCounter
 from data import HZ, features, windows
-from reference import score
+from reference import ratio, score
+from which import MARGIN
 
 TILTED = np.array([0.6, -0.48, 0.64])
 
@@ -43,30 +44,41 @@ CASES = {
 
 
 
-def arm_set(n, angle, seconds, rng):
-    """Six channels for `n` reps of raising the arm: gravity turns with the arm, plus a little noise."""
+def arm_set(n, angle, seconds, rng, order=(0, 1, 2, 3, 4, 5)):
+    """Six channels for `n` reps of raising the arm: gravity turns with the arm, plus a little noise.
+
+    Another order of the channels is another exercise."""
     w = np.concatenate([swing(angle, seconds), swing(-angle, seconds)] * n)
     a = np.cumsum(w) / HZ
-    x = np.column_stack([-np.cos(a), np.sin(a), 0 * a, 0.1 * w, 0 * w, w])
+    x = np.column_stack([-np.cos(a), np.sin(a), 0 * a, 0.1 * w, 0 * w, w])[:, order]
     return (x + rng.normal(0, 0.02, x.shape)).round(4)
 
 
 # name: (reps, angle in rad, seconds per half rep)
 SETS = {"same": (12, 1.5, 1.2), "shorter": (12, 0.9, 1.2), "faster": (12, 1.5, 0.6), "too_short": (1, 1.5, 1.2)}
+OTHER = (2, 0, 1, 5, 3, 4)
 
 
 def write_reference():
     rng = np.random.default_rng(1)
     ref = arm_set(10, 1.5, 1.2, rng)
+    other = arm_set(10, 1.5, 1.2, np.random.default_rng(2), OTHER)
     saved = []
     for name, args in SETS.items():
         x = arm_set(*args, rng)
         f = features(windows(x))
         saved.append(dict(name=name, samples=x.tolist(), score=float(score(f, [features(windows(ref))])) if len(f) else None))
+    x = arm_set(12, 1.4, 1.2, rng, OTHER)
+    saved.append(dict(name="another_exercise", samples=x.tolist(), score=float(score(features(windows(x)), [features(windows(ref))]))))
+    for c in saved:
+        f = features(windows(np.array(c["samples"])))
+        c["ratio"] = float(ratio(f, features(windows(other)), features(windows(ref)))) if len(f) else None
     s = {c["name"]: c["score"] for c in saved}
     assert s["same"] < 1.73 < min(s["shorter"], s["faster"]) and s["too_short"] is None, s
+    r = {c["name"]: c["ratio"] for c in saved}
+    assert r["another_exercise"] < MARGIN and min(r["same"], r["shorter"], r["faster"]) > MARGIN, r
     path = Path(__file__).parent / "fixtures/reference.json"
-    path.write_text(json.dumps(dict(hz=HZ, reference=ref.tolist(), cases=saved), separators=(",", ":")) + "\n")
+    path.write_text(json.dumps(dict(hz=HZ, reference=ref.tolist(), other=other.tolist(), cases=saved), separators=(",", ":")) + "\n")
     print({k: v and round(v, 2) for k, v in s.items()}, f"{path.stat().st_size // 1024} KB")
 
 

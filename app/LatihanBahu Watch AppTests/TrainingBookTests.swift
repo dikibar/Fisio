@@ -3,6 +3,7 @@ import Testing
 @testable import LatihanBahu_Watch_App
 
 let raise = Movement(exercise: .forwardElevation, side: .right)
+let rotate = Movement(exercise: .externalRotation, side: .right)
 let day = Date(timeIntervalSince1970: 1_798_000_000)
 
 func finished(_ movement: Movement = raise, at start: Date = day, reps: Int = 12, outcome: WorkoutSet.Outcome = .similar) -> WorkoutSet {

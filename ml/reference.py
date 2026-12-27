@@ -34,6 +34,11 @@ def score(f, refs):
     return distance(f, np.concatenate(refs)) / variation(refs)
 
 
+def ratio(f, other, chosen):
+    """How far a set is from another reference, as a share of the distance to the chosen one."""
+    return distance(f, other) / distance(f, chosen)
+
+
 def load():
     recs = [(p, e, w, s, side, features(windows(x))) for p, e, w, s, side, x in phytmo()]
     right = {(p, e, side, s): f for p, e, w, s, side, f in recs if w == 0}
