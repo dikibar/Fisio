@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Prototipe gerak latihan bahu</title>
+<meta name="claude:search" content="Prototipe yang bisa diklik untuk aplikasi latihan bahu di iPhone dan Apple Watch. Berisi 77 layar dalam 7 alur, dengan animasi di tiap elemen dan perpindahan layar. Tab Katalog gerak memuat 18 animasi Lottie beserta pemicu, durasi, dan padanannya di SwiftUI.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+<header class="atas">
+  <h1>Prototipe gerak</h1>
+  <div class="pilihan" role="tablist" aria-label="Tampilan">
+    <button role="tab" id="tab-prototipe" aria-controls="prototipe" aria-selected="true">Prototipe</button>
+    <button role="tab" id="tab-katalog" aria-controls="katalog" aria-selected="false" tabindex="-1">Katalog gerak</button>
+  </div>
+</header>
+
+<main>
+<section id="prototipe" role="tabpanel" aria-labelledby="tab-prototipe">
+  <nav class="alur" id="alur" aria-label="Alur dan layar"></nav>
+  <div class="panggung-luar">
+    <div class="kepala">
+      <label class="pilih-layar"><span>Layar</span><select id="lompat"></select></label>
+      <p id="judul" aria-live="polite"></p>
+    </div>
+    <div class="panggung" id="panggung">
+      <div class="perangkat ponsel" id="ponsel"><div class="bingkai"><div class="kaca"></div></div></div>
+      <div class="antar" id="antar" aria-hidden="true"></div>
+      <div class="perangkat jam" id="jam"><div class="getar" id="getar" aria-hidden="true"></div><div class="bingkai"><div class="kaca"></div></div></div>
+    </div>
+    <div class="kendali">
+      <button id="ulang" type="button">Putar ulang</button>
+      <button id="lambat" type="button" aria-pressed="false">Lambat 4 kali</button>
+      <button id="tahan" type="button" aria-pressed="false">Tahan layar</button>
+      <button id="diam" type="button" aria-pressed="false">Kurangi gerak</button>
+    </div>
+    <div class="cabang" id="cabang"></div>
+  </div>
+</section>
+
+<section id="katalog" role="tabpanel" aria-labelledby="tab-katalog" hidden>
+  <h2>Animasi Lottie</h2>
+  <p class="ket">Sentuh kotaknya untuk memutar ulang. File Lottie dipakai di iPhone. Kolom jam berisi padanan yang ditulis langsung di SwiftUI.</p>
+  <div class="kisi" id="kisi"></div>
+  <h2>Gerak antarmuka</h2>
+  <p class="ket">Gerak ini tidak memerlukan file. Semuanya bisa ditulis dengan SwiftUI.</p>
+  <div class="gulir"><table id="tabel"><thead><tr><th scope="col">Gerak</th><th scope="col">Pemicu</th><th scope="col">Yang terjadi</th><th scope="col">Durasi</th><th scope="col">Kurva</th><th scope="col">Di SwiftUI</th></tr></thead><tbody></tbody></table></div>
+  <h2>Kurva</h2>
+  <dl class="kurva" id="kurva"></dl>
+</section>
+</main>
+
+<footer>Data di semua layar adalah contoh. Gambar anatomi diolah dari BodyParts3D, © The Database Center for Life Science, lisensi CC Attribution 4.0 International.</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie_light.min.js"></script>
+<script src="lottie-bangun.js"></script>
+<script src="alur.js"></script>
+<script src="katalog.js"></script>
+<script src="gerak.js"></script>
+<script src="halaman.js"></script>
+</body>
+</html>
