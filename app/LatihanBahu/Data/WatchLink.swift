@@ -9,6 +9,7 @@ final class WatchLink: NSObject, WatchSender, WCSessionDelegate {
     private(set) var problem: String?
     @ObservationIgnored private nonisolated let store: ReceivedStore
     @ObservationIgnored private let diary: TrainingDiary
+    @ObservationIgnored private var outbox = Outbox<PhoneEvent>()
 
     init(store: ReceivedStore, diary: TrainingDiary) {
         self.store = store
@@ -23,9 +24,12 @@ final class WatchLink: NSObject, WatchSender, WCSessionDelegate {
     // MARK: Workouts
 
     func send(_ event: PhoneEvent) {
-        guard WCSession.default.activationState == .activated, let content = try? Envelope.pack(event) else { return }
-        WCSession.default.transferUserInfo(content)
+        outbox.send(event, isOpen: WCSession.default.activationState == .activated, with: Self.transfer)
         refresh()
+    }
+
+    private static func transfer(_ event: PhoneEvent) {
+        if let content = try? Envelope.pack(event) { WCSession.default.transferUserInfo(content) }
     }
 
     /// Fails while no Watch is paired. `refresh` tries again when that changes.
@@ -92,6 +96,7 @@ final class WatchLink: NSObject, WatchSender, WCSessionDelegate {
         let received = Envelope.open(WatchState.self, session.receivedApplicationContext)
         Task { @MainActor in
             if let received { diary.apply(received) }
+            if state == .activated { outbox.flush(with: Self.transfer) }
             refresh()
         }
     }

@@ -95,3 +95,16 @@ private final class FakeWatch: WatchSender {
     func send(_ event: PhoneEvent) { events.append(event) }
     func publish(_ state: PhoneState) { states.append(state) }
 }
+
+struct OutboxTests {
+    @Test func nothingIsLostBeforeTheConnectionOpens() {
+        var outbox = Outbox<Int>(), sent: [Int] = []
+        outbox.send(1, isOpen: false) { sent.append($0) }
+        outbox.send(2, isOpen: false) { sent.append($0) }
+        #expect(sent.isEmpty)
+        outbox.flush { sent.append($0) }
+        outbox.send(3, isOpen: true) { sent.append($0) }
+        outbox.flush { sent.append($0) }
+        #expect(sent == [1, 2, 3], "in order, and each one once")
+    }
+}

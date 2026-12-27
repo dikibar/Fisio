@@ -3,6 +3,7 @@ import WatchConnectivity
 /// Carries workout messages between the Watch and the iPhone. The rules are in `TrainingBook`.
 final class TrainingLink: NSObject, PhoneSender, WCSessionDelegate {
     private let book: TrainingBook
+    private var outbox = Outbox<WatchEvent>()
 
     init(book: TrainingBook) {
         self.book = book
@@ -12,10 +13,13 @@ final class TrainingLink: NSObject, PhoneSender, WCSessionDelegate {
         WCSession.default.activate()
     }
 
-    /// The system keeps these until the iPhone is near. Before activation nothing is lost: `catchUp` sends the set again.
+    /// The system keeps these until the iPhone is near.
     func send(_ event: WatchEvent) {
-        guard WCSession.default.activationState == .activated, let content = try? Envelope.pack(event) else { return }
-        WCSession.default.transferUserInfo(content)
+        outbox.send(event, isOpen: WCSession.default.activationState == .activated, with: Self.transfer)
+    }
+
+    private static func transfer(_ event: WatchEvent) {
+        if let content = try? Envelope.pack(event) { WCSession.default.transferUserInfo(content) }
     }
 
     func publish(_ state: WatchState) {
@@ -30,7 +34,10 @@ final class TrainingLink: NSObject, PhoneSender, WCSessionDelegate {
     }
 
     nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
-        Task { @MainActor in catchUp() }
+        Task { @MainActor in
+            if state == .activated { outbox.flush(with: Self.transfer) }
+            catchUp()
+        }
     }
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext context: [String: Any]) {
