@@ -1,0 +1,16 @@
+{
+  "images": [
+    {
+      "filename": "Torso-universal.heic",
+      "idiom": "universal"
+    },
+    {
+      "filename": "Torso-watch.heic",
+      "idiom": "watch"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

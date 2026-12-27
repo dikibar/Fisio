@@ -1,0 +1,16 @@
+{
+  "images": [
+    {
+      "filename": "ArmLow-universal.heic",
+      "idiom": "universal"
+    },
+    {
+      "filename": "ArmLow-watch.heic",
+      "idiom": "watch"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

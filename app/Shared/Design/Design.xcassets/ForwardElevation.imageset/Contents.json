@@ -1,0 +1,16 @@
+{
+  "images": [
+    {
+      "filename": "ForwardElevation-universal.heic",
+      "idiom": "universal"
+    },
+    {
+      "filename": "ForwardElevation-watch.heic",
+      "idiom": "watch"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

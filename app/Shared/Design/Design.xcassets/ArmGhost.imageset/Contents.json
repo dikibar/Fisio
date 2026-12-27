@@ -1,0 +1,16 @@
+{
+  "images": [
+    {
+      "filename": "ArmGhost-universal.heic",
+      "idiom": "universal"
+    },
+    {
+      "filename": "ArmGhost-watch.heic",
+      "idiom": "watch"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
