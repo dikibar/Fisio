@@ -13,6 +13,7 @@ final class LatihanBahuWatchUITests: XCTestCase {
             let app = XCUIApplication()
             app.launchArguments = ["-sampel", name]
             app.launch()
+            XCTAssertLessThan(app.frame.width, 260, "this is not a Watch screen")
             try app.performAccessibilityAudit { issue in
                 XCTFail("\(name): \(issue.compactDescription) | \(issue.element?.label ?? "-") \(issue.element?.frame ?? .zero)")
                 return true

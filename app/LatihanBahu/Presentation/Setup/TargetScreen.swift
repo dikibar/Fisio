@@ -61,15 +61,23 @@ private struct TargetRow: View {
     let range: ClosedRange<Int>
     let text: String
     let isCompact: Bool
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        HStack(spacing: 12) {
-            // Hidden from VoiceOver, because the buttons already say the value and what it is.
-            NumberText(value: value, size: isCompact ? 42 : 78).frame(width: isCompact ? 60 : 98, alignment: .leading).accessibilityHidden(true)
-            Text(text).font(.app(17, .semibold)).foregroundStyle(.inkSoft).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
-            Spacer(minLength: 0)
-            StepperButtons(value: $value, range: range, label: text.replacingOccurrences(of: "\n", with: " "))
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 12) {
+                // Hidden from VoiceOver, because the buttons already say the value and what it is.
+                NumberText(value: value, size: isCompact ? 42 : 78).frame(width: isCompact ? 60 : 98, alignment: .leading).accessibilityHidden(true)
+                if !textSize.isAccessibilitySize { words }
+                Spacer(minLength: 0)
+                StepperButtons(value: $value, range: range, label: text.replacingOccurrences(of: "\n", with: " "))
+            }
+            if textSize.isAccessibilitySize { words }
         }
+    }
+
+    private var words: some View {
+        Text(text).font(.app(17, .semibold)).foregroundStyle(.inkSoft).fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
     }
 }
 

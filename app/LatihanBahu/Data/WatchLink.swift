@@ -24,7 +24,7 @@ final class WatchLink: NSObject, WatchSender, WCSessionDelegate {
     // MARK: Workouts
 
     func send(_ event: PhoneEvent) {
-        outbox.send(event, isOpen: WCSession.default.activationState == .activated, with: Self.transfer)
+        outbox.send(event, isOpen: WCSession.default.activationState == .activated, with: { Self.transfer($0) })
         refresh()
     }
 
@@ -97,7 +97,7 @@ final class WatchLink: NSObject, WatchSender, WCSessionDelegate {
         Task { @MainActor in
             if let received { diary.apply(received) }
             if state == .activated {
-                outbox.flush(with: Self.transfer)
+                outbox.flush(with: { Self.transfer($0) })
                 diary.publish()      // it may be another Watch than before
             }
             refresh()

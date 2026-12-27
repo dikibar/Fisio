@@ -54,15 +54,15 @@ nonisolated enum Envelope {
 
 /// Keeps events in order until the connection between the devices is open.
 /// shortcut: only in memory, for the moment between opening the app and activation; store it if events still get lost.
-nonisolated struct Outbox<Event> {
+struct Outbox<Event> {
     private var waiting: [Event] = []
 
-    mutating func send(_ event: Event, isOpen: Bool, with transfer: (Event) -> Void) {
+    mutating func send(_ event: Event, isOpen: Bool, with transfer: @MainActor (Event) -> Void) {
         waiting.append(event)
         if isOpen { flush(with: transfer) }
     }
 
-    mutating func flush(with transfer: (Event) -> Void) {
+    mutating func flush(with transfer: @MainActor (Event) -> Void) {
         waiting.forEach(transfer)
         waiting = []
     }

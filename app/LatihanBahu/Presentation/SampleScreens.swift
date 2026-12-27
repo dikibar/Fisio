@@ -44,7 +44,7 @@ enum SampleScreens {
 
         let route: Route? = switch name {
         case "day": .day(calendar.startOfDay(for: .now))
-        case "similar", "correct", "delete": .set(similar)
+        case "similar": .set(similar)
         case "different": .set(different)
         case "counted": .set(counted)
         case "visit", "nothing": .visit
@@ -70,7 +70,8 @@ enum SampleScreens {
             diary.wipe()
             if name == "wiped" { diary.apply(WatchState(wipedAt: .distantFuture)) }
             return AnyView(WipedScreen(diary: diary, sets: 22, references: 2) {}.font(.app(17)))
-        default: return AnyView(AppView(diary: diary, refresh: {}))
+        case "today", "emptyToday": return AnyView(AppView(diary: diary, refresh: {}))
+        default: fatalError("There is no sample screen called \(name)")      // a test must not check another screen unnoticed
         }
     }
 

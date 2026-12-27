@@ -87,7 +87,8 @@ enum SampleScreens {
         case "saved": flow.show(.referenceSaved(right))
         case "replaced": flow.show(.referenceReplaced(old: .now - 6 * 86_400, new: .now))
         case "otherArm": flow.show(.otherArm(left))
-        default: _ = add(.similar)
+        case "today": _ = add(.similar)
+        default: fatalError("There is no sample screen called \(name)")      // a test must not check another screen unnoticed
         }
         return flow
     }

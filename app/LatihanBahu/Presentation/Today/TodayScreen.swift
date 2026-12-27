@@ -47,7 +47,7 @@ private struct MainExercise: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(day.dayTitle).font(.app(17, .semibold)).foregroundStyle(.ink)
             Text(item.exercise.title).font(.app(46, .semibold, relativeTo: .largeTitle)).tracking(-1).lineSpacing(-4)
-                .foregroundStyle(.ink).frame(maxWidth: 210, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(.ink).modifier(BesidePicture(width: 210)).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
                 .accessibilityAddTraits(.isHeader)
             Text(sets.isEmpty ? "Belum dimulai" : "\(sets.count) dari \(item.progress(sets).total) set selesai").foregroundStyle(.ink).padding(.top, 8)
@@ -128,11 +128,16 @@ struct SetLine: View {
     let set: WorkoutSet?
     let target: Int
     var showsChevron = false
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         HStack(spacing: 12) {
             Text(title).font(.app(14, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink).frame(minWidth: 40, alignment: .leading)
-            Ribbon(heights: set?.heights ?? [], total: set == nil ? target : 0, showsBase: false).frame(height: 30)
+            if textSize.isAccessibilitySize {
+                Spacer(minLength: 0)      // large words need the room of the drawing
+            } else {
+                Ribbon(heights: set?.heights ?? [], total: set == nil ? target : 0, showsBase: false).frame(height: 30)
+            }
             Text(result).font(.app(14, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink).frame(minWidth: 56, alignment: .trailing)
             if let set, set.similarReps == nil { OutcomeBadge(outcome: set.outcome, size: 22) }
             if showsChevron { Chevron() }

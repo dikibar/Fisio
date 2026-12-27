@@ -140,7 +140,7 @@ struct SensorScreen: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                WatchFrame { Image(systemName: "waveform.path.ecg").font(.system(size: 56, weight: .semibold)).foregroundStyle(.action) }.padding(.top, 8)
+                WatchFrame { Image(systemName: "waveform.path.ecg").font(.system(size: 56, weight: .semibold)).foregroundStyle(.action).accessibilityHidden(true) }.padding(.top, 8)
                 switch status {
                 case .working:
                     TitleBlock(title: "Sensor gerak aktif", detail: "Jam bisa menghitung repetisi.")

@@ -15,7 +15,7 @@ final class TrainingLink: NSObject, PhoneSender, WCSessionDelegate {
 
     /// The system keeps these until the iPhone is near.
     func send(_ event: WatchEvent) {
-        outbox.send(event, isOpen: WCSession.default.activationState == .activated, with: Self.transfer)
+        outbox.send(event, isOpen: WCSession.default.activationState == .activated, with: { Self.transfer($0) })
     }
 
     private static func transfer(_ event: WatchEvent) {
@@ -35,7 +35,7 @@ final class TrainingLink: NSObject, PhoneSender, WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, activationDidCompleteWith state: WCSessionActivationState, error: Error?) {
         Task { @MainActor in
-            if state == .activated { outbox.flush(with: Self.transfer) }
+            if state == .activated { outbox.flush(with: { Self.transfer($0) }) }
             catchUp()
         }
     }
