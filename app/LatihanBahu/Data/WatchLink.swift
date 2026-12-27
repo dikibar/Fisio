@@ -96,7 +96,10 @@ final class WatchLink: NSObject, WatchSender, WCSessionDelegate {
         let received = Envelope.open(WatchState.self, session.receivedApplicationContext)
         Task { @MainActor in
             if let received { diary.apply(received) }
-            if state == .activated { outbox.flush(with: Self.transfer) }
+            if state == .activated {
+                outbox.flush(with: Self.transfer)
+                diary.publish()      // it may be another Watch than before
+            }
             refresh()
         }
     }

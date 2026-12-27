@@ -70,6 +70,38 @@ struct TrainingDiaryTests {
         #expect(!diary.isWipePending && !TrainingDiary(storage: files).isWipePending)
     }
 
+    @Test func anEraseRemovesReferencesFromDiskAtOnce() {
+        let reference = ReferenceSummary(movement: raise, recorded: day, swings: [1.5])
+        let old = WatchState(references: [reference], planUpdated: day)
+        diary.apply(old)
+        diary.wipe(now: day + 100)
+        #expect(files.read(WatchState.self, "watch")?.references.isEmpty == true)
+        diary.apply(old)        // iOS hands over the last known state again at every launch
+        #expect(files.read(WatchState.self, "watch")?.references.isEmpty == true)
+    }
+
+    @Test func anEraseWithoutAWatchIsDoneForGood() {
+        diary.save([PlanItem(.forwardElevation)], now: day)
+        diary.wipe(now: day + 100)
+        #expect(!diary.isWipePending && !TrainingDiary(storage: files).isWipePending)
+    }
+
+    @Test func oldNewsIsNotASync() {
+        let state = WatchState(planUpdated: day)
+        diary.apply(state, now: day)
+        diary.apply(state, now: day + 500)
+        #expect(diary.lastSync == day)
+    }
+
+    @Test func aReceiptMeansTheSetIsOnDisk() {
+        let storage = FullableFiles(), diary = TrainingDiary(storage: storage), set = set(at: day)
+        diary.sender = watch
+        storage.isFull = true
+        #expect(!diary.handle(.finished(set)) && !diary.handle(.finished(set)) && watch.events.isEmpty)
+        storage.isFull = false
+        #expect(diary.handle(.finished(set)) && TrainingDiary(storage: storage).sets == [set])
+    }
+
     @Test func aReferenceRequestEndsWhenTheNewOneArrives() {
         diary.askForReference(raise, now: day)
         diary.apply(WatchState(references: [ReferenceSummary(movement: raise, recorded: day - 5, swings: [1])]))
@@ -107,4 +139,19 @@ struct OutboxTests {
         outbox.flush { sent.append($0) }
         #expect(sent == [1, 2, 3], "in order, and each one once")
     }
+}
+
+/// Files on a device that may run out of space.
+nonisolated final class FullableFiles: Storage {
+    struct NoSpace: Error {}
+    let files = JSONFiles(directory: .temporaryDirectory.appending(path: UUID().uuidString))
+    var isFull = false
+
+    func read<Value: Decodable>(_ type: Value.Type, _ name: String) -> Value? { files.read(type, name) }
+    func write(_ value: some Encodable, _ name: String) throws {
+        if isFull { throw NoSpace() }
+        try files.write(value, name)
+    }
+    func remove(_ name: String) throws { try files.remove(name) }
+    func names(in folder: String) -> [String] { files.names(in: folder) }
 }

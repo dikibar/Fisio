@@ -67,6 +67,7 @@ final class TrainingBook {
     func delete(_ id: UUID) {
         attempt {
             try records.delete(id)
+            try dropReceipt(id)
             phone?.send(.deleted(id))
         }
     }
@@ -75,6 +76,7 @@ final class TrainingBook {
     /// - Returns: false when it could not be saved.
     func save(_ reference: ReferenceRecording) -> Bool {
         attempt {
+            guard reference.summary.recorded > records.ledger.wipedAt else { throw Erased() }
             let movement = reference.summary.movement
             try storage.write(reference, referenceName(movement))
             references[movement] = reference
@@ -91,7 +93,10 @@ final class TrainingBook {
 
     // MARK: The set in progress, kept in case the app dies
 
-    func saveDraft(_ set: WorkoutSet) { attempt { try storage.write(set, "draft") } }
+    /// Skipped after an erase on the iPhone, so that nothing older is written again.
+    func saveDraft(_ set: WorkoutSet) {
+        attempt { if set.start > records.ledger.wipedAt { try storage.write(set, "draft") } }
+    }
     func removeDraft() { attempt { try storage.remove("draft") } }
     func draft() -> WorkoutSet? { storage.read(WorkoutSet.self, "draft") }
 
@@ -105,6 +110,8 @@ final class TrainingBook {
                     references[movement] = nil
                 }
                 try storage.remove("draft")
+                try storage.remove("receipts")
+                receipts = [:]
                 try records.wipe(at: state.wipedAt)   // last: it is what the iPhone is told
             }
             try storage.write(state, "phone")
@@ -124,6 +131,7 @@ final class TrainingBook {
                 try records.merge(set, winsTie: true)
             case .deleted(let id):
                 try records.delete(id)
+                try dropReceipt(id)
             }
         }
     }
@@ -149,6 +157,14 @@ final class TrainingBook {
     private func publish() {
         phone?.publish(WatchState(references: references.values.map(\.summary).sorted { $0.recorded < $1.recorded },
                                   sensor: sensor, wipedAt: records.ledger.wipedAt, planUpdated: plan?.updated))
+    }
+
+    private func dropReceipt(_ id: UUID) throws {
+        if receipts.removeValue(forKey: id) != nil { try storage.write(receipts, "receipts") }
+    }
+
+    private struct Erased: LocalizedError {
+        var errorDescription: String? { "Data dihapus dari iPhone. Rekam lagi." }
     }
 
     private func referenceName(_ movement: Movement) -> String {

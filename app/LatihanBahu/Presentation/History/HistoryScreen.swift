@@ -152,10 +152,10 @@ struct DayScreen: View {
             VStack(alignment: .leading, spacing: 12) {
                 TitleBlock(title: day.dayTitle, detail: "\(sets.count) set" + (different > 0 ? ", \(different) berbeda dari acuan" : "")).padding(.bottom, 8)
                 ForEach(sets.byDay().first?.movements ?? []) { group in
-                    MovementSets(group: group, planned: diary.plan?.items.first { $0.exercise == group.movement.exercise }?.sets)
+                    MovementSets(group: group, planned: planned(group.movement))
                 }
                 ForEach(untrained(sets), id: \.self) { exercise in
-                    Text("\(exercise.title) belum dilatih hari itu.").foregroundStyle(.inkSoft).padding(.top, 8)
+                    Text("\(exercise.title) belum dilatih hari ini.").foregroundStyle(.inkSoft).padding(.top, 8)
                 }
             }
             .padding(.horizontal, 24).padding(.bottom, 24)
@@ -164,8 +164,16 @@ struct DayScreen: View {
         .barTitle("Riwayat")
     }
 
+    /// Only today can be measured against the plan: earlier plans are not kept.
+    private var isToday: Bool { Calendar.current.isDateInToday(day) }
+
+    private func planned(_ movement: Movement) -> Int? {
+        isToday ? diary.plan?.items.first { $0.movements.contains(movement) }?.sets : nil
+    }
+
     private func untrained(_ sets: [WorkoutSet]) -> [Exercise] {
-        (diary.plan?.items ?? []).map(\.exercise).filter { exercise in !sets.contains { $0.movement.exercise == exercise } }
+        guard isToday else { return [] }
+        return (diary.plan?.items ?? []).map(\.exercise).filter { exercise in !sets.contains { $0.movement.exercise == exercise } }
     }
 }
 
@@ -174,7 +182,7 @@ private struct MovementSets: View {
     let planned: Int?
 
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 8) {
             HStack(spacing: 14) {
                 ExerciseThumbnail(exercise: group.movement.exercise, side: group.movement.side)
                 RowText(title: group.movement.exercise.title,
@@ -183,7 +191,7 @@ private struct MovementSets: View {
             }
             ForEach(Array(group.sets.enumerated()), id: \.element.id) { i, set in
                 NavigationLink(value: Route.set(set.id)) {
-                    SetLine(title: "Set \(i + 1)", set: set, target: set.target, showsChevron: true).frame(minHeight: 36)
+                    SetLine(title: "Set \(i + 1)", set: set, target: set.target, showsChevron: true).frame(minHeight: 44).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
             }

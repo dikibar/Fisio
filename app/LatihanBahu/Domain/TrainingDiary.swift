@@ -102,8 +102,10 @@ final class TrainingDiary {
             knownReferences = [:]
             dates = Dates()
             try storage.write(dates, "dates")
+            if watch == WatchState() { watch.wipedAt = now }   // no Watch has ever reported, so there is nothing to wait for
+            watch.references = []
+            try storage.write(watch, "watch")
         }
-        if watch == WatchState() { watch.wipedAt = now }   // no Watch has ever reported, so there is nothing to wait for
         state = PhoneState(plan: nil, wipedAt: now, request: nil)
         saveState()
     }
@@ -129,8 +131,11 @@ final class TrainingDiary {
 
     func apply(_ new: WatchState, now: Date = .now) {
         attempt {
-            watch = new
+            var new = new
+            new.references.removeAll { $0.recorded <= state.wipedAt }   // an older report must not bring erased data back
+            guard new != watch else { return }                          // iOS repeats the last one at every launch
             try storage.write(new, "watch")
+            watch = new
             for reference in references where knownReferences[reference.id] == nil {
                 knownReferences[reference.id] = reference
                 try storage.write(reference, referenceName(reference.id))

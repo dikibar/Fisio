@@ -62,11 +62,11 @@ def tune(recordings):
     found = {}
     for sets in (1, 2, 3):
         d = compare(recordings, sets)
-        if len(d):
-            d = d[d.kind != "form"]
+        d = d[d.kind != "form"] if len(d) else d
+        if len(d) and set(d.kind) >= {"good", "short"}:
             found[sets] = best_limit(d.score[d.wrong == 0].to_numpy(), d.score[d.wrong == 1].to_numpy())
     if not found:
-        raise SystemExit(f"No complete sets of {' and '.join(TUNING)} yet")
+        raise SystemExit(f"{' and '.join(TUNING)} need references of day 1, and right and short sets of day 2")
     top = max(gain for _, gain in found.values())
     sets = min(n for n, (_, gain) in found.items() if gain >= top - 0.02)      # fewest reference sets that are as good
     reps = rep_heights(recordings, sets)
@@ -105,7 +105,9 @@ def judge(recordings, limits, net=False):
             from cnn import predict, train
             d["net"] = trained(d, lambda X, y, T: predict(train(X, y, 2), T)[:, 1])
         parts.append(d[~d.p.isin(TUNING)])
-    return pd.concat(parts).drop(columns=["x", "ref"])
+    d = pd.concat(parts).drop(columns=["x", "ref"])
+    # the same people and exercises for every number of reference sets, or the rows could not be compared
+    return d[d.groupby(["p", "exercise"]).sets.transform("nunique") == len(limits["limits"])]
 
 
 def rep_heights(recordings, sets):
@@ -129,16 +131,21 @@ def locked(path=LIMITS):
 def report(recordings, limits, net):
     d = judge(recordings, limits, net)
     methods = ["distance", "forest"] + ["net"] * net
-    print(f"{d.p.nunique()} people who were not used for tuning, reference sets chosen: {limits['sets']}\n")
+    main = d[(d.sets == limits["sets"]) & (d.kind != "form")]
+    if main.wrong.nunique() < 2:
+        raise SystemExit("The test people need all references of day 1, and right and changed sets of day 2")
+    people = sorted(set(main.p))
+    out = sorted({r.person for r in recordings} - set(people) - set(TUNING))
+    print(f"{len(people)} {'person' if len(people) == 1 else 'people'} not used for tuning: {', '.join(people)}; "
+          f"left out: {', '.join(out) or 'nobody'}. Reference sets chosen: {limits['sets']}\n")
     print("Share of sets called different, by method and number of reference sets (good should be low, the others high)")
     print(d.groupby(["sets", "kind"])[methods].mean().round(2).to_string())
-    main = d[(d.sets == limits["sets"]) & (d.kind != "form")]
     print("\nArea under the curve of the distance:", round(roc_auc_score(main.wrong, main.score), 2))
     print("\nPer person: changed sets caught, right sets flagged")
     print(pd.DataFrame({"caught": main[main.wrong == 1].groupby("p").distance.mean(), "flagged": main[main.wrong == 0].groupby("p").distance.mean()}).round(2).to_string())
     caught, flagged = main.distance[main.wrong == 1].mean(), main.distance[main.wrong == 0].mean()
-    print(f"\nM6: caught {caught:.0%} (at least 80%), flagged {flagged:.0%} (at most 10%): {'PASS' if caught >= .8 and flagged <= .1 else 'FAIL'}")
-    s = short_reps(recordings, limits)
+    print(f"\nM6: {len(main)} sets, caught {caught:.0%} (at least 80%), flagged {flagged:.0%} (at most 10%): {'PASS' if caught >= .8 and flagged <= .1 else 'FAIL'}")
+    s = short_reps([r for r in recordings if r.person in people], limits)
     reps, sets = s.share[s.kind == "short"].mean(), (s.share[s.kind == "good"] > 0).mean()
     print(f"M8: short reps marked {reps:.0%} (at least 80%), right sets with a mark {sets:.0%} (at most 10%): {'PASS' if reps >= .8 and sets <= .1 else 'FAIL'}")
 

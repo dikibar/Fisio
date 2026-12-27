@@ -5,10 +5,10 @@ Target: 6–8 orang dewasa tanpa keluhan bahu, dua sesi pada hari berbeda, sekit
 ## Alat
 
 - Apple Watch dan iPhone Anda.
-- Aplikasi Sensor Logger di iPhone dan Watch, sensor *Wrist Motion* aktif, 50 Hz. Halaman App Store-nya menyebut perlu watchOS 9.4 atau lebih baru.
+- Perekam riset di aplikasi ini (tiket S1: tambahkan `RISET` di Xcode). Hasilnya langsung sesuai format yang dibaca `ml/own.py`.
 - *Resistance band* ringan dengan titik ikat yang kuat.
 
-**Uji coba dulu pada diri sendiri.** Rekam 1 menit, ekspor CSV, lalu pastikan ada waktu, gravitasi, percepatan, dan rotasi. Laju Watch di aplikasi ini dan format ekspornya belum saya uji. SPAR berisi percepatan yang masih mengandung gravitasi, jadi percepatan dan gravitasi dari ekspor perlu dijumlahkan dalam satuan g.
+**Uji coba dulu pada diri sendiri.** Rekam satu set, pindahkan ke `data/raw/own/`, lalu jalankan `python ml/own.py`. Laju, jeda, dan percepatan saat diam diperiksa di sana.
 
 ## Sebelum merekam
 
@@ -25,13 +25,17 @@ Target: 6–8 orang dewasa tanpa keluhan bahu, dua sesi pada hari berbeda, sekit
 | `external_rotation` | Rotasi luar dengan band | Siku menempel di badan dan ditekuk 90°, tangan bergerak ke luar |
 | `trapezius_row` | Tarikan trapezius bawah dengan band | Ikuti contoh fisioterapis |
 
+## Sebelum setiap set
+
+Tekan Mulai di jam, turunkan lengan, dan **diam 3 detik**, baru bergerak. Tiga detik pertama dibuang oleh aplikasi dan oleh `ml/own.py`. Sebelum peserta pulang, jalankan `python ml/own.py`; perintah ini menyebut berkas yang ditolak dan set yang belum ada.
+
 ## Set per latihan
 
 Setiap set 10 repetisi, istirahat 1 menit. Lakukan pada satu lengan yang sama.
 
 | Set | Sesi 1 | Sesi 2 | Isi |
 |---|---|---|---|
-| `ref` | ✓ | ✓ | Gerakan benar, sebagai acuan |
+| `ref1` `ref2` `ref3` | ✓ | – | Gerakan benar, sebagai acuan. Tiga set bila fisioterapis setuju |
 | `good` | ✓ | ✓ | Gerakan benar, untuk uji |
 | `short` | ✓ | ✓ | Jarak gerak sekitar setengah |
 | `fast` | ✓ | ✓ | Kira-kira dua kali lebih cepat, tetap terkendali |

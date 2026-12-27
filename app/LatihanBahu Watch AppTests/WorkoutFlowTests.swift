@@ -289,6 +289,123 @@ final class WorkoutFlowTests {
         #expect(book.sensor == .denied)
     }
 
+    @Test func aSetThatDisappearsNeverLeavesAnEmptyScreen() async throws {
+        let flow = flow()
+        try await startSet(flow)
+        reps(3)
+        try await until { flow.live.count == 3 }
+        flow.finish()
+        guard case .result(let id) = flow.screen else { Issue.record("\(flow.screen)"); return }
+        book.handle(.deleted(id))
+        flow.setsChanged()
+        #expect(flow.screen == .today)
+
+        try await startSet(flow)
+        reps(3)
+        try await until { flow.live.count == 3 }
+        book.apply(PhoneState(plan: book.plan, wipedAt: .now + 1))      // erased on the iPhone during the set
+        flow.finish()
+        #expect(flow.screen == .today && book.sets.isEmpty && book.draft() == nil)
+    }
+
+    @Test func tappingTwiceChangesNothing() async throws {
+        let flow = twoReferences()
+        flow.choose(.forwardElevation)
+        guard case .prepare(let assignment) = flow.screen else { Issue.record("\(flow.screen)"); return }
+        flow.start(.workout(assignment))
+        flow.start(.workout(assignment))
+        try await until("counting") { flow.screen == .counting }
+        getReady()
+        reps(12)
+        try await until("reps") { flow.live.count == 12 }
+        flow.askToEnd()
+        flow.finish()
+        try await until("saved") { !self.book.sets.isEmpty }
+        #expect(book.sets.count == 1 && book.sets.first?.outcome == .similar)
+
+        flow.start(.reference(raise))
+        try await until("recording") { flow.screen == .recording }
+        getReady()
+        reps(10)
+        try await until("enough") { flow.live.count == 10 && flow.hasEnoughForReference }
+        flow.finishRecording()
+        flow.finishRecording()
+        #expect(flow.screen == .review)
+    }
+
+    @Test func anEmptiedPlanDoesNotHideAnUnsavedSet() async throws {
+        let flow = twoReferences()
+        try await startSet(flow)
+        reps(9, axis: SIMD3(1, 0, 0))
+        try await until { flow.live.count == 9 }
+        flow.finish()
+        let question = WorkoutFlow.Screen.whichExercise(chosen: raise, read: rotate)
+        try await until { flow.screen == question }
+        plan()
+        flow.planChanged()
+        #expect(flow.screen == question)
+        flow.switchExercise()
+        #expect(book.sets.first?.movement == raise, "the other exercise is no longer in the plan")
+    }
+
+    @Test func aSetThatCannotBeSavedIsOfferedAgain() async throws {
+        let storage = FullableFiles(), book = TrainingBook(storage: storage)
+        book.apply(PhoneState(plan: Plan(items: [PlanItem(.forwardElevation)], updated: day)))
+        let flow = WorkoutFlow(live: LiveSet(session: RecordingSession(source: source, background: background, openWriter: { _ in throw RecordingFailure.alreadyRecorded })),
+                               book: book, sensorIsAvailable: { true }, haptics: haptics, settings: settings, pause: { _ in await Task.yield() })
+        try await startSet(flow)
+        reps(5)
+        try await until { flow.live.count == 5 }
+        storage.isFull = true
+        flow.finish()
+        #expect(flow.screen == .interrupted && flow.interruptedReps == 5)
+        storage.isFull = false
+        flow.finish()
+        #expect(book.sets.first?.counted == 5 && book.draft() == nil)
+    }
+
+    @Test func yesterdaysInterruptedSetIsFiledUnderYesterday() {
+        book.saveDraft(finished(at: .now - 86_400, reps: 5, outcome: .countedOnly))
+        let flow = flow()
+        #expect(flow.screen == .today && flow.today.isEmpty)
+        #expect(book.sets.first?.counted == 5 && book.sets.first?.outcome == .noReference && book.draft() == nil)
+    }
+
+    @Test func theArmWithTheWatchIsRemembered() {
+        settings.removeObject(forKey: "wornSide")
+        let first = flow()
+        #expect(!first.mustMoveWatch(to: .left), "nothing is known yet, so nothing is claimed")
+        first.watchIsOn(.left)
+        let second = flow()
+        #expect(!second.mustMoveWatch(to: .left) && second.mustMoveWatch(to: .right))
+    }
+
+    @Test func aRequestedReferenceComesBeforeTheNextSet() {
+        plan(PlanItem(.forwardElevation, right: 12, left: 12, sets: 2))
+        let left = Movement(exercise: .forwardElevation, side: .left)
+        saveReference(raise, axis: SIMD3(0, 0, 1))
+        book.apply(PhoneState(plan: book.plan, request: .init(movement: left, asked: day + 5)))
+        let flow = flow()
+        flow.choose(.forwardElevation)
+        #expect(flow.screen == .invite(left))
+        flow.skipReference(left)
+        #expect(flow.screen == .prepare(Assignment(movement: raise, target: 12, number: 1, sets: 2)))
+    }
+
+    @Test func aNewDayStartsWithAnEmptyList() {
+        var clock = day
+        let session = RecordingSession(source: source, background: background, openWriter: { _ in throw RecordingFailure.alreadyRecorded })
+        let flow = WorkoutFlow(live: LiveSet(session: session), book: book, sensorIsAvailable: { true }, haptics: haptics, settings: settings, now: { clock })
+        _ = book.add(finished(at: day))
+        flow.show(.allDone)
+        clock = day + 60
+        flow.becameActive()
+        #expect(flow.screen == .allDone && flow.today.count == 1)
+        clock = day + 86_400
+        flow.becameActive()
+        #expect(flow.screen == .today && flow.today.isEmpty)
+    }
+
     @Test func theDayEndsAfterTheLastExercise() async throws {
         plan(PlanItem(.forwardElevation, right: 12, left: 12, sets: 1))
         let flow = flow()

@@ -4,6 +4,7 @@ import SwiftUI
 struct WorkoutView: View {
     let flow: WorkoutFlow
     let checkForPlan: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -12,6 +13,8 @@ struct WorkoutView: View {
         .tint(.action)
         .preferredColorScheme(.light)
         .onChange(of: flow.book.plan) { flow.planChanged() }
+        .onChange(of: scenePhase) { if scenePhase == .active { flow.becameActive() } }
+        .onChange(of: flow.book.sets) { flow.setsChanged() }
         .onChange(of: flow.book.request) { flow.requestChanged() }
     }
 }

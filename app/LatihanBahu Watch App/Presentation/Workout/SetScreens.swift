@@ -9,7 +9,7 @@ struct TodayScreen: View {
                 VStack(spacing: 5) {
                     if let problem = flow.book.problem { Message(title: "Belum tersimpan", detail: problem) }
                     ForEach(flow.book.plan?.items ?? []) { item in
-                        ExerciseRow(item: item, done: flow.today.count { $0.movement.exercise == item.exercise }) {
+                        ExerciseRow(item: item, progress: item.progress(flow.today)) {
                             flow.choose(item.exercise)
                         }
                     }
@@ -22,13 +22,13 @@ struct TodayScreen: View {
 
 private struct ExerciseRow: View {
     let item: PlanItem
-    let done: Int
+    let progress: (done: Int, total: Int)
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             ExerciseLabel(movement: item.movements.first ?? Movement(exercise: item.exercise, side: .right),
-                          detail: "\(done) dari \(item.totalSets) set")
+                          detail: "\(progress.done) dari \(progress.total) set")
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -60,11 +60,8 @@ struct PrepareScreen: View {
     let flow: WorkoutFlow
     let assignment: Assignment
 
-    /// The other arm comes next, so the Watch has to move first.
-    private var mustMoveWatch: Bool { (flow.wornSide ?? .right) != assignment.movement.side }
-
     var body: some View {
-        let movement = assignment.movement
+        let movement = assignment.movement, mustMoveWatch = flow.mustMoveWatch(to: movement.side)
         WatchScreen(back: flow.goHome, movement: movement) {
             Message(title: mustMoveWatch ? movement.title : movement.exercise.title,
                     detail: mustMoveWatch ? "Pindahkan jam dulu" : "\(movement.side.title), \(assignment.target) repetisi")

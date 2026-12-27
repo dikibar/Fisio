@@ -23,6 +23,7 @@ struct RecordView: View {
                         Button("Berhenti", role: .destructive, action: session.stop)
                     } else {
                         Button("Mulai", action: { session.start(name) })
+                        Text("Setelah Mulai, diam 3 detik dulu.").font(.footnote)     // ml/own.py leaves these seconds out, like the app
                     }
                 }
                 if !session.isActive {

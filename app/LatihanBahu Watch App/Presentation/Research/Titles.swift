@@ -4,7 +4,7 @@ extension RecordingName.Kind {
         case .ref1: "Acuan 1"
         case .ref2: "Acuan 2"
         case .ref3: "Acuan 3"
-        case .good: "Benar"
+        case .good: "Sesuai contoh"
         case .short: "Pendek"
         case .fast: "Cepat"
         case .form: "Bentuk berubah"

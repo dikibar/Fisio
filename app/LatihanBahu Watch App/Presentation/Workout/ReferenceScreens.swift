@@ -6,7 +6,9 @@ struct InviteScreen: View {
 
     var body: some View {
         WatchScreen(movement: movement) {
-            Message(title: "Rekam acuan", detail: "\(movement.exercise.shortTitle), minimal \(Method.referenceReps)")
+            Message(title: "Rekam acuan", detail: flow.mustMoveWatch(to: movement.side)
+                ? "\(movement.title). Pindahkan jam dulu."
+                : "\(movement.title), minimal \(Method.referenceReps)")
         } actions: {
             Button("Nanti") { flow.skipReference(movement) }.buttonStyle(.pill(.quiet))
             Button("Rekam") { flow.start(.reference(movement)) }.buttonStyle(.pill())

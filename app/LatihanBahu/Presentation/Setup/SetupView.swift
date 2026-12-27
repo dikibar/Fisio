@@ -11,6 +11,7 @@ struct SetupView: View {
     let onDone: () -> Void
     @State private var items: [PlanItem] = []
     @State private var path: [Step] = []
+    @State private var hasSeenSummary = false
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -39,12 +40,12 @@ struct SetupView: View {
     }
 
     private func save(_ item: PlanItem) {
-        let isFirstPass = !path.contains(.summary)
         // The first answer is a good guess for the others; the summary lets the user change each one.
         items = items.map { old in
             if old.exercise == item.exercise { return item }
-            return isFirstPass ? PlanItem(old.exercise, right: item.right, left: item.left, sets: item.sets) : old
+            return hasSeenSummary ? old : PlanItem(old.exercise, right: item.right, left: item.left, sets: item.sets)
         }
+        hasSeenSummary = true
         path = [.choose, .summary]
     }
 }

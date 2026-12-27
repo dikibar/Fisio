@@ -101,7 +101,11 @@ struct ReferenceScreen: View {
                 }
                 .padding(.top, 10)
             }
-            .bottomActions(on: .white) { Button("Ganti acuan") { asksToReplace = true }.buttonStyle(.pill(.quiet)) }
+            .bottomActions(on: .white) {
+                if diary.plan?.trains(movement) == true {       // the Watch only offers planned exercises
+                    Button("Ganti acuan") { asksToReplace = true }.buttonStyle(.pill(.quiet))
+                }
+            }
             .barTitle(movement.title)
             .sheet(isPresented: $asksToReplace) {
                 SheetCard(title: "Ganti acuan \(reference.recorded.dayMonth)?",
@@ -139,7 +143,7 @@ struct RecordOnWatchScreen: View {
                 .padding(.top, 8)
                 TitleBlock(title: isDone ? "Acuan baru tersimpan" : "Rekam di Apple Watch")
                 VStack(spacing: 26) {
-                    IconRow(symbol: "applewatch", title: "Buka \(movement.exercise.title) di jam", detail: "Ajakan merekam sudah muncul", trailing: isDone ? .done : .none)
+                    IconRow(symbol: "applewatch", title: "Buka \(movement.exercise.title) di jam", detail: "Ajakan merekam muncul setelah jam terhubung", trailing: isDone ? .done : .none)
                     IconRow(symbol: "waveform.path.ecg", title: "Rekam minimal \(Method.referenceReps) repetisi", detail: "Bersama fisioterapis, lengan \(movement.side.lower)",
                             trailing: isDone ? .done : .none)
                     if let old, !isDone {

@@ -30,7 +30,11 @@ final class WorkoutFlow {
     private(set) var job: Job?
     private(set) var countdown = 3
     /// The arm that wears the Watch, as far as the user has told us.
-    private(set) var wornSide: Side?
+    private var wornSide: Side? {
+        didSet { settings.set(wornSide?.rawValue, forKey: "wornSide") }
+    }
+    /// When the app was last opened. Read by the screens, so that a new day redraws them.
+    private var opened: Date
     let live: LiveSet
     let book: TrainingBook
 
@@ -57,18 +61,26 @@ final class WorkoutFlow {
         self.settings = settings
         self.now = now
         self.pause = pause
+        opened = now()
+        wornSide = settings.string(forKey: "wornSide").flatMap(Side.init)
         live.onChange = { [weak self] in self?.liveChanged($0) }
         open()
     }
 
-    var today: [WorkoutSet] { book.today(now()) }
+    var today: [WorkoutSet] { book.today(max(opened, now())) }
     var hasEnoughForReference: Bool { live.count >= Method.referenceReps && live.seconds >= Method.referenceSeconds }
     var interruptedReps: Int { draft?.counted ?? 0 }
     var recordedReps: Int { recorded?.summary.reps ?? live.count }
 
-    /// True while a set is running, so nothing else may change the screen.
+    /// True while a set is running.
     private var isLive: Bool {
         [.countdown, .counting, .confirmEnd, .recording, .confirmStopRecording].contains(screen)
+    }
+
+    /// True while leaving the screen would lose a set or a recording that is not saved yet.
+    private var hasUnsaved: Bool {
+        if case .whichExercise = screen { return true }
+        return isLive || [.comparing, .interrupted, .review, .confirmDiscard].contains(screen)
     }
 
     // MARK: Start
@@ -76,6 +88,10 @@ final class WorkoutFlow {
     func open() {
         if let draft = book.draft(), !draft.swings.isEmpty {
             self.draft = draft
+            guard Calendar.current.isDate(draft.start, inSameDayAs: now()) else {   // going on would file today's reps under that day
+                goHome()
+                return finishDraft()
+            }
             job = .workout(Assignment(movement: draft.movement, target: draft.target,
                                       number: book.sets.on(draft.start).count { $0.movement == draft.movement } + 1,
                                       sets: item(draft.movement.exercise)?.sets ?? 1))
@@ -85,9 +101,9 @@ final class WorkoutFlow {
         }
     }
 
-    /// The iPhone changed the plan. A running set is never disturbed.
+    /// The iPhone changed the plan. Unsaved work is never disturbed.
     func planChanged() {
-        guard !isLive else { return }
+        guard !hasUnsaved else { return }
         if book.plan?.items.isEmpty ?? true {
             screen = .waitingForPlan
         } else if screen == .waitingForPlan {
@@ -97,9 +113,27 @@ final class WorkoutFlow {
         }
     }
 
+    /// The app may have stayed in memory since yesterday.
+    func becameActive() {
+        let isNewDay = !Calendar.current.isDate(opened, inSameDayAs: now())
+        opened = now()
+        if isNewDay, !hasUnsaved { goHome() }
+    }
+
+    func mustMoveWatch(to side: Side) -> Bool { wornSide.map { $0 != side } ?? false }
+
     /// The iPhone asked for a new reference, so an earlier "Nanti" no longer counts.
     func requestChanged() {
         if let movement = book.request?.movement { declined.remove(movement) }
+    }
+
+    /// A set was removed on the iPhone while the Watch may be showing it.
+    func setsChanged() {
+        switch screen {
+        case .result(let id), .correct(let id), .confirmDelete(let id), .exerciseSwitched(_, let id):
+            if book.set(id) == nil { goHome() }
+        default: break
+        }
     }
 
     func goHome() {
@@ -134,6 +168,9 @@ final class WorkoutFlow {
 
     func choose(_ exercise: Exercise) {
         guard let item = item(exercise), let first = item.movements.first else { return goHome() }
+        if let asked = book.request?.movement, item.movements.contains(asked), book.wantsReference(asked), !declined.contains(asked) {
+            return screen = .invite(asked)
+        }
         let assignment = Assignment.next(for: item, doneToday: today) ?? Assignment(
             movement: first, target: item[first.side] ?? 12,
             number: today.count { $0.movement == first } + 1, sets: item.sets)
@@ -150,6 +187,7 @@ final class WorkoutFlow {
     }
 
     func start(_ job: Job) {
+        guard !isLive else { return }       // a second tap
         self.job = job
         wornSide = job.movement.side
         saidEnough = false
@@ -161,6 +199,7 @@ final class WorkoutFlow {
     }
 
     func continueInterrupted() {
+        guard !isLive else { return }
         run(continuing: draft?.swings ?? [])
     }
 
@@ -175,6 +214,7 @@ final class WorkoutFlow {
 
     /// Ends the set and shows its result. A set without reps is not saved.
     func finish() {
+        guard [.counting, .confirmEnd, .interrupted].contains(screen) else { return }
         waiting?.cancel()
         let wasInterrupted = screen == .interrupted
         let signal = live.end()
@@ -238,7 +278,7 @@ final class WorkoutFlow {
         set.outcome = Self.outcome(doubtful.samples, reference.samples)
         job = .workout(Assignment(movement: read, target: target, number: today.count { $0.movement == read } + 1, sets: item.sets))
         save(set)
-        screen = .exerciseSwitched(from: chosen, id: set.id)
+        if screen == .result(set.id) { screen = .exerciseSwitched(from: chosen, id: set.id) }
     }
 
     func show(_ screen: Screen) { self.screen = screen }
@@ -267,7 +307,7 @@ final class WorkoutFlow {
     // MARK: Reference
 
     func finishRecording() {
-        guard case .reference(let movement) = job else { return }
+        guard screen == .recording, case .reference(let movement) = job else { return }
         let signal = live.end()
         guard signal.isWhole else { return screen = .recordingBroken }
         recorded = ReferenceRecording(summary: ReferenceSummary(movement: movement, recorded: now(), swings: signal.swings),
@@ -385,8 +425,20 @@ final class WorkoutFlow {
     }
 
     private func save(_ set: WorkoutSet) {
-        if book.add(set) { forgetDraft() }   // otherwise the draft is the only copy on disk
+        guard book.add(set) else {           // no space: keep offering the set
+            draft = set
+            return screen = .interrupted
+        }
+        forgetDraft()
         screen = .result(set.id)
+        setsChanged()                        // the iPhone may have erased everything during the set
+    }
+
+    /// Saves a set from an earlier day as it was.
+    private func finishDraft() {
+        guard var set = draft else { return }
+        set.outcome = book.references[set.movement] == nil ? .noReference : .countedOnly
+        if book.add(set) { forgetDraft() }
     }
 
     private nonisolated static func outcome(_ samples: [[Double]], _ reference: [[Double]]) -> WorkoutSet.Outcome {

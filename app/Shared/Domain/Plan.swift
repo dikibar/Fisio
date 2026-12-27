@@ -42,6 +42,14 @@ nonisolated struct PlanItem: Codable, Hashable, Identifiable {
     var movements: [Movement] { Side.allCases.filter { self[$0] != nil }.map { Movement(exercise: exercise, side: $0) } }
     var totalSets: Int { sets * movements.count }
 
+    /// Sets done and to do for the planned arms. Extra sets raise the total, so it never says "4 of 3".
+    func progress(_ sets: [WorkoutSet]) -> (done: Int, total: Int) {
+        movements.reduce(into: (0, 0)) { sum, movement in
+            let done = sets.count { $0.movement == movement }
+            sum = (sum.0 + done, sum.1 + max(self.sets, done))
+        }
+    }
+
     subscript(side: Side) -> Int? {
         get { side == .right ? right : left }
         set { if side == .right { right = newValue } else { left = newValue } }
@@ -51,6 +59,8 @@ nonisolated struct PlanItem: Codable, Hashable, Identifiable {
 nonisolated struct Plan: Codable, Equatable {
     var items: [PlanItem]
     var updated: Date
+
+    func trains(_ movement: Movement) -> Bool { items.contains { $0.movements.contains(movement) } }
 }
 
 /// The set to do next.

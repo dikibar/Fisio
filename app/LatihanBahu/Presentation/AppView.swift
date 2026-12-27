@@ -11,6 +11,7 @@ struct AppView: View {
     let refresh: () -> Void
     @State private var stage: Stage
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(diary: TrainingDiary, refresh: @escaping () -> Void) {
         self.diary = diary
@@ -30,7 +31,7 @@ struct AppView: View {
         .font(.app(17))
         .tint(.ink)
         .preferredColorScheme(.light)
-        .animation(.smooth(duration: 0.35), value: stage)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: stage)
         .onChange(of: scenePhase) { if scenePhase == .active { refresh() } }
     }
 }
@@ -78,17 +79,21 @@ private struct TabStack: View {
     let refresh: () -> Void
     let onWiped: (_ sets: Int, _ references: Int) -> Void
     @State private var path: [Route] = []
+    /// Set again when the app opens, because it may have stayed in memory since yesterday.
+    @State private var now = Date.now
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack(path: $path) {
             Group {
                 switch tab {
-                case .today: TodayScreen(diary: diary)
-                case .history: HistoryScreen(diary: diary)
+                case .today: TodayScreen(diary: diary, now: now)
+                case .history: HistoryScreen(diary: diary, now: now)
                 case .references: ReferenceListScreen(diary: diary)
                 }
             }
             .safeAreaInset(edge: .bottom) { TabPill(tab: $selection) }
+            .onChange(of: scenePhase) { if scenePhase == .active { now = .now } }
             .navigationDestination(for: Route.self) { route in
                 RouteView(route: route, path: $path, diary: diary, refresh: refresh, onWiped: onWiped)
             }

@@ -25,9 +25,9 @@ HERE = Path(__file__).parent
 
 
 def save(folder, name, x, t=None):
-    """A file as the Watch writes it, starting and ending with a second of rest."""
+    """A file as the Watch writes it: 3 seconds to get ready, the set, and a second of rest."""
     still = np.tile([0, 0, -1, 0, 0, 0], (HZ, 1))
-    x = np.concatenate([still, x, still]) if t is None else x
+    x = np.concatenate([still, still, still, x, still]) if t is None else x
     t = np.arange(len(x)) / HZ if t is None else t
     path = Path(folder) / name
     lines = [",".join(["%.4f" % a] + ["%.5f" % v for v in row]) for a, row in zip(t, x)]
@@ -100,13 +100,25 @@ class OwnRecordings(unittest.TestCase):
     def test_reads_a_good_file(self):
         r = own.read(save(self.folder, self.NAME, self.x))
         self.assertEqual((r.person, r.day, r.exercise, r.kind), ("P01", 1, "external_rotation", "good"))
-        self.assertEqual(r.x.shape, (len(self.x) + 2 * HZ, 6))
+        self.assertEqual(r.x.shape, (len(self.x) + HZ, 6))
         self.assertAlmostEqual(r.rate, 50, delta=0.1)
 
     def test_another_rate_becomes_50_hz(self):
         t = np.arange(len(self.x)) / 52
         r = own.read(save(self.folder, self.NAME, self.x, t))
-        self.assertAlmostEqual(len(r.x) / HZ, t[-1], delta=0.05)
+        self.assertAlmostEqual(len(r.x) / HZ, t[-1] - own.GET_READY, delta=0.05)
+
+    def test_getting_ready_is_left_out_like_in_the_app(self):
+        """Pressing the button and lowering the arm must not become part of the set."""
+        x = np.concatenate([arm_set(1, 2.5, 1.0, np.random.default_rng(1)), np.tile([-1, 0, 0, 0, 0, 0], (HZ, 1)), self.x])
+        r = own.read(save(self.folder, self.NAME, x, np.arange(len(x)) / HZ))
+        self.assertEqual(r.x.shape, self.x.shape)
+        self.assertEqual(own.count(r.x), 10)
+
+    def test_a_reference_must_be_long_enough_to_compare_with(self):
+        self.assertIn("10 s", self.problem("P01_d1_external_rotation_ref1.csv", x=self.x[:11 * HZ], t=np.arange(11 * HZ) / HZ))
+        still = np.tile([0, 0, -1, 0, 0, 0], (20 * HZ, 1)) + np.random.default_rng(0).normal(0, 0.01, (20 * HZ, 6))
+        self.assertIn("no reps", self.problem("P01_d1_external_rotation_ref1.csv", x=still, t=np.arange(20 * HZ) / HZ))
 
     def test_wrong_names_are_refused(self):
         for name in ("P1_d1_external_rotation_good.csv", "P01_d1_biceps_good.csv", "P01_d1_external_rotation_best.csv"):
@@ -155,7 +167,7 @@ def study(folder, people=5):
             angle, seconds = rng.uniform(1.2, 1.8), rng.uniform(1.0, 1.4)
             sets = {"ref1": (1, 1), "ref2": (1, 1), "ref3": (1, 1), "good": (1, 1), "short": (0.5, 1), "fast": (1, 0.5)}
             for day in (1, 2):
-                for kind, (size, speed) in sets.items():
+                for kind, (size, speed) in (sets | ({"form": (0.8, 0.8)} if day == 1 else {})).items():
                     a, s = angle * size * rng.normal(1, 0.03), seconds * speed * rng.normal(1, 0.03)
                     save(folder, f"P{n:02d}_d{day}_{e}_{kind}.csv", arm_set(10, a, s, rng, order))
 
@@ -169,7 +181,7 @@ class Study(unittest.TestCase):
         cls.recordings, cls.refused = own.load(cls.temporary.name)
 
     def test_everything_is_read(self):
-        self.assertEqual((len(self.recordings), self.refused), (5 * 3 * 2 * 6, []))
+        self.assertEqual((len(self.recordings), self.refused), (5 * 3 * 13, []))
 
     def test_refused_files_do_not_stop_the_others(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -180,8 +192,8 @@ class Study(unittest.TestCase):
 
     def test_references_come_from_day_1_and_tests_from_day_2(self):
         d = final.compare(self.recordings, sets=2)
-        self.assertEqual(set(d.kind), {"good", "short", "fast"})
-        self.assertEqual(len(d), 5 * 3 * 3)
+        self.assertEqual(set(d.kind), {"good", "short", "fast", "form"})
+        self.assertEqual(len(d), 5 * 3 * 4)
 
     def test_limits_are_set_without_the_test_people(self):
         limits = final.tune(self.recordings)
@@ -192,14 +204,39 @@ class Study(unittest.TestCase):
         limits = final.tune(self.recordings)
         d = final.judge(self.recordings, limits)
         self.assertFalse(set(d.p) & set(final.TUNING))
-        chosen = d[d.sets == limits["sets"]]
+        chosen = d[(d.sets == limits["sets"]) & (d.kind != "form")]
         self.assertGreaterEqual(chosen[chosen.wrong == 1].distance.mean(), 0.8)    # the targets in the PRD
         self.assertLessEqual(chosen[chosen.wrong == 0].distance.mean(), 0.1)
         reps = final.short_reps(self.recordings, limits)
         self.assertGreater(reps[reps.kind == "short"].share.mean(), 0.9)
         with contextlib.redirect_stdout(io.StringIO()) as out:
             final.report(self.recordings, limits, net=False)
-        self.assertRegex(out.getvalue(), r"M6: caught \d+%.*\nM8: short reps marked \d+%")
+        self.assertRegex(out.getvalue(), r"M6: \d+ sets, caught \d+%.*\nM8: short reps marked \d+%")
+
+    def without(self, drop):
+        return [r for r in self.recordings if not drop(r)]
+
+    def test_incomplete_data_is_explained_instead_of_crashing(self):
+        cases = {"only day 1": lambda r: r.day == 2, "no right sets": lambda r: r.kind == "good",
+                 "no short sets": lambda r: r.kind == "short", "nothing": lambda r: True}
+        for name, drop in cases.items():
+            with self.subTest(name), self.assertRaisesRegex(SystemExit, "P01 and P02"):
+                final.tune(self.without(drop))
+
+    def test_the_report_says_who_is_behind_the_result(self):
+        limits = final.tune(self.recordings) | {"sets": 3}
+        some = self.without(lambda r: (r.person == "P04" and r.day == 2) or (r.person == "P05" and r.kind == "ref3"))
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            final.report(some, limits, net=False)
+        self.assertIn("1 person", out.getvalue())
+        self.assertIn("left out: P04, P05", out.getvalue())
+        with self.assertRaisesRegex(SystemExit, "day 2"):
+            final.report(self.without(lambda r: r.day == 2 and r.person not in final.TUNING), limits, net=False)
+
+    def test_missing_sets_are_listed(self):
+        self.assertEqual(own.missing(self.recordings), [])
+        some = self.without(lambda r: (r.person, r.day, r.exercise, r.kind) == ("P03", 2, "trapezius_row", "fast"))
+        self.assertEqual(own.missing(some), ["P03_d2_trapezius_row_fast"])
 
     def test_results_need_a_committed_limit(self):
         with tempfile.TemporaryDirectory() as folder:

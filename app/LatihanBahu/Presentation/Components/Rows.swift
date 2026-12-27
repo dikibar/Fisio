@@ -199,12 +199,13 @@ struct RoundStep: View {
 struct NumberText: View {
     let value: Int
     var size: CGFloat = 80
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Text(value, format: .number).font(.app(size, .semibold, relativeTo: .largeTitle)).foregroundStyle(.ink)
             .monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
             .contentTransition(.numericText(value: Double(value)))
-            .animation(.spring(duration: 0.26), value: value)
+            .animation(reduceMotion ? nil : .spring(duration: 0.26), value: value)
     }
 }
 

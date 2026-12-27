@@ -1,36 +1,22 @@
 import XCTest
 
-final class LatihanBahu_Watch_AppUITests: XCTestCase {
-
-    override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
-        continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
+/// Apple's own accessibility check on the workout screens, and the question about another exercise.
+final class LatihanBahuWatchUITests: XCTestCase {
+    @MainActor func testSetScreens() throws { try audit("today", "prepare", "counting", "reached", "confirmEnd", "interrupted", "unread", "which", "switched") }
+    @MainActor func testResultScreens() throws { try audit("similar", "different", "noReference", "counted", "correct", "delete", "exerciseDone", "allDone") }
+    @MainActor func testReferenceScreens() throws { try audit("invite", "recording", "enough", "stop", "broken", "short", "review", "discard", "saved", "replaced", "otherArm") }
+    @MainActor func testSetupScreens() throws { try audit("waiting", "wear", "sensor", "denied", "missing", "ready") }
 
     @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
-        let app = XCUIApplication()
-        app.launch()
-
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // XCUIAutomation Documentation
-        // https://developer.apple.com/documentation/xcuiautomation
-    }
-
-    @MainActor
-    func testLaunchPerformance() throws {
-        // This measures how long it takes to launch your application.
-        measure(metrics: [XCTApplicationLaunchMetric()]) {
-            XCUIApplication().launch()
+    private func audit(_ names: String...) throws {
+        for name in names {
+            let app = XCUIApplication()
+            app.launchArguments = ["-sampel", name]
+            app.launch()
+            try app.performAccessibilityAudit { issue in
+                XCTFail("\(name): \(issue.compactDescription) | \(issue.element?.label ?? "-") \(issue.element?.frame ?? .zero)")
+                return true
+            }
         }
     }
 }

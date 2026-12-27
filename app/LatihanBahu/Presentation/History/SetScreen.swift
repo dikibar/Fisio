@@ -14,6 +14,7 @@ struct SetScreen: View {
     var body: some View {
         if let set = diary.set(id) {
             let number = diary.sets.number(of: set), canRecord = set.outcome == .noReference && diary.reference(for: set.movement) == nil
+                && diary.plan?.trains(set.movement) == true
             PicturePage(height: 444) {
                 SetPicture(set: set)
             } content: {

@@ -11,11 +11,11 @@ struct TodayScreen: View {
         ScrollView {
             VStack(spacing: 14) {
                 if let main {
-                    let sets = today.filter { $0.movement.exercise == main.exercise }
+                    let sets = today.filter { main.movements.contains($0.movement) }
                     MainExercise(item: main, sets: sets, all: today, day: now)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 14) {
                         ForEach(items.filter { $0.exercise != main.exercise }) { item in
-                            OtherExercise(item: item, done: today.count { $0.movement.exercise == item.exercise }, day: now)
+                            OtherExercise(item: item, progress: item.progress(today), day: now)
                         }
                     }
                 } else {
@@ -50,7 +50,7 @@ private struct MainExercise: View {
                 .foregroundStyle(.ink).frame(maxWidth: 210, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
                 .accessibilityAddTraits(.isHeader)
-            Text(sets.isEmpty ? "Belum dimulai" : "\(sets.count) dari \(item.totalSets) set selesai").foregroundStyle(.ink).padding(.top, 8)
+            Text(sets.isEmpty ? "Belum dimulai" : "\(sets.count) dari \(item.progress(sets).total) set selesai").foregroundStyle(.ink).padding(.top, 8)
             chip.padding(.top, 14)
             NavigationLink(value: Route.day(Calendar.current.startOfDay(for: day))) {
                 SetSummaryCard(item: item, sets: sets, all: all)
@@ -149,18 +149,18 @@ struct SetLine: View {
 
 private struct OtherExercise: View {
     let item: PlanItem
-    let done: Int
+    let progress: (done: Int, total: Int)
     let day: Date
 
     var body: some View {
-        NavigationLink(value: done > 0 ? Route.day(Calendar.current.startOfDay(for: day)) : .plan) {
+        NavigationLink(value: progress.done > 0 ? Route.day(Calendar.current.startOfDay(for: day)) : .plan) {
             VStack(alignment: .leading, spacing: 3) {
                 Spacer(minLength: 100)
                 Text(item.exercise.shortTitle).font(.app(17, .semibold)).foregroundStyle(.ink)
-                Text("\(done) dari \(item.totalSets) set").font(.app(14, relativeTo: .subheadline)).foregroundStyle(.inkSoft)
+                Text("\(progress.done) dari \(progress.total) set").font(.app(14, relativeTo: .subheadline)).foregroundStyle(.inkSoft)
                 HStack(spacing: 4) {
-                    ForEach(0..<item.totalSets, id: \.self) { i in
-                        Capsule().fill(i < done ? .action : Color.ink.opacity(0.12)).frame(height: 7)
+                    ForEach(0..<progress.total, id: \.self) { i in
+                        Capsule().fill(i < progress.done ? .action : Color.ink.opacity(0.12)).frame(height: 7)
                     }
                 }
                 .padding(.top, 8)

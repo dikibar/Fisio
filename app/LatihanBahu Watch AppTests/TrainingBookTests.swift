@@ -60,6 +60,14 @@ struct SetLedgerTests {
         #expect(Assignment.next(for: item, doneToday: [finished()]) == Assignment(movement: left, target: 10, number: 1, sets: 1))
         #expect(Assignment.next(for: item, doneToday: [finished(), finished(left)]) == nil)
     }
+
+    @Test func progressCountsPlannedArmsAndExtraSets() {
+        let left = Movement(exercise: .forwardElevation, side: .left)
+        let item = PlanItem(.forwardElevation, right: nil, left: 10, sets: 3)
+        #expect(item.progress([finished(), finished()]) == (0, 3), "the right arm is no longer in the plan")
+        #expect(item.progress((0..<4).map { _ in finished(left) }) == (4, 4))
+        #expect(PlanItem(.forwardElevation, left: 10, sets: 2).progress([finished(), finished(), finished(), finished(left)]) == (4, 5))
+    }
 }
 
 @MainActor
@@ -126,6 +134,36 @@ struct TrainingBookTests {
         #expect(book.sets.count == 1 && book.references.count == 1, "the same erase must not run twice")
     }
 
+    @Test func nothingFromBeforeAnEraseIsWrittenAgain() {
+        book.apply(PhoneState(plan: nil, wipedAt: day + 10))
+        book.saveDraft(finished())
+        #expect(!book.save(reference()) && book.problem != nil)
+        #expect(book.draft() == nil && book.references.isEmpty && files.names(in: "references").isEmpty)
+        book.saveDraft(finished(at: day + 20))
+        #expect(book.draft() != nil)
+    }
+
+    @Test func anEraseLeavesNoTrace() throws {
+        let set = finished()
+        _ = book.add(set)
+        book.handle(.received(id: set.id, revision: 0))
+        book.apply(PhoneState(plan: nil, wipedAt: day + 10))
+        #expect(files.read([UUID: Leftover].self, "receipts")?.isEmpty ?? true)
+
+        try files.write(set, "sets/\(set.id.uuidString)")          // as if the app died before this file was removed
+        #expect(TrainingBook(storage: files).sets.isEmpty && files.names(in: "sets").isEmpty)
+    }
+
+    private struct Leftover: Decodable {}
+
+    @Test func aSetThatCouldNotBeWrittenIsNotCountedAsSaved() {
+        let storage = FullableFiles(), book = TrainingBook(storage: storage), set = finished()
+        storage.isFull = true
+        #expect(!book.add(set) && book.set(set.id) == nil)
+        storage.isFull = false
+        #expect(book.add(set) && TrainingBook(storage: storage).sets == [set])
+    }
+
     @Test func aNewReferenceIsWantedOnlyWhenMissingOrAskedFor() {
         #expect(book.wantsReference(raise))
         _ = book.save(reference())
@@ -151,4 +189,19 @@ final class FakePhone: PhoneSender {
     private(set) var states: [WatchState] = []
     func send(_ event: WatchEvent) { events.append(event) }
     func publish(_ state: WatchState) { states.append(state) }
+}
+
+/// Files on a device that may run out of space.
+nonisolated final class FullableFiles: Storage {
+    struct NoSpace: Error {}
+    let files = JSONFiles(directory: .temporaryDirectory.appending(path: UUID().uuidString))
+    var isFull = false
+
+    func read<Value: Decodable>(_ type: Value.Type, _ name: String) -> Value? { files.read(type, name) }
+    func write(_ value: some Encodable, _ name: String) throws {
+        if isFull { throw NoSpace() }
+        try files.write(value, name)
+    }
+    func remove(_ name: String) throws { try files.remove(name) }
+    func names(in folder: String) -> [String] { files.names(in: folder) }
 }

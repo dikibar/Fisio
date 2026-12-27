@@ -113,6 +113,7 @@ struct Message: View {
 struct BigNumber: View {
     let value: Int
     var size: CGFloat = 72
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Text(value, format: .number)
@@ -121,6 +122,6 @@ struct BigNumber: View {
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             .contentTransition(.numericText(value: Double(value)))
-            .animation(.spring(duration: 0.26), value: value)
+            .animation(reduceMotion ? nil : .spring(duration: 0.26), value: value)
     }
 }

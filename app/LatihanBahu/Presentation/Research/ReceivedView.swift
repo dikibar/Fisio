@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ReceivedView: View {
     let watch: WatchLink
+    @State private var toDelete: [ReceivedStore.Recording] = []
 
     var body: some View {
         NavigationStack {
@@ -15,7 +16,7 @@ struct ReceivedView: View {
                         Text("\(recording.samples) sampel").foregroundStyle(.secondary)
                     }
                 }
-                .onDelete { $0.map { watch.recordings[$0] }.forEach(watch.delete) }
+                .onDelete { toDelete = $0.map { watch.recordings[$0] } }
             }
             .overlay {
                 if watch.recordings.isEmpty {
@@ -24,6 +25,12 @@ struct ReceivedView: View {
                 }
             }
             .navigationTitle("Rekaman")
+            .confirmationDialog("Hapus rekaman ini?", isPresented: .init(get: { !toDelete.isEmpty }, set: { if !$0 { toDelete = [] } }),
+                                titleVisibility: .visible, presenting: toDelete) { recordings in
+                Button("Hapus", role: .destructive) { recordings.forEach(watch.delete) }
+            } message: { _ in
+                Text("Pastikan berkasnya sudah ada di Mac. Rekaman tidak bisa dikembalikan.")
+            }
             .toolbar {
                 if !watch.recordings.isEmpty {
                     ShareLink("Bagikan semua", items: watch.recordings.map(\.url))
