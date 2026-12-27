@@ -212,7 +212,7 @@ final class WorkoutFlowTests {
         reps(4)
         still(16)
         try await until { flow.screen == .recordingShort }
-        flow.repeatRecording()
+        flow.startAgain()
         try await until { flow.screen == .recording }
         getReady()
         reps(3)

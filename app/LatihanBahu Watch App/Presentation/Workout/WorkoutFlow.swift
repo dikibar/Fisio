@@ -39,8 +39,8 @@ final class WorkoutFlow {
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let pause: (Duration) async throws -> Void
     @ObservationIgnored private var declined: Set<Movement> = []
-    @ObservationIgnored private var draft: WorkoutSet?
-    @ObservationIgnored private var recorded: ReferenceRecording?
+    private var draft: WorkoutSet?
+    private var recorded: ReferenceRecording?
     @ObservationIgnored private var saidEnough = false
     @ObservationIgnored private var waiting: Task<Void, Error>?
 
@@ -60,6 +60,7 @@ final class WorkoutFlow {
 
     var today: [WorkoutSet] { book.today(now()) }
     var hasEnoughForReference: Bool { live.count >= Method.referenceReps && live.seconds >= Method.referenceSeconds }
+    var interruptedReps: Int { draft?.counted ?? 0 }
     var recordedReps: Int { recorded?.summary.reps ?? live.count }
 
     /// True while a set is running, so nothing else may change the screen.
@@ -244,7 +245,7 @@ final class WorkoutFlow {
         goHome()
     }
 
-    func repeatRecording() {
+    func startAgain() {
         if let job { start(job) }
     }
 

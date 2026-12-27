@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSMotionUsageDescription</key>
-	<string>Gerak lengan dibaca untuk mengukur latihan bahu. Data tetap di jam Anda.</string>
+	<string>Gerak lengan dibaca untuk mengukur latihan bahu. Data tetap di Apple Watch dan iPhone kamu.</string>
 	<key>WKBackgroundModes</key>
 	<array>
 		<string>physical-therapy</string>
