@@ -1,10 +1,12 @@
 #!/bin/bash
 # All tests at the same time. `tools/test.sh ui` adds the interface and accessibility tests.
+# Do not start it twice at once: both would install over each other's app.
 cd "$(dirname "$0")/.." || exit 1
 root=$PWD; mkdir -p app/build; cd app || exit 1
 log() { echo "$root/app/build/test-$1.log"; }
 only=() ; [ "$1" = ui ] || only=(-only-testing:LatihanBahuTests)
-wonly=(); [ "$1" = ui ] || wonly=(-only-testing:"LatihanBahu Watch AppTests")
+wonly=(-only-testing:"LatihanBahu Watch AppTests")      # the Watch scheme would run the iPhone tests a second time
+[ "$1" = ui ] && wonly+=(-only-testing:"LatihanBahu Watch AppUITests")
 flags=(-project LatihanBahu.xcodeproj -collect-test-diagnostics never -parallel-testing-enabled NO -enableCodeCoverage YES)
 
 (cd "$root" && .venv/bin/python -m unittest discover ml) > "$(log python)" 2>&1 & p=$!
