@@ -139,7 +139,7 @@ Kodenya selesai dan lolos uji. Sisanya perlu Apple Watch Anda.
 
 Aplikasi sekarang terbuka dalam mode latihan. Untuk membuka **perekam riset**, tambahkan `RISET` di Xcode: target `LatihanBahu Watch App` dan `LatihanBahu` → Build Settings → *Active Compilation Conditions* → Debug. Hapus lagi untuk kembali ke mode latihan.
 
-- [ ] Aplikasi terpasang di jam asli; seri dan versi watchOS dicatat.
+- [x] Aplikasi terpasang dan terbuka di jam asli pada 1 Januari 2027: Apple Watch Series 10, watchOS 27.3.1.
 - [ ] Dengan perekam S2: 60 detik dengan layar menyala dan 60 detik dengan pergelangan diturunkan.
 - [ ] Laju median 45–55 Hz dan jeda terpanjang di bawah 0,2 detik pada keduanya.
 
