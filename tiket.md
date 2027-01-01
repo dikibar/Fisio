@@ -225,3 +225,11 @@ Python menulis contoh sinyal dan hasil yang diharapkan. Unit test Swift membaca 
 
 Tetap dikerjakan: S1, S2, S3, S4, M1, M2, M3, M4, M5, M6, M7, S8.
 Dipotong berurutan: S6, lalu jaringan kecil di M6. Bila S5 juga tidak sempat, tampilkan perbandingan acuan dari Python dan sebutkan bahwa fitur itu belum ada di jam.
+
+### S-TF · TestFlight
+Ikon, keterangan enkripsi, dan arsip rilis tanpa tanda tangan sudah siap sejak 1 Januari 2027.
+
+- [ ] Keanggotaan Apple Developer Program (berbayar). Tim sekarang adalah Personal Team gratis, yang tidak bisa memakai TestFlight.
+- [ ] Aplikasi dibuat di App Store Connect dengan bundle ID `com.dikibar.LatihanBahu`.
+- [ ] Sudah dicoba di Apple Watch asli (S1).
+- [ ] Arsip diunggah **tanpa** model dari SPAR: tambahkan `EXCLUDED_SOURCE_FILE_NAMES=ShoulderExercise.mlpackage` pada `xcodebuild archive`. Model ikut setelah dilatih ulang dengan rekaman sendiri.
