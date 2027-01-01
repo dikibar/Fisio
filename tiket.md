@@ -140,6 +140,7 @@ Kodenya selesai dan lolos uji. Sisanya perlu Apple Watch Anda.
 Aplikasi sekarang terbuka dalam mode latihan. Untuk membuka **perekam riset**, tambahkan `RISET` di Xcode: target `LatihanBahu Watch App` dan `LatihanBahu` → Build Settings → *Active Compilation Conditions* → Debug. Hapus lagi untuk kembali ke mode latihan.
 
 - [x] Aplikasi terpasang dan terbuka di jam asli pada 1 Januari 2027: Apple Watch Series 10, watchOS 27.3.1.
+- [x] Set pertama di jam asli, 1 Januari 2027: rencana sampai di jam, satu acuan dan satu set angkat depan tersimpan, dan iPhone mengirim tanda terima. Python menghitung 12 repetisi pada sinyal acuan itu, sama dengan jam.
 - [ ] Dengan perekam S2: 60 detik dengan layar menyala dan 60 detik dengan pergelangan diturunkan.
 - [ ] Laju median 45–55 Hz dan jeda terpanjang di bawah 0,2 detik pada keduanya.
 
@@ -202,7 +203,7 @@ Kode selesai 27 Desember 2026. Di pasangan simulator, rencana, acuan, dan pengha
 ### S8 · Video demo dan README
 - [ ] Video 15–30 detik dari jam asli; data simulasi, bila ada, diberi tulisan "Simulasi".
 - [x] [README](README.md) berisi tujuan, cara menjalankan, hasil, keterbatasan, dan sumber data.
-- [ ] Lisensi repo dipilih setelah memeriksa syarat GPL-3.0 dari SPAR. Data SPAR dan model yang dilatih darinya tidak ada di repo atau aplikasi; yang ada hanya pengaturan penghitung yang dipilih dari data itu dan dua grafik sinyal. Pilihannya ada pada Anda.
+- [ ] Lisensi repo dipilih setelah memeriksa syarat GPL-3.0 dari SPAR. Data SPAR dan model yang dilatih darinya tidak ada di repo. Modelnya ada di aplikasi yang dibangun di Mac ini, dan tidak boleh ikut disebarkan sebelum lisensinya jelas. Di repo hanya ada pengaturan penghitung yang dipilih dari data itu dan dua grafik sinyal. Pilihannya ada pada Anda.
 
 ---
 
