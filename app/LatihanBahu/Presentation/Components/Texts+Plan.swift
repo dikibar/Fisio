@@ -16,6 +16,30 @@ extension PlanItem {
     var scheduleText: String { "\(sidesText), \(sets) set per hari" }
 }
 
+nonisolated extension Array where Element == WorkoutSet {
+    /// "3 set, 1 berbeda dari acuan"
+    var summary: String {
+        let different = count { $0.outcome == .different }
+        return "\(count) set" + (different > 0 ? ", \(different) berbeda dari acuan" : "")
+    }
+}
+
+nonisolated extension WorkoutSet {
+    /// What the ribbon shows at this set, for who cannot see it.
+    var straightnessText: String? {
+        deviation.map { outcome == .different ? "Di luar jalur acuan" : $0 <= 0.5 ? "Di dalam jalur, dekat garis acuan" : "Di dalam jalur, dekat tepinya" }
+    }
+}
+
+nonisolated extension TimeInterval {
+    /// "48 detik", "2 menit", or "1 menit 5 detik"
+    var lengthText: String {
+        let seconds = Int(rounded()), rest = seconds % 60
+        if seconds < 60 { return "\(seconds) detik" }
+        return "\(seconds / 60) menit" + (rest > 0 ? " \(rest) detik" : "")
+    }
+}
+
 /// What the user changed in the plan, for the screen that confirms it.
 struct PlanChange: Hashable {
     let exercise: Exercise

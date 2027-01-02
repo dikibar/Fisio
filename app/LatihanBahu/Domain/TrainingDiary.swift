@@ -94,6 +94,11 @@ final class TrainingDiary {
         attempt { try storage.write(dates, "dates") }
     }
 
+    func undoDiscussed(back lastVisit: Date?) {
+        dates.lastVisit = lastVisit
+        attempt { try storage.write(dates, "dates") }
+    }
+
     /// Erases sets, references and the plan here at once. The Watch follows when it hears about it.
     func wipe(now: Date = .now) {
         attempt {

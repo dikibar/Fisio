@@ -28,7 +28,7 @@ private struct CurrentScreen: View {
         case .waitingForPlan: WaitingForPlanScreen(checkAgain: checkForPlan)
         case .wearWatch(let side): WearWatchScreen(side: side) { flow.watchIsOn(side) }
         case .sensorIntro: SensorIntroScreen(next: flow.acceptSensor)
-        case .sensorDenied: SensorDeniedScreen(retry: flow.retrySensor)
+        case .sensorDenied: SensorDeniedScreen(close: flow.goHome, retry: flow.retrySensor)
         case .sensorMissing: SensorMissingScreen(close: flow.goHome)
         case .ready: ReadyScreen(flow: flow)
         case .today: TodayScreen(flow: flow)

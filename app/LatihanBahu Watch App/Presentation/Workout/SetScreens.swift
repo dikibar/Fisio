@@ -45,7 +45,7 @@ struct ExerciseLabel: View {
         HStack(spacing: 8) {
             ExerciseThumbnail(exercise: movement.exercise, side: movement.side, size: CGFloat(48).scaled)
             VStack(alignment: .leading, spacing: 0) {
-                Text(movement.exercise.shortTitle).font(.app(16, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(movement.exercise.title).font(.app(16, .semibold)).lineLimit(2).minimumScaleFactor(0.8)
                 Text(detail).font(.app(15)).foregroundStyle(.inkSoft)
             }
             .foregroundStyle(.ink)
@@ -59,6 +59,7 @@ struct ExerciseLabel: View {
 struct PrepareScreen: View {
     let flow: WorkoutFlow
     let assignment: Assignment
+    @State private var showsGuide = false
 
     var body: some View {
         let movement = assignment.movement, mustMoveWatch = flow.mustMoveWatch(to: movement.side)
@@ -66,8 +67,10 @@ struct PrepareScreen: View {
             Message(title: mustMoveWatch ? movement.title : movement.exercise.title,
                     detail: mustMoveWatch ? "Pindahkan jam dulu" : "\(movement.side.title), \(assignment.target) repetisi")
         } actions: {
+            Button("Cara") { showsGuide = true }.buttonStyle(.pill(.quiet)).accessibilityLabel("Cara gerak")
             Button("Mulai") { flow.start(.workout(assignment)) }.buttonStyle(.pill())
         }
+        .guideSheet(movement, isPresented: $showsGuide)
     }
 }
 

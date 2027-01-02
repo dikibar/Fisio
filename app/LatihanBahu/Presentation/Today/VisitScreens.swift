@@ -3,7 +3,7 @@ import SwiftUI
 /// Sets that differ from the reference, to talk about with the physiotherapist. Nothing is sent.
 struct VisitScreen: View {
     let diary: TrainingDiary
-    let onDiscussed: (Int) -> Void
+    let onDiscussed: (_ sets: Int, _ lastVisit: Date?) -> Void
 
     var body: some View {
         if diary.setsToDiscuss.isEmpty {
@@ -16,7 +16,7 @@ struct VisitScreen: View {
 
 private struct SetsToDiscuss: View {
     let diary: TrainingDiary
-    let onDiscussed: (Int) -> Void
+    let onDiscussed: (_ sets: Int, _ lastVisit: Date?) -> Void
 
     var body: some View {
         let sets = Array(diary.setsToDiscuss.reversed())
@@ -35,8 +35,10 @@ private struct SetsToDiscuss: View {
         .background { ZStack { Color.backdrop; Glow(center: UnitPoint(x: 0.5, y: 0)) }.ignoresSafeArea() }
         .bottomActions {
             Button("Tandai sudah dibahas") {
+                let before = diary.lastVisit
                 diary.markDiscussed()
-                onDiscussed(sets.count)
+                Feedback.saved()
+                onDiscussed(sets.count, before)
             }
             .buttonStyle(.pill(.dark))
         }
@@ -117,13 +119,19 @@ private struct ExerciseTotal: View {
 
 struct DiscussedScreen: View {
     let count: Int
+    let onUndo: () -> Void
     let onDone: () -> Void
 
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                DoneMark(size: 96).frame(height: 200)
+                DoneMark(size: 96).frame(height: 180)
                 TitleBlock(title: "\(count) set sudah dibahas", detail: "Dicatat \(Date.now.dayMonth). Semua set tetap ada di Riwayat.", alignment: .center)
+                Button(action: onUndo) {
+                    Text("Urungkan").font(.app(17, .semibold)).foregroundStyle(.ink)
+                        .padding(.horizontal, 24).frame(minHeight: 44).background(.white, in: .capsule).contentShape(.capsule)
+                }
+                .accessibilityHint("Set kembali ke daftar untuk dibahas")
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Ada yang berubah?").font(.app(22, .semibold, relativeTo: .title3)).foregroundStyle(.ink)
                     VStack(spacing: 26) {
@@ -141,7 +149,9 @@ struct DiscussedScreen: View {
             .padding(.horizontal, 24)
         }
         .background { ZStack { Color.backdrop; Glow(center: UnitPoint(x: 0.5, y: 0.2)) }.ignoresSafeArea() }
-        .bottomActions { Button("Tidak ada yang berubah", action: onDone).buttonStyle(.pill(.dark)) }
+        .bottomActions {
+            Button("Tidak ada yang berubah", action: onDone).buttonStyle(.pill(.dark))
+        }
         .navigationBarBackButtonHidden()
         .barTitle("")
     }

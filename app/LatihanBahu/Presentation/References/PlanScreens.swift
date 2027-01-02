@@ -36,10 +36,10 @@ private struct PlanCard: View {
                 Text(item.scheduleText).font(.app(14, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink)
                     .modifier(BesidePicture(width: 150))
                 Spacer(minLength: 12)
-                HStack(alignment: .firstTextBaseline) {
+                AdaptiveRow(alignment: .firstTextBaseline, spacing: 8) {
                     Text(item.repsText).font(.app(40, .semibold, relativeTo: .title)).foregroundStyle(.ink)
                     Text("repetisi").font(.app(14, relativeTo: .subheadline)).foregroundStyle(.inkSoft)
-                    Spacer()
+                    Spacer(minLength: 0)
                     NavigationLink(value: Route.edit(item, isNew: false)) {
                         Text("Ubah").font(.app(14, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink)
                             .padding(.horizontal, 14).frame(minHeight: 44).background(.white, in: .capsule)
@@ -69,11 +69,13 @@ struct EditPlanScreen: View {
         }
         let items = (diary.plan?.items.filter { $0.exercise != new.exercise } ?? []) + [new]
         diary.save(Exercise.allCases.compactMap { exercise in items.first { $0.exercise == exercise } })
+        Feedback.saved()
         onChanged(change)
     }
 
     private func stop() {
         diary.save(diary.plan?.items.filter { $0.exercise != item.exercise } ?? [])
+        Feedback.saved()
         onChanged(PlanChange(stopped: item.exercise))
     }
 }

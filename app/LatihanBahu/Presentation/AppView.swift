@@ -37,7 +37,7 @@ struct AppView: View {
 }
 
 enum Route: Hashable {
-    case day(Date), set(UUID), visit, discussed(Int)
+    case day(Date), set(UUID), visit, discussed(Int, lastVisit: Date?), guide(Movement)
     case references, reference(Movement), record(Movement), plan, edit(PlanItem, isNew: Bool), planUpdated(PlanChange)
     case data, sensor, about, connect, countFirst
 }
@@ -47,16 +47,20 @@ private struct MainView: View {
     let refresh: () -> Void
     let onWiped: (_ sets: Int, _ references: Int) -> Void
     @State private var tab = AppTab.today
+    /// The exercise the user picked, on both screens. Nil follows the training.
+    @State private var focus: Movement?
 
     var body: some View {
         // Our own bar sits in each root screen, so opened screens use the full height.
         TabView(selection: $tab) {
             ForEach(AppTab.allCases) { item in
-                TabStack(tab: item, selection: $tab, diary: diary, refresh: refresh, onWiped: onWiped)
+                TabStack(tab: item, selection: $tab, focus: $focus, diary: diary, refresh: refresh, onWiped: onWiped)
                     .toolbar(.hidden, for: .tabBar)
                     .tag(item)
             }
         }
+        .onChange(of: diary.sets.last?.id) { focus = nil }      // a new set is what the user is doing now
+        .task { for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in () }) { focus = nil } }
         .overlay(alignment: .top) { if let problem = diary.problem { ProblemBanner(text: problem) } }
     }
 }
@@ -75,6 +79,7 @@ private struct ProblemBanner: View {
 private struct TabStack: View {
     let tab: AppTab
     @Binding var selection: AppTab
+    @Binding var focus: Movement?
     let diary: TrainingDiary
     let refresh: () -> Void
     let onWiped: (_ sets: Int, _ references: Int) -> Void
@@ -87,8 +92,8 @@ private struct TabStack: View {
         NavigationStack(path: $path) {
             Group {
                 switch tab {
-                case .today: TodayScreen(diary: diary, now: now)
-                case .history: HistoryScreen(diary: diary, now: now)
+                case .today: TodayScreen(diary: diary, now: now, focus: $focus) { selection = .history }
+                case .history: HistoryScreen(diary: diary, now: now, focus: $focus)
                 case .references: ReferenceListScreen(diary: diary)
                 }
             }
@@ -112,9 +117,14 @@ struct RouteView: View {
         switch route {
         case .day(let day): DayScreen(diary: diary, day: day)
         case .set(let id): SetScreen(diary: diary, id: id)
-        case .visit: VisitScreen(diary: diary) { path = [.discussed($0)] }
-        case .discussed(let count): DiscussedScreen(count: count) { path = [] }
-        case .references: ReferenceListScreen(diary: diary)
+        case .visit: VisitScreen(diary: diary) { path = [.discussed($0, lastVisit: $1)] }
+        case .discussed(let count, let lastVisit):
+            DiscussedScreen(count: count) {
+                diary.undoDiscussed(back: lastVisit)
+                path = [.visit]
+            } onDone: { path = [] }
+        case .guide(let movement): GuideScreen(movement: movement)
+        case .references: ReferenceListScreen(diary: diary, isRoot: false)
         case .reference(let movement): ReferenceScreen(diary: diary, movement: movement) { path.append(.record(movement)) }
         case .record(let movement): RecordOnWatchScreen(diary: diary, movement: movement)
         case .plan: PlanScreen(diary: diary)

@@ -11,6 +11,10 @@ final class LatihanBahuUITests: XCTestCase {
         app.buttons["Angkat depan, Tanpa alat"].tap()
         app.buttons["Rotasi luar, Pita elastis"].tap()
         app.buttons["Lanjut"].tap()
+        app.buttons["Cara gerak Angkat depan"].tap()
+        XCTAssert(app.buttons["Jeda"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssert(app.buttons["Lengan kiri"].waitForExistence(timeout: 5))
         app.buttons["Lengan kiri"].tap()
         app.buttons["Simpan"].tap()
         XCTAssert(app.buttons["Ubah Angkat depan"].waitForExistence(timeout: 5))
@@ -40,6 +44,14 @@ final class LatihanBahuUITests: XCTestCase {
         XCTAssert(confirm.waitForExistence(timeout: 5))
         confirm.tap()
         XCTAssert(app.buttons["Koreksi jumlah"].waitForNonExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testDiscussedSetsCanComeBack() {
+        let app = open("visit")
+        app.buttons["Tandai sudah dibahas"].tap()
+        app.buttons["Urungkan"].tap()
+        XCTAssert(app.buttons["Tandai sudah dibahas"].waitForExistence(timeout: 5))
     }
 
     @MainActor

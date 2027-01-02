@@ -218,6 +218,7 @@ final class WorkoutFlowTests {
         #expect(flow.screen == .comparing)
         try await until { !self.book.sets.isEmpty }
         #expect(book.sets.first?.outcome == .similar && book.sets.first?.referenceID == book.references[raise]?.summary.id)
+        #expect(book.sets.first?.distance.map { $0 <= Method.limit } == true)
     }
 
     @Test func anotherExerciseIsAskedAboutAndCanStay() async throws {
@@ -230,6 +231,7 @@ final class WorkoutFlowTests {
         #expect(book.sets.isEmpty && book.draft()?.counted == 9, "nothing is decided before the answer")
         flow.keepExercise()
         #expect(book.sets.first?.movement == raise && book.sets.first?.outcome == .different && book.draft() == nil)
+        #expect(book.sets.first?.distance.map { $0 > Method.limit } == true)
     }
 
     @Test func aSwitchedSetIsComparedWithTheOtherReference() async throws {
@@ -243,6 +245,7 @@ final class WorkoutFlowTests {
         let set = try #require(book.sets.first)
         #expect(flow.screen == .exerciseSwitched(from: raise, id: set.id) && book.sets.count == 1 && book.draft() == nil)
         #expect(set.movement == rotate && set.counted == 9 && set.target == 10 && set.outcome == .similar)
+        #expect(set.distance.map { $0 <= Method.limit } == true)
         #expect(set.referenceID == book.references[rotate]?.summary.id)
         #expect(flow.job == .workout(Assignment(movement: rotate, target: 10, number: 1, sets: 3)))
     }
@@ -275,6 +278,19 @@ final class WorkoutFlowTests {
         background.onExpire()
         #expect(flow.screen == .recordingBroken)
         #expect(book.references[raise]?.summary == old.summary && book.sets.isEmpty)
+    }
+
+    @Test func aFailedRecordingCanBeLeft() async throws {
+        let flow = flow()
+        flow.choose(.forwardElevation)
+        #expect(flow.screen == .invite(raise))
+        flow.start(.reference(raise))
+        try await until { flow.screen == .recording }
+        background.onExpire()
+        #expect(flow.screen == .recordingBroken)
+        flow.skipRecording()
+        guard case .prepare(let next) = flow.screen else { Issue.record("\(flow.screen)"); return }
+        #expect(next.movement == raise)
     }
 
     @Test func aMissingOrRefusedSensorIsExplained() async throws {
@@ -473,7 +489,7 @@ final class WorkoutFlowTests {
         #expect(flow.screen == .invite(left))
         _ = book.add(second)
         flow.afterResult(second.id)
-        #expect(flow.screen == .exerciseDone(.forwardElevation))
+        #expect(flow.screen == .exerciseDone(.forwardElevation) && flow.isAllDone)
         flow.afterExercise()
         #expect(flow.screen == .allDone)
     }

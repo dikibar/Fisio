@@ -9,9 +9,6 @@ nonisolated extension Exercise {
         }
     }
 
-    /// For small places.
-    var shortTitle: String { self == .trapeziusRow ? "Tarikan" : title }
-
     var muscle: String {
         switch self {
         case .forwardElevation: "Deltoid depan"

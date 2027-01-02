@@ -2,18 +2,28 @@ import Foundation
 
 /// Both devices keep one. The same rules on both sides make them end up with the same sets, in any order of arrival.
 nonisolated struct SetLedger {
-    private(set) var byID: [UUID: WorkoutSet] = [:]
+    private(set) var byID: [UUID: WorkoutSet] = [:] {
+        didSet { if !isLoading { sort() } }
+    }
     private(set) var deleted: Set<UUID> = []
     /// Everything started up to this moment was erased by the user.
     private(set) var wipedAt = Date.distantPast
 
-    /// Oldest first.
-    var sets: [WorkoutSet] { byID.values.sorted { ($0.start, $0.id.uuidString) < ($1.start, $1.id.uuidString) } }
+    /// Oldest first. Kept, because the screens read it many times for each change.
+    private(set) var sets: [WorkoutSet] = []
+    private var isLoading = false
 
     init(sets: [WorkoutSet] = [], deleted: Set<UUID> = [], wipedAt: Date = .distantPast) {
         self.deleted = deleted
         self.wipedAt = wipedAt
+        isLoading = true      // sorts once, not after every set
         for set in sets { merge(set, winsTie: false) }
+        isLoading = false
+        sort()
+    }
+
+    private mutating func sort() {
+        sets = byID.values.sorted { ($0.start, $0.id.uuidString) < ($1.start, $1.id.uuidString) }
     }
 
     /// - Parameter winsTie: true when an equal revision from the other side replaces ours. The iPhone's version wins.

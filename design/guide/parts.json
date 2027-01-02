@@ -1,0 +1,842 @@
+[
+{
+"id": "BP28",
+"kind": "bone",
+"name": "right costal cartilage"
+},
+{
+"id": "FMA10014",
+"kind": "bone",
+"name": "ninth thoracic vertebra"
+},
+{
+"id": "FMA10037",
+"kind": "bone",
+"name": "tenth thoracic vertebra"
+},
+{
+"id": "FMA10059",
+"kind": "bone",
+"name": "eleventh thoracic vertebra"
+},
+{
+"id": "FMA10081",
+"kind": "bone",
+"name": "twelfth thoracic vertebra"
+},
+{
+"id": "FMA10458",
+"kind": "bone",
+"name": "intervertebral disk of first thoracic vertebra"
+},
+{
+"id": "FMA11336",
+"kind": "muscle",
+"name": "linea alba"
+},
+{
+"id": "FMA12519",
+"kind": "bone",
+"name": "atlas"
+},
+{
+"id": "FMA12520",
+"kind": "bone",
+"name": "axis"
+},
+{
+"id": "FMA12521",
+"kind": "bone",
+"name": "third cervical vertebra"
+},
+{
+"id": "FMA12522",
+"kind": "bone",
+"name": "fourth cervical vertebra"
+},
+{
+"id": "FMA12523",
+"kind": "bone",
+"name": "fifth cervical vertebra"
+},
+{
+"id": "FMA12524",
+"kind": "bone",
+"name": "sixth cervical vertebra"
+},
+{
+"id": "FMA12525",
+"kind": "bone",
+"name": "seventh cervical vertebra"
+},
+{
+"id": "FMA13322",
+"kind": "bone",
+"name": "right clavicle"
+},
+{
+"id": "FMA13336",
+"kind": "muscle",
+"name": "right external oblique"
+},
+{
+"id": "FMA13346",
+"kind": "muscle",
+"name": "right sternohyoid"
+},
+{
+"id": "FMA13348",
+"kind": "muscle",
+"name": "right omohyoid"
+},
+{
+"id": "FMA13350",
+"kind": "muscle",
+"name": "right sternothyroid"
+},
+{
+"id": "FMA13352",
+"kind": "muscle",
+"name": "right thyrohyoid"
+},
+{
+"id": "FMA13358",
+"kind": "muscle",
+"name": "right latissimus dorsi"
+},
+{
+"id": "FMA13375",
+"kind": "muscle",
+"name": "right pectoralis minor"
+},
+{
+"id": "FMA13377",
+"kind": "muscle",
+"name": "right rectus abdominis"
+},
+{
+"id": "FMA13381",
+"kind": "muscle",
+"name": "right rhomboid major"
+},
+{
+"id": "FMA13383",
+"kind": "muscle",
+"name": "right rhomboid minor"
+},
+{
+"id": "FMA13388",
+"kind": "muscle",
+"name": "right scalenus posterior"
+},
+{
+"id": "FMA13390",
+"kind": "muscle",
+"name": "right scalenus medius"
+},
+{
+"id": "FMA13392",
+"kind": "muscle",
+"name": "right scalenus anterior"
+},
+{
+"id": "FMA13395",
+"kind": "bone",
+"name": "right scapula"
+},
+{
+"id": "FMA13398",
+"kind": "muscle",
+"name": "right serratus anterior"
+},
+{
+"id": "FMA13403",
+"kind": "muscle",
+"name": "right serratus posterior superior"
+},
+{
+"id": "FMA13405",
+"kind": "muscle",
+"name": "right serratus posterior inferior"
+},
+{
+"id": "FMA13408",
+"kind": "muscle",
+"name": "right sternocleidomastoid"
+},
+{
+"id": "FMA13414",
+"kind": "muscle",
+"name": "right subscapularis"
+},
+{
+"id": "FMA13495",
+"kind": "bone",
+"name": "intervertebral disk of second thoracic vertebra"
+},
+{
+"id": "FMA13500",
+"kind": "bone",
+"name": "intervertebral disk of third thoracic vertebra"
+},
+{
+"id": "FMA13501",
+"kind": "bone",
+"name": "intervertebral disk of fourth thoracic vertebra"
+},
+{
+"id": "FMA13502",
+"kind": "bone",
+"name": "intervertebral disk of fifth thoracic vertebra"
+},
+{
+"id": "FMA13503",
+"kind": "bone",
+"name": "intervertebral disk of sixth thoracic vertebra"
+},
+{
+"id": "FMA13504",
+"kind": "bone",
+"name": "intervertebral disk of seventh thoracic vertebra"
+},
+{
+"id": "FMA13505",
+"kind": "bone",
+"name": "intervertebral disk of eighth thoracic vertebra"
+},
+{
+"id": "FMA13506",
+"kind": "bone",
+"name": "intervertebral disk of ninth thoracic vertebra"
+},
+{
+"id": "FMA13507",
+"kind": "bone",
+"name": "intervertebral disk of tenth thoracic vertebra"
+},
+{
+"id": "FMA13508",
+"kind": "bone",
+"name": "intervertebral disk of eleventh thoracic vertebra"
+},
+{
+"id": "FMA13509",
+"kind": "bone",
+"name": "intervertebral disk of twelfth thoracic vertebra"
+},
+{
+"id": "FMA13896",
+"kind": "bone",
+"name": "intervertebral disk of third cervical vertebra"
+},
+{
+"id": "FMA13897",
+"kind": "bone",
+"name": "intervertebral disk of fourth cervical vertebra"
+},
+{
+"id": "FMA13898",
+"kind": "bone",
+"name": "intervertebral disk of fifth cervical vertebra"
+},
+{
+"id": "FMA13899",
+"kind": "bone",
+"name": "intervertebral disk of sixth cervical vertebra"
+},
+{
+"id": "FMA13900",
+"kind": "bone",
+"name": "intervertebral disk of seventh cervical vertebra"
+},
+{
+"id": "FMA16586",
+"kind": "bone",
+"name": "right hip bone"
+},
+{
+"id": "FMA22726",
+"kind": "muscle",
+"name": "right splenius cervicis"
+},
+{
+"id": "FMA22728",
+"kind": "muscle",
+"name": "right splenius capitis"
+},
+{
+"id": "FMA22740",
+"kind": "muscle",
+"name": "right iliocostalis lumborum"
+},
+{
+"id": "FMA22742",
+"kind": "muscle",
+"name": "right iliocostalis thoracis"
+},
+{
+"id": "FMA22744",
+"kind": "muscle",
+"name": "right iliocostalis cervicis"
+},
+{
+"id": "FMA22751",
+"kind": "muscle",
+"name": "right longissimus thoracis"
+},
+{
+"id": "FMA22754",
+"kind": "muscle",
+"name": "right longissimus capitis"
+},
+{
+"id": "FMA22757",
+"kind": "muscle",
+"name": "right longissimus cervicis"
+},
+{
+"id": "FMA22779",
+"kind": "muscle",
+"name": "right spinalis thoracis"
+},
+{
+"id": "FMA22781",
+"kind": "muscle",
+"name": "right spinalis cervicis"
+},
+{
+"id": "FMA22872",
+"kind": "muscle",
+"name": "right semispinalis thoracis"
+},
+{
+"id": "FMA22874",
+"kind": "muscle",
+"name": "right semispinalis cervicis"
+},
+{
+"id": "FMA22876",
+"kind": "muscle",
+"name": "right semispinalis capitis"
+},
+{
+"id": "FMA23130",
+"kind": "bone",
+"name": "right humerus"
+},
+{
+"id": "FMA23464",
+"kind": "bone",
+"name": "right radius"
+},
+{
+"id": "FMA23467",
+"kind": "bone",
+"name": "right ulna"
+},
+{
+"id": "FMA23707",
+"kind": "muscle",
+"name": "interosseous membrane of right forearm"
+},
+{
+"id": "FMA23725",
+"kind": "bone",
+"name": "right trapezoid"
+},
+{
+"id": "FMA24435",
+"kind": "bone",
+"name": "right scaphoid"
+},
+{
+"id": "FMA24437",
+"kind": "bone",
+"name": "right lunate"
+},
+{
+"id": "FMA24439",
+"kind": "bone",
+"name": "right triquetral"
+},
+{
+"id": "FMA24441",
+"kind": "bone",
+"name": "right pisiform"
+},
+{
+"id": "FMA24443",
+"kind": "bone",
+"name": "right trapezium"
+},
+{
+"id": "FMA24446",
+"kind": "bone",
+"name": "right capitate"
+},
+{
+"id": "FMA24448",
+"kind": "bone",
+"name": "right hamate"
+},
+{
+"id": "FMA24450",
+"kind": "bone",
+"name": "proximal phalanx of right thumb"
+},
+{
+"id": "FMA24451",
+"kind": "bone",
+"name": "proximal phalanx of right index finger"
+},
+{
+"id": "FMA24452",
+"kind": "bone",
+"name": "proximal phalanx of right middle finger"
+},
+{
+"id": "FMA24453",
+"kind": "bone",
+"name": "proximal phalanx of right ring finger"
+},
+{
+"id": "FMA24454",
+"kind": "bone",
+"name": "proximal phalanx of right little finger"
+},
+{
+"id": "FMA24455",
+"kind": "bone",
+"name": "middle phalanx of right index finger"
+},
+{
+"id": "FMA24456",
+"kind": "bone",
+"name": "middle phalanx of right middle finger"
+},
+{
+"id": "FMA24457",
+"kind": "bone",
+"name": "middle phalanx of right ring finger"
+},
+{
+"id": "FMA24458",
+"kind": "bone",
+"name": "middle phalanx of right little finger"
+},
+{
+"id": "FMA24459",
+"kind": "bone",
+"name": "distal phalanx of right thumb"
+},
+{
+"id": "FMA24460",
+"kind": "bone",
+"name": "distal phalanx of right index finger"
+},
+{
+"id": "FMA24461",
+"kind": "bone",
+"name": "distal phalanx of right middle finger"
+},
+{
+"id": "FMA24462",
+"kind": "bone",
+"name": "distal phalanx of right ring finger"
+},
+{
+"id": "FMA24463",
+"kind": "bone",
+"name": "distal phalanx of right little finger"
+},
+{
+"id": "FMA24464",
+"kind": "bone",
+"name": "right first metacarpal bone"
+},
+{
+"id": "FMA24466",
+"kind": "bone",
+"name": "right second metacarpal bone"
+},
+{
+"id": "FMA24468",
+"kind": "bone",
+"name": "right third metacarpal bone"
+},
+{
+"id": "FMA24470",
+"kind": "bone",
+"name": "right fourth metacarpal bone"
+},
+{
+"id": "FMA24472",
+"kind": "bone",
+"name": "right fifth metacarpal bone"
+},
+{
+"id": "FMA25058",
+"kind": "bone",
+"name": "intervertebral disk of axis"
+},
+{
+"id": "FMA32540",
+"kind": "muscle",
+"name": "right levator scapulae"
+},
+{
+"id": "FMA32544",
+"kind": "muscle",
+"name": "right supraspinatus"
+},
+{
+"id": "FMA32547",
+"kind": "muscle",
+"name": "right infraspinatus muscle"
+},
+{
+"id": "FMA32551",
+"kind": "muscle",
+"name": "right teres major"
+},
+{
+"id": "FMA32553",
+"kind": "muscle",
+"name": "right teres minor"
+},
+{
+"id": "FMA33581",
+"kind": "muscle",
+"name": "ascending part of right trapezius"
+},
+{
+"id": "FMA33584",
+"kind": "muscle",
+"name": "transverse part of right trapezius"
+},
+{
+"id": "FMA33586",
+"kind": "muscle",
+"name": "descending part of right trapezius"
+},
+{
+"id": "FMA34680",
+"kind": "muscle",
+"name": "clavicular part of right deltoid"
+},
+{
+"id": "FMA34682",
+"kind": "muscle",
+"name": "acromial part of right deltoid"
+},
+{
+"id": "FMA34684",
+"kind": "muscle",
+"name": "spinal part of right deltoid"
+},
+{
+"id": "FMA34690",
+"kind": "muscle",
+"name": "clavicular part of right pectoralis major"
+},
+{
+"id": "FMA37386",
+"kind": "muscle",
+"name": "right abductor pollicis brevis"
+},
+{
+"id": "FMA37390",
+"kind": "muscle",
+"name": "right opponens pollicis"
+},
+{
+"id": "FMA37396",
+"kind": "muscle",
+"name": "abductor digiti minimi of right hand"
+},
+{
+"id": "FMA37398",
+"kind": "muscle",
+"name": "flexor digiti minimi brevis of right hand"
+},
+{
+"id": "FMA37400",
+"kind": "muscle",
+"name": "opponens digiti minimi of right hand"
+},
+{
+"id": "FMA37665",
+"kind": "muscle",
+"name": "right coracobrachialis"
+},
+{
+"id": "FMA37668",
+"kind": "muscle",
+"name": "right brachialis"
+},
+{
+"id": "FMA37684",
+"kind": "muscle",
+"name": "short head of right biceps brachii"
+},
+{
+"id": "FMA37686",
+"kind": "muscle",
+"name": "long head of right biceps brachii"
+},
+{
+"id": "FMA37695",
+"kind": "muscle",
+"name": "medial head of right triceps brachii"
+},
+{
+"id": "FMA37697",
+"kind": "muscle",
+"name": "lateral head of right triceps brachii"
+},
+{
+"id": "FMA37699",
+"kind": "muscle",
+"name": "long head of right triceps brachii"
+},
+{
+"id": "FMA38454",
+"kind": "muscle",
+"name": "right pronator quadratus"
+},
+{
+"id": "FMA38460",
+"kind": "muscle",
+"name": "right flexor carpi radialis"
+},
+{
+"id": "FMA38463",
+"kind": "muscle",
+"name": "right palmaris longus"
+},
+{
+"id": "FMA38479",
+"kind": "muscle",
+"name": "right flexor digitorum profundus"
+},
+{
+"id": "FMA38482",
+"kind": "muscle",
+"name": "right flexor pollicis longus"
+},
+{
+"id": "FMA38486",
+"kind": "muscle",
+"name": "right brachioradialis"
+},
+{
+"id": "FMA38513",
+"kind": "muscle",
+"name": "right supinator"
+},
+{
+"id": "FMA38516",
+"kind": "muscle",
+"name": "right abductor pollicis longus"
+},
+{
+"id": "FMA38560",
+"kind": "muscle",
+"name": "humeral head of right pronator teres"
+},
+{
+"id": "FMA38562",
+"kind": "muscle",
+"name": "ulnar head of right pronator teres"
+},
+{
+"id": "FMA38617",
+"kind": "muscle",
+"name": "humeral head of right flexor carpi ulnaris"
+},
+{
+"id": "FMA38619",
+"kind": "muscle",
+"name": "ulnar head of right flexor carpi ulnaris"
+},
+{
+"id": "FMA38638",
+"kind": "muscle",
+"name": "humeroulnar head of right flexor digitorum superficialis"
+},
+{
+"id": "FMA38640",
+"kind": "muscle",
+"name": "radial head of right flexor digitorum superficialis"
+},
+{
+"id": "FMA40120",
+"kind": "muscle",
+"name": "flexor retinaculum of right wrist"
+},
+{
+"id": "FMA42398",
+"kind": "muscle",
+"name": "set of lumbricals of right hand"
+},
+{
+"id": "FMA42402",
+"kind": "muscle",
+"name": "set of palmar interossei of right hand"
+},
+{
+"id": "FMA42404",
+"kind": "muscle",
+"name": "set of dorsal interossei of right hand"
+},
+{
+"id": "FMA45874",
+"kind": "muscle",
+"name": "abdominal part of right pectoralis major"
+},
+{
+"id": "FMA46110",
+"kind": "muscle",
+"name": "deep head of right flexor pollicis brevis"
+},
+{
+"id": "FMA46121",
+"kind": "muscle",
+"name": "oblique head of right adductor pollicis"
+},
+{
+"id": "FMA46123",
+"kind": "muscle",
+"name": "transverse head of right adductor pollicis"
+},
+{
+"id": "FMA52749",
+"kind": "bone",
+"name": "hyoid bone"
+},
+{
+"id": "FMA55099",
+"kind": "bone",
+"name": "thyroid cartilage"
+},
+{
+"id": "FMA65198",
+"kind": "muscle",
+"name": "superficial head of right flexor pollicis brevis"
+},
+{
+"id": "FMA7486",
+"kind": "bone",
+"name": "manubrium"
+},
+{
+"id": "FMA7487",
+"kind": "bone",
+"name": "body of sternum"
+},
+{
+"id": "FMA7488",
+"kind": "bone",
+"name": "xiphoid process"
+},
+{
+"id": "FMA7857",
+"kind": "bone",
+"name": "right first rib"
+},
+{
+"id": "FMA7875",
+"kind": "bone",
+"name": "right first costal cartilage"
+},
+{
+"id": "FMA7882",
+"kind": "bone",
+"name": "right second rib"
+},
+{
+"id": "FMA7886",
+"kind": "bone",
+"name": "right second costal cartilage"
+},
+{
+"id": "FMA7909",
+"kind": "bone",
+"name": "right third rib"
+},
+{
+"id": "FMA7913",
+"kind": "bone",
+"name": "right third costal cartilage"
+},
+{
+"id": "FMA7957",
+"kind": "bone",
+"name": "right fourth rib"
+},
+{
+"id": "FMA7976",
+"kind": "bone",
+"name": "right fourth costal cartilage"
+},
+{
+"id": "FMA79979",
+"kind": "muscle",
+"name": "sternocostal part of right pectoralis major"
+},
+{
+"id": "FMA8066",
+"kind": "bone",
+"name": "right fifth rib"
+},
+{
+"id": "FMA8070",
+"kind": "bone",
+"name": "right fifth costal cartilage"
+},
+{
+"id": "FMA8175",
+"kind": "bone",
+"name": "right sixth rib"
+},
+{
+"id": "FMA8194",
+"kind": "bone",
+"name": "right sixth costal cartilage"
+},
+{
+"id": "FMA8229",
+"kind": "bone",
+"name": "right seventh rib"
+},
+{
+"id": "FMA8248",
+"kind": "bone",
+"name": "right seventh costal cartilage"
+},
+{
+"id": "FMA9165",
+"kind": "bone",
+"name": "first thoracic vertebra"
+},
+{
+"id": "FMA9187",
+"kind": "bone",
+"name": "second thoracic vertebra"
+},
+{
+"id": "FMA9209",
+"kind": "bone",
+"name": "third thoracic vertebra"
+},
+{
+"id": "FMA9248",
+"kind": "bone",
+"name": "fourth thoracic vertebra"
+},
+{
+"id": "FMA9922",
+"kind": "bone",
+"name": "fifth thoracic vertebra"
+}
+]

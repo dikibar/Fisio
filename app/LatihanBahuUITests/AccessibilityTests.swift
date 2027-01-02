@@ -4,7 +4,8 @@ import XCTest
 final class AccessibilityTests: XCTestCase {
     override func setUp() { continueAfterFailure = true }
 
-    @MainActor func testDailyScreens() throws { try audit("today", "emptyToday", "history", "emptyHistory", "away", "day") }
+    @MainActor func testDailyScreens() throws { try audit("today", "emptyToday", "done", "left", "stopped", "history", "emptyHistory", "away", "day") }
+    @MainActor func testGuideScreens() throws { try audit("guide", "guideRotation", "guideRow", "guideLeft") }
     @MainActor func testSetScreens() throws { try audit("similar", "different", "counted", "visit", "nothing", "discussed") }
     @MainActor func testReferenceAndPlanScreens() throws { try audit("references", "emptyReferences", "reference", "record", "plan", "edit", "twoArms", "planUpdated") }
     @MainActor func testSettingsScreens() throws { try audit("data", "denied", "about", "wiped", "waiting", "connect", "notPaired", "appMissing", "countFirst") }

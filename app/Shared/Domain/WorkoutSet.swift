@@ -24,10 +24,21 @@ nonisolated struct WorkoutSet: Codable, Equatable, Identifiable {
     var referenceSwing: Double?
     var referenceID: UUID?
     var outcome = Outcome.countedOnly
+    /// How far the set is from the reference, where 1 is as far as the reference is from itself. Nil when it was not
+    /// compared, and for sets from before this was kept.
+    var distance: Double?
     var methodVersion = Method.version
     var revision = 0
 
     var reps: Int { corrected ?? counted }
+
+    /// Distance for a drawing: 0 is as close as a set gets, 1 is the limit. The saved outcome decides the
+    /// side of the limit, because the limit may change later.
+    var deviation: Double? {
+        guard let distance, outcome == .similar || outcome == .different else { return nil }
+        let value = max(0, (distance - Method.closest) / (Method.limit - Method.closest))
+        return outcome == .similar ? min(1, value) : max(1, value)
+    }
 
     /// Height of each rep, where 1 is the reference, or this set's usual rep without a reference.
     var heights: [Double] {
@@ -53,6 +64,8 @@ nonisolated enum Method {
     static let version = 1
     /// shortcut: from PHYTMO, another sensor and other exercises; replace with the M6 result.
     static let limit = 1.73
+    /// Only for drawings. Of the right sets in PHYTMO, 95% are further from their reference than 0.6, and the closest is at 0.42.
+    static let closest = 0.5
     /// A set that is different, and this much closer to the reference of another exercise, may be that exercise.
     /// The most careful value tested in ml/which.py: it misses some, but rarely asks without need.
     static let otherExercise = 0.3

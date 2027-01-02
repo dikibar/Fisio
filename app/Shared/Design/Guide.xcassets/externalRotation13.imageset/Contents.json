@@ -1,0 +1,16 @@
+{
+  "images": [
+    {
+      "filename": "externalRotation13-universal.heic",
+      "idiom": "universal"
+    },
+    {
+      "filename": "externalRotation13-watch.png",
+      "idiom": "watch"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

@@ -8,6 +8,10 @@ struct TextsTests {
         #expect(morning.clock == "09.05")
     }
 
+    @Test func lengthTexts() {
+        #expect([48, 59.6, 60, 65, 125].map(\.lengthText) == ["48 detik", "1 menit", "1 menit", "1 menit 5 detik", "2 menit 5 detik"])
+    }
+
     @Test func planTexts() {
         #expect(PlanItem(.forwardElevation, right: 12, left: 10).repsText == "12 / 10")
         #expect(PlanItem(.forwardElevation, right: 12, left: 12).repsText == "12")

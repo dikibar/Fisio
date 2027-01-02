@@ -276,7 +276,7 @@ Sumber: dokumentasi Apple untuk [sesi latar](https://developer.apple.com/documen
 
 | Hal | Aturan |
 |---|---|
-| Warna | Raspberi `#D62A6F` untuk aksi utama dan sorotan; tinta `#24131C`; teks kedua `#5C4A53`; merah muda `#FFB6D0` dan `#FFE8F0`; latar `#FCF7F9` dan `#F6EEF1`. Disimpan di Asset Catalog dengan nama fungsi, bukan nama warna. |
+| Warna | Raspberi `#D62A6F` untuk sorotan dan tombol yang memulai gerakan (Mulai, Rekam, Ulang, Lanjut, Set berikutnya); tombol utama lain memakai tinta; tinta `#24131C`; teks kedua `#5C4A53`; merah muda `#FFB6D0` dan `#FFE8F0`; latar `#FCF7F9` dan `#F6EEF1`. Disimpan di Asset Catalog dengan nama fungsi, bukan nama warna. |
 | Huruf | Urbanist, dipasang dengan `Font.custom(_:size:relativeTo:)` supaya ikut ukuran teks sistem. |
 | Komponen bersama | Pita repetisi, cincin repetisi, gambar bahu, titik sendi, tombol pil, lencana hasil. Dibangun sekali, dipakai semua layar. |
 | Pita repetisi | Digambar dengan `Shape` dari data. Tidak memakai gambar atau Lottie, karena tinggi tiap lipatan berasal dari repetisi asli. |
@@ -299,7 +299,7 @@ Urutan membangun: warna dan huruf, lalu komponen bersama, lalu layar. Setiap lay
 | Kehilangan data | Paling banyak satu repetisi saat aplikasi mati | Matikan aplikasi di tengah set |
 | Jaringan | Tidak ada permintaan internet sama sekali | Cari `URLSession` di kode, lalu periksa saat aplikasi berjalan |
 | Area sentuh | Minimal 44 pt di iPhone | Pemeriksa Aksesibilitas Xcode |
-| Bahasa | "Mirip acuan" atau "berbeda dari acuan"; tanpa derajat dan tanpa saran medis | Pemeriksaan teks sebelum commit |
+| Bahasa | "Mirip acuan" atau "berbeda dari acuan"; tanpa saran medis. Sudut hanya ada di panduan gerak sebagai gambaran umum, bukan hasil ukur | Pemeriksaan teks sebelum commit |
 
 ## 9. Pengujian
 

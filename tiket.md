@@ -32,6 +32,7 @@ Jalur terpanjang: `S1 → S2 → S3 → M4 → M5 → M6 → S5 → S7 → S8`
 | **S6** | Riwayat di iPhone | S3, S4 | 22 Jan | – |
 | **S7** | Kondisi gagal, baterai, dan kecepatan | S5 | 24 Jan | D02, D08 |
 | **S8** | Video demo dan README | S7, M6 | 29 Jan | D10 |
+| **S9** | Panduan gerak beranimasi | M3 untuk pemeriksaan fisioterapis | – | – |
 
 Target adalah batas akhir, disusun dari jadwal PRD untuk satu orang. Clinic 14 Jan memakai hasil M6 dan S4. Clinic 19 Jan memakai S5.
 
@@ -82,6 +83,7 @@ Nilai sebuah set = jaraknya dari acuan dibagi variasi di dalam acuan itu. Nilai 
 Tiket ini perlu dikerjakan oleh Anda, bukan kode.
 
 - [ ] Fisioterapis memeriksa tiga latihan, contoh perubahan gerak, dan tambahan beban.
+- [ ] Fisioterapis memeriksa animasi panduan: gerak ketiga latihan dan sudutnya. Sumber dan yang masih pilihan kami ada di [design/guide](design/guide/README.md).
 - [ ] Sesi 1 memuat 3 set acuan per latihan, bila disetujui.
 - [ ] Bicara dengan 3 orang yang pernah menjalani fisioterapi; catatan tanpa nama.
 - [ ] 6–8 peserta punya jadwal dua hari.
@@ -192,6 +194,10 @@ Kode selesai 27 Desember 2026. Di pasangan simulator, rencana, acuan, dan pengha
 - [x] Tanggal, latihan, jumlah, dan hasil perbandingan.
 - [ ] Set tersinkron setelah iPhone kembali dekat.
 - [x] Pengguna bisa menghapus semua data, dan iPhone menunggu jawaban jam sebelum menyatakan selesai.
+- [x] Hari ini menunjukkan latihan yang sedang dikerjakan, sisa set, dan kedekatan dengan acuan (1 Januari 2027).
+- [x] Riwayat menunjukkan tiap latihan sebagai pita di sepanjang garis acuan, lalu 7 hari terakhir di samping 7 hari sebelumnya: hasil, hari latihan, repetisi, dan lama set.
+- [ ] Jarak ke acuan dari jam asli muncul di pita. Set yang direkam sebelum versi ini tidak punya jarak.
+- [ ] Jarak ke acuan diuji sebagai ukuran perkembangan pada data sendiri (M6). Sampai itu lolos, aplikasi tidak menyebut "membaik" atau "memburuk".
 
 ### S7 · Kondisi gagal, baterai, dan kecepatan
 - [x] Izin ditolak, sensor tidak tersedia, dan sesi terputus diuji satu per satu dengan sensor tiruan. Di jam asli belum.
@@ -199,6 +205,14 @@ Kode selesai 27 Desember 2026. Di pasangan simulator, rencana, acuan, dan pengha
 - [ ] Baterai terpakai maksimal 5% untuk 15 menit di jam asli.
 - [ ] Waktu hitung perbandingan diukur di jam asli, maksimal 50 ms. Di Mac: 0,3 ms untuk set 40 detik, 4,8 ms untuk set 300 detik.
 - [ ] VoiceOver dan ukuran teks terbesar bisa dipakai. Pemeriksa aksesibilitas Apple lolos pada semua layar contoh iPhone dan Watch: label, area sentuh, dan sifat elemen. Ukuran teks terbesar sudah dilihat di simulator iPhone; VoiceOver belum dicoba langsung.
+
+### S9 · Panduan gerak
+Kode selesai 1 Januari 2027: animasi dari model anatomi, sudut, otot yang dilatih, dan tiga langkah. Di iPhone lewat "Cara gerak", di jam lewat "Cara" sebelum mulai.
+
+- [x] Bisa dijeda dan digeser dengan tangan; lengan kiri dicerminkan; tidak bergerak sendiri bila Kurangi Gerakan menyala.
+- [x] Sudut hanya gambaran umum dan tidak pernah disebut sebagai hasil ukur.
+- [ ] Mahkota digital dan kelancaran animasi dicoba di jam asli.
+- [ ] Gerak dan sudutnya disetujui fisioterapis (M3).
 
 ### S8 · Video demo dan README
 - [ ] Video 15–30 detik dari jam asli; data simulasi, bila ada, diberi tulisan "Simulasi".

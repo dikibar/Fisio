@@ -117,6 +117,8 @@ struct TrainingDiaryTests {
         diary.markDiscussed(now: day + 20)
         diary.handle(.finished(set(at: day + 30, .different)))
         #expect(diary.setsSinceVisit.count == 1 && diary.setsToDiscuss.count == 1)
+        diary.undoDiscussed(back: nil)
+        #expect(diary.lastVisit == nil && diary.setsToDiscuss.count == 2)
     }
 }
 

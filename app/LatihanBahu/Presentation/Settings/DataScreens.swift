@@ -9,13 +9,10 @@ struct DataScreen: View {
         let sets = diary.sets, references = diary.references.count
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                AdaptiveRow {
-                    NumberCard(value: sets.count, text: sets.first.map { "set sejak \($0.start.dayMonth)" } ?? "set tersimpan")
-                    NumberCard(value: references, text: "acuan tersimpan")
-                }
-                .fixedSize(horizontal: false, vertical: true)
+                TitleBlock(title: "\(sets.count) set dan \(references) acuan",
+                           detail: (sets.first.map { "Sejak \($0.start.dayMonth). " } ?? "") + "Semuanya hanya ada di Apple Watch dan iPhone kamu.")
+                    .padding(.bottom, 12)
                 SyncRow(diary: diary).padding(18).card()
-                Text("Semua data hanya ada di Apple Watch dan iPhone kamu.").foregroundStyle(.ink).padding(.vertical, 10)
                 VStack(spacing: 26) {
                     NavigationLink(value: Route.sensor) {
                         IconRow(symbol: "waveform.path.ecg", title: "Izin sensor gerak", detail: diary.watch.sensor.text,
@@ -44,28 +41,13 @@ struct DataScreen: View {
                 Button("Hapus semua") {
                     asksToWipe = false
                     diary.wipe()
+                    Feedback.saved()
                     onWiped(sets.count, references)
                 }
                 .buttonStyle(.pill(.danger))
                 Button("Batal") { asksToWipe = false }.buttonStyle(.pill(.quiet))
             }
         }
-    }
-}
-
-private struct NumberCard: View {
-    let value: Int
-    let text: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            NumberText(value: value, size: 72)
-            Text(text).font(.app(17, .semibold)).foregroundStyle(.inkSoft).fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .card()
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -171,7 +153,7 @@ struct AboutScreen: View {
         ("Yang dilakukan", "Menghitung repetisi dan membandingkannya dengan acuanmu sendiri."),
         ("Yang tidak dilakukan", "Mendiagnosis, mengobati, atau menggantikan fisioterapis."),
         ("Data", "Tersimpan di iPhone dan Apple Watch. Tidak ada akun, dan tidak dikirim ke server."),
-        ("Gambar anatomi", "BodyParts3D, © The Database Center for Life Science, CC Attribution 4.0 International."),
+        ("Gambar anatomi", "BodyParts3D, © The Database Center for Life Science, CC Attribution 4.0 International. Warna dan posisi lengannya diubah."),
         ("Huruf", "Urbanist, SIL Open Font License 1.1."),
     ]
 

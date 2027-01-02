@@ -51,7 +51,7 @@ Domain meminta hal dari luar lewat protokol: `MotionSource`, `RecordingWriter`, 
 |---|---|
 | **Domain** | `TrainingDiary`: satu-satunya pemilik rencana, set, acuan, dan status jam |
 | **Data** | `WatchLink` (satu-satunya sambungan ke jam), `ReceivedStore` |
-| **Presentation** | `AppView` (navigasi), `Setup/`, `Today/`, `History/`, `References/`, `Settings/`, `Components/`, `Research/` |
+| **Presentation** | `AppView` (navigasi), `Setup/`, `Today/`, `Guide/`, `History/`, `References/`, `Settings/`, `Components/`, `Research/` |
 
 `app/Shared` berisi yang dipakai keduanya: bentuk data, pesan, aturan sinkron (`SetLedger`), penyimpanan JSON, teks, dan gaya tampilan.
 
@@ -103,6 +103,7 @@ Satu berkas menjawab satu pertanyaan dan bisa dijalankan langsung. Struktur ini 
 
 ## Yang belum selesai
 
+- Jarak ke acuan disimpan di tiap set (`distance`) dan digambar sebagai kelurusan pita. Artinya seberapa dekat gerak pergelangan dengan acuan, bukan lurusnya lengan: satu sensor di pergelangan tidak bisa mengukur itu.
 - Batas perbandingan 1,73 berasal dari data publik; diganti dengan hasil M6 di `Method`.
 - Hasil tiap repetisi disembunyikan sampai M8 lolos. Ganti `Method.judgesSingleReps`.
 - Model Core ML dilatih dari data publik. Latih ulang dengan rekaman sendiri sebelum aplikasi disebarkan; kecepatannya di jam asli belum diukur.

@@ -1,0 +1,16 @@
+{
+  "images": [
+    {
+      "filename": "trapeziusRow27-universal.heic",
+      "idiom": "universal"
+    },
+    {
+      "filename": "trapeziusRow27-watch.png",
+      "idiom": "watch"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

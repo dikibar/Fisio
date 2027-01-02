@@ -26,18 +26,19 @@ struct TargetScreen: View {
                 }
                 TargetRow(value: $item.sets, range: PlanItem.setRange,
                           text: item.movements.count == 1 ? "set\nper hari" : "set per hari\ntiap lengan", isCompact: item.movements.count > 1)
+                if onStop != nil {
+                    Button { asksToStop = true } label: {
+                        Text("Hentikan latihan ini").font(.app(17, .semibold)).foregroundStyle(.danger)
+                            .frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+                    }
+                    .padding(.top, 6)
+                }
             }
             .padding(.top, 4)
         }
         .bottomActions(on: .white) { Button("Simpan") { onSave(item) }.buttonStyle(.pill(.dark)) }
         .barTitle(item.exercise.title)
-        .toolbar {
-            if onStop != nil {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Hentikan latihan ini", systemImage: "trash") { asksToStop = true }
-                }
-            }
-        }
+        .guideLink(item.movements.first ?? Movement(exercise: item.exercise, side: .right))
         .sheet(isPresented: $asksToStop) {
             SheetCard(title: "Hentikan \(item.exercise.title)?",
                       detail: "Latihan ini hilang dari rencana di jam. Riwayat dan acuannya tetap tersimpan.") {} actions: {
@@ -109,7 +110,7 @@ private struct ArmPicker: View {
                         .dynamicTypeSize(...DynamicTypeSize.xLarge)
                     }
                     .buttonStyle(.plain)
-                    .position(x: (side == .right ? 66 : 327) * k, y: 213 * k)
+                    .position(x: (side == .right ? 66 : 327) * k, y: 243 * k)
                     .accessibilityLabel("Lengan \(side.lower)")
                     .accessibilityAddTraits(isChosen ? .isSelected : [])
                 }
@@ -117,7 +118,7 @@ private struct ArmPicker: View {
         }
     }
 
-    private static let torso = CGRect(x: -54, y: 78, width: 500, height: 375)
+    private static let torso = CGRect(x: -54, y: 108, width: 500, height: 375)
 
     private func toggle(_ side: Side) {
         let other: Side = side == .right ? .left : .right

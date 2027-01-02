@@ -20,10 +20,10 @@ struct ResultScreen: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
-            .accessibilityHint("Ketuk untuk mengoreksi jumlah")
+            .accessibilityHint("Ketuk untuk mengoreksi atau menghapus")
             .accessibilityAddTraits(.isButton)
         } actions: {
-            Button(isLast ? "Selesai" : "Set berikutnya") { flow.afterResult(set.id) }.buttonStyle(.pill())
+            Button(isLast ? "Selesai" : "Set berikutnya") { flow.afterResult(set.id) }.buttonStyle(.pill(isLast ? .dark : .main))
         }
     }
 }
@@ -33,16 +33,31 @@ private struct ComparedResult: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            Text(set.similarReps.map { "\($0) dari \(set.heights.count)" } ?? "\(set.reps) repetisi")
-                .font(.app(28, .semibold, relativeTo: .title2))
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Ribbon(heights: set.heights, staggered: true).frame(height: CGFloat(40).scaled).padding(.horizontal, 2)
+            HStack(spacing: 8) {
+                Text(set.similarReps.map { "\($0) dari \(set.heights.count)" } ?? "\(set.reps) repetisi")
+                    .font(.app(28, .semibold, relativeTo: .title2))
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                EditMark()
+            }
+            Ribbon(heights: set.heights, staggered: true)
+                .frame(minHeight: 18, idealHeight: 18, maxHeight: CGFloat(40).scaled)      // gives way to the words on a small Watch
+                .padding(.horizontal, 2)
             HStack(spacing: 6) {
                 OutcomeBadge(outcome: set.outcome).accessibilityHidden(true)
-                Message(title: set.resultTitle, detail: set.shortRepsText ?? "Target \(set.target)")
+                Message(title: set.resultTitle, detail: set.shortRepsText ?? "Target \(set.target)", lines: 2)      // the result is never cut off
             }
         }
         .foregroundStyle(.ink)
+    }
+}
+
+/// Shows that the result can be tapped to correct or delete it.
+private struct EditMark: View {
+    var body: some View {
+        Image(systemName: "pencil").font(.system(size: CGFloat(14).scaled, weight: .bold)).foregroundStyle(.ink)
+            .frame(width: CGFloat(28).scaled, height: CGFloat(28).scaled)
+            .background(.quiet, in: .circle)
+            .accessibilityHidden(true)      // the button has a hint
     }
 }
 
@@ -51,7 +66,10 @@ private struct CountedResult: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            BigNumber(value: set.reps, size: 80)
+            HStack(spacing: 8) {
+                BigNumber(value: set.reps, size: CGFloat(72).scaled)
+                EditMark()
+            }
             if set.outcome == .noReference {
                 Message(title: "repetisi", detail: "Belum ada acuan", alignment: .center)
             } else {
@@ -139,7 +157,7 @@ struct ExerciseDoneScreen: View {
             }
             .scrollIndicators(.hidden)
         } actions: {
-            Button("Latihan lain", action: flow.afterExercise).buttonStyle(.pill(.dark))
+            Button(flow.isAllDone ? "Selesai" : "Latihan lain", action: flow.afterExercise).buttonStyle(.pill(.dark))
         }
     }
 }
@@ -172,7 +190,7 @@ struct AllDoneScreen: View {
                 HStack(spacing: 8) {
                     ForEach(flow.book.plan?.items ?? []) { item in
                         ExerciseThumbnail(exercise: item.exercise, side: item.movements.first?.side ?? .right, size: CGFloat(52).scaled)
-                            .overlay(alignment: .bottomTrailing) { OutcomeBadge(outcome: .similar, size: CGFloat(22).scaled).offset(x: 4, y: 6) }
+                            .overlay(alignment: .bottomTrailing) { OutcomeBadge(outcome: outcome(of: item), size: CGFloat(22).scaled).offset(x: 4, y: 6) }
                     }
                 }
                 .accessibilityHidden(true)
@@ -181,5 +199,11 @@ struct AllDoneScreen: View {
         } actions: {
             Button("Tutup", action: flow.goHome).buttonStyle(.pill(.dark))
         }
+    }
+
+    /// The sign always means the comparison, so one set that differs shows on its exercise.
+    private func outcome(of item: PlanItem) -> WorkoutSet.Outcome {
+        let outcomes = flow.today.filter { $0.movement.exercise == item.exercise }.map(\.outcome)
+        return outcomes.contains(.different) ? .different : outcomes.contains(.similar) ? .similar : .countedOnly
     }
 }

@@ -1,217 +1,276 @@
 import SwiftUI
 
+/// What the user is doing now, and how far along they are: today, compared with the reference, and this week.
 struct TodayScreen: View {
     let diary: TrainingDiary
     var now = Date.now
+    @Binding var focus: Movement?
+    let openHistory: () -> Void
 
     var body: some View {
-        let today = diary.sets.on(now), items = diary.plan?.items ?? []
-        // The latest exercise fills the screen; before the first set that is the first one of the plan.
-        let main = today.last.flatMap { set in items.first { $0.exercise == set.movement.exercise } } ?? items.first
-        ScrollView {
-            VStack(spacing: 14) {
-                if let main {
-                    let sets = today.filter { main.movements.contains($0.movement) }
-                    MainExercise(item: main, sets: sets, all: today, day: now)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 14) {
-                        ForEach(items.filter { $0.exercise != main.exercise }) { item in
-                            OtherExercise(item: item, progress: item.progress(today), day: now)
+        let today = diary.sets.on(now)
+        if let plan = diary.plan, let current = plan.items.first(where: { $0.exercise == focus?.exercise }) ?? plan.current(today: today) {
+            let next = Assignment.next(for: current, doneToday: today)
+            let movement = next?.movement ?? today.last { $0.movement.exercise == current.exercise }?.movement ?? current.movements[0]
+            RootPage {
+                VStack(spacing: 0) {
+                    ExerciseStage(day: now, movement: movement, status: next.map(status) ?? "Selesai untuk hari ini")
+                    VStack(alignment: .leading, spacing: 34) {
+                        if today.isEmpty { StartOnWatch(isPlanOnWatch: diary.isPlanOnWatch) }      // first, so a small iPhone shows it too
+                        DayProgress(items: plan.items, today: today, current: current.exercise) { focus = $0 }
+                        StraightnessSummary(sets: diary.sets.filter { $0.movement == movement }, arm: current.movements.count > 1 ? movement.side : nil) {
+                            focus = movement
+                            openHistory()
                         }
+                        ForPhysiotherapist(diary: diary)
+                        WeekView(week: diary.sets.week(of: now), today: now)
                     }
-                } else {
-                    NoPlan()
+                    .padding(.horizontal, 24).padding(.top, 30).padding(.bottom, 28)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.white, in: .rect(topLeadingRadius: 40, topTrailingRadius: 40))
                 }
-                NextStep(diary: diary, hasTrained: !today.isEmpty)
             }
-            .padding(.horizontal, 24).padding(.bottom, 12)
-        }
-        .background {
-            ZStack(alignment: .top) {
-                Color.backdrop
-                Glow(center: UnitPoint(x: 0.6, y: 0.18))
-            }
-            .ignoresSafeArea()
-        }
-        .toolbar(.hidden, for: .navigationBar)
-    }
-}
-
-private struct MainExercise: View {
-    let item: PlanItem
-    let sets: [WorkoutSet]
-    let all: [WorkoutSet]
-    let day: Date
-
-    var body: some View {
-        let side = sets.last?.movement.side ?? item.movements.first?.side ?? .right
-        VStack(alignment: .leading, spacing: 0) {
-            Text(day.dayTitle).font(.app(17, .semibold)).foregroundStyle(.ink)
-            Text(item.exercise.title).font(.app(46, .semibold, relativeTo: .largeTitle)).tracking(-1).lineSpacing(-4)
-                .foregroundStyle(.ink).modifier(BesidePicture(width: 210)).fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
-                .accessibilityAddTraits(.isHeader)
-            Text(sets.isEmpty ? "Belum dimulai" : "\(sets.count) dari \(item.progress(sets).total) set selesai").foregroundStyle(.ink).padding(.top, 8)
-            chip.padding(.top, 14)
-            NavigationLink(value: Route.day(Calendar.current.startOfDay(for: day))) {
-                SetSummaryCard(item: item, sets: sets, all: all)
-            }
-            .buttonStyle(.plain)
-            .allowsHitTesting(!sets.isEmpty)
-            .padding(.top, 30)
-        }
-        .padding(.top, 16)
-        .background(alignment: .top) {
-            PlacedPicture(picture: .exercise(item.exercise), side: side, rect: rect(side))
-                .frame(height: 625)
-                .mask { LinearGradient(stops: [.init(color: .black, location: 0.7), .init(color: .clear, location: 0.88)], startPoint: .top, endPoint: .bottom) }
-                .padding(.horizontal, -24)
-                .offset(y: -90)      // starts behind the status bar
-        }
-    }
-
-    @ViewBuilder private var chip: some View {
-        let different = sets.filter { $0.outcome == .different }
-        if let first = different.first {
-            OutcomeChip(outcome: .different, text: different.count == 1 ? "Set \(all.number(of: first)) berbeda" : "\(different.count) set berbeda")
+            .background(.white)
         } else {
-            Text(item.exercise.muscle).font(.app(14, .semibold, relativeTo: .subheadline)).foregroundStyle(.white)
-                .padding(.horizontal, 13).padding(.vertical, 8).background(.ink, in: .capsule)
+            RootPage {
+                VStack(spacing: 32) {
+                    NoPlan()
+                    ForPhysiotherapist(diary: diary)      // what is left to discuss stays reachable
+                }
+                .padding(.horizontal, 24).padding(.bottom, 24)
+            }
+            .frame(maxWidth: .infinity)
+            .background(.backdrop)
         }
     }
 
-    private func rect(_ side: Side) -> CGRect {
-        let isRight = side == .right
-        return switch item.exercise {
-        case .forwardElevation: CGRect(x: isRight ? 90 : -90, y: 60, width: 500, height: 545)
-        case .externalRotation: CGRect(x: isRight ? 0 : -190, y: 30, width: 500, height: 545)
-        case .trapeziusRow: CGRect(x: isRight ? 10 : -170, y: 0, width: 500, height: 545)
-        }
+    private func status(_ next: Assignment) -> String {
+        "Set \(next.number) dari \(next.sets), lengan \(next.movement.side.lower), \(next.target) repetisi"
     }
 }
 
-/// One line per set, planned ones pale.
-private struct SetSummaryCard: View {
-    let item: PlanItem
-    let sets: [WorkoutSet]
-    let all: [WorkoutSet]
-
-    private struct Line: Identifiable {
-        let id: String
-        let title: String
-        let set: WorkoutSet?
-        let target: Int
-    }
-
-    private var lines: [Line] {
-        item.movements.flatMap { movement in
-            let done = sets.filter { $0.movement == movement }
-            return (0..<max(item.sets, done.count)).map { i in
-                let title = item.movements.count == 1 ? "Set \(i + 1)" : "\(movement.side.title) \(i + 1)"
-                return Line(id: title, title: title, set: i < done.count ? done[i] : nil, target: item[movement.side] ?? 12)
-            }
-        }
-    }
-
-    var body: some View {
-        VStack(spacing: 12) {
-            ForEach(lines) { line in
-                SetLine(title: line.title, set: line.set, target: line.target)
-            }
-        }
-        .padding(18)
-        .card()
-    }
-}
-
-struct SetLine: View {
-    let title: String
-    let set: WorkoutSet?
-    let target: Int
-    var showsChevron = false
+/// The exercise itself, moving twice and then resting.
+private struct ExerciseStage: View {
+    let day: Date
+    let movement: Movement
+    let status: String
+    @State private var clock = GuideClock()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        HStack(spacing: 12) {
-            Text(title).font(.app(14, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink).frame(minWidth: 40, alignment: .leading)
-            if textSize.isAccessibilitySize {
-                Spacer(minLength: 0)      // large words need the room of the drawing
-            } else {
-                Ribbon(heights: set?.heights ?? [], total: set == nil ? target : 0, showsBase: false).frame(height: 30)
+        VStack(alignment: .leading, spacing: 0) {
+            RootHeader(title: day.dayTitle, isSmall: true, action: ("Rencana", "Rencana", .plan)).padding(.bottom, 10)
+            Text(movement.exercise.title).font(.app(46, .semibold, relativeTo: .largeTitle)).tracking(-1)
+                .foregroundStyle(.ink).lineLimit(2).minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
+                .contentTransition(.opacity)
+                .accessibilityAddTraits(.isHeader)
+            Text(status).font(.app(17)).foregroundStyle(.ink).padding(.top, 4)
+            NavigationLink(value: Route.guide(movement)) {
+                VStack(alignment: .leading, spacing: 0) {
+                    if textSize.isAccessibilitySize { howTo.padding(.top, 14) }      // beside the picture it would cover the arm
+                    GuideTimeline(clock: clock) { MovingShoulder(movement: movement, progress: $0.progress) }
+                        .containerRelativeFrame(.vertical) { height, _ in min(290, height * 0.36) }     // the progress below must show too
+                        .frame(maxWidth: .infinity)
+                        .id(movement)
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))
+                        .overlay(alignment: movement.side == .right ? .bottomTrailing : .bottomLeading) {      // the movement ends higher up
+                            if !textSize.isAccessibilitySize { howTo.padding(.bottom, 14) }
+                        }
+                }
+                .contentShape(.rect)
             }
-            Text(result).font(.app(14, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink).frame(minWidth: 56, alignment: .trailing)
-            if let set, set.similarReps == nil { OutcomeBadge(outcome: set.outcome, size: 22) }
-            if showsChevron { Chevron() }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Cara gerak \(movement.exercise.title)")
+            .accessibilityHint(movement.exercise.guide.description)
+            .accessibilityAddTraits(.isButton)
         }
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            ZStack {
+                Color.backdrop.padding(.top, -900)      // also where the page is pulled down
+                Glow(center: UnitPoint(x: movement.side == .right ? 0.35 : 0.65, y: 0.5)).padding(.top, -100)
+            }
+            .padding(.bottom, -44)
+        }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: movement)
+        .task(id: movement) {
+            clock = GuideClock()
+            if !reduceMotion { try? await Task.sleep(for: .seconds(GuideMoment.duration + GuideMoment.seconds(at: 1) + 0.3)) }
+            if !Task.isCancelled { clock.hold(1) }
+        }
     }
 
-    private var result: String {
-        guard let set else { return "0 dari \(target)" }
-        return set.similarReps.map { "\($0) mirip" } ?? "\(set.reps)"
+    private var howTo: some View {
+        Label("Cara gerak", systemImage: "play.fill").font(.app(15, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink)
+            .padding(.horizontal, 16).frame(minHeight: 44).background(.white, in: .capsule)
+            .shadow(color: .danger.opacity(0.1), radius: 10, y: 4)
     }
 }
 
-private struct OtherExercise: View {
-    let item: PlanItem
-    let progress: (done: Int, total: Int)
-    let day: Date
+/// All sets of the day as one ribbon, cut where the exercise changes. Each piece also picks the exercise above.
+private struct DayProgress: View {
+    let items: [PlanItem]
+    let today: [WorkoutSet]
+    let current: Exercise
+    let pick: (Movement) -> Void
 
     var body: some View {
-        NavigationLink(value: progress.done > 0 ? Route.day(Calendar.current.startOfDay(for: day)) : .plan) {
-            VStack(alignment: .leading, spacing: 3) {
-                Spacer(minLength: 100)
-                Text(item.exercise.shortTitle).font(.app(17, .semibold)).foregroundStyle(.ink)
-                Text("\(progress.done) dari \(progress.total) set").font(.app(14, relativeTo: .subheadline)).foregroundStyle(.inkSoft)
-                HStack(spacing: 4) {
-                    ForEach(0..<progress.total, id: \.self) { i in
-                        Capsule().fill(i < progress.done ? .action : Color.ink.opacity(0.12)).frame(height: 7)
+        let progress = items.map { $0.progress(today) }, done = progress.reduce(0) { $0 + $1.done }, total = progress.reduce(0) { $0 + $1.total }
+        VStack(alignment: .leading, spacing: 16) {
+            Group {
+                if today.isEmpty {
+                    SectionTitle("Belum dimulai", detail: "\(total) set untuk hari ini")
+                } else {
+                    NavigationLink(value: Route.day(Calendar.current.startOfDay(for: today[0].start))) {
+                        HStack(alignment: .top) {
+                            SectionTitle(done == total ? "Semua set hari ini selesai" : "\(done) dari \(total) set hari ini")
+                            Spacer(minLength: 12)
+                            Chevron().padding(.top, 8)
+                        }
+                        .contentShape(.rect)
                     }
+                    .buttonStyle(.plain)
                 }
-                .padding(.top, 8)
-                .accessibilityHidden(true)
             }
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(alignment: .top) {
-                let side = item.movements.first?.side ?? .right
-                PlacedPicture(picture: .exercise(item.exercise), side: side, rect: rect(side), canvas: 166)
-                    .mask { LinearGradient(stops: [.init(color: .black, location: 0.4), .init(color: .clear, location: 0.58)], startPoint: .top, endPoint: .bottom) }
+            AdaptiveRow(alignment: .top, spacing: 4) {
+                ForEach(items) { item in
+                    let isCurrent = item.exercise == current, sets = item.progress(today)
+                    Button { pick(Assignment.next(for: item, doneToday: today)?.movement ?? item.movements[0]) } label: {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Ribbon(heights: Array(repeating: 1, count: sets.done), total: sets.total, judged: false, staggered: true, showsBase: false)
+                                .frame(height: 52)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(item.exercise.title).font(.app(15, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text("\(sets.done) dari \(sets.total)").font(.app(14, relativeTo: .subheadline)).foregroundStyle(.inkSoft).lineLimit(1)
+                            }
+                            .multilineTextAlignment(.leading)
+                            .padding(.leading, 4)
+                        }
+                        .padding(.horizontal, 8).padding(.vertical, 12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(isCurrent ? .quiet : .clear, in: .rect(cornerRadius: 24))
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(item.exercise.title), \(sets.done) dari \(sets.total) set")
+                    .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
+                }
             }
-            .clipShape(.rect(cornerRadius: 32))
-            .contentShape([.interaction, .accessibility], .rect(cornerRadius: 32))      // pictures reach outside the card
-            .card()
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private func rect(_ side: Side) -> CGRect {
-        let isRight = side == .right
-        return switch item.exercise {
-        case .forwardElevation: CGRect(x: isRight ? 0 : -10, y: -50, width: 232, height: 253)
-        case .externalRotation: CGRect(x: isRight ? -62 : -72, y: -35, width: 250, height: 273)
-        case .trapeziusRow: CGRect(x: isRight ? -50 : -40, y: -45, width: 232, height: 253)
+            .padding(.horizontal, -8)
         }
     }
 }
 
-private struct NextStep: View {
+/// The last sets of this exercise along the reference.
+private struct StraightnessSummary: View {
+    let sets: [WorkoutSet]
+    /// Named when the plan trains both.
+    let arm: Side?
+    let open: () -> Void
+
+    var body: some View {
+        let recent = Array(sets.filter { $0.outcome == .similar || $0.outcome == .different }.suffix(9)), drawn = recent.filter { $0.deviation != nil }
+        if let latest = recent.last {
+            let name = latest.movement.exercise.title + (arm.map { ", lengan \($0.lower)" } ?? "")
+            let title = "\(Stretch(sets: recent).similar) dari \(recent.count) set mirip acuan"
+            Button(action: open) {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(alignment: .top) {
+                        SectionTitle(title, detail: "\(name), \(recent.count) set terakhir." + (drawn.isEmpty ? "" : " Makin lurus pitanya, makin dekat."))
+                        Spacer(minLength: 12)
+                        Chevron().padding(.top, 8)
+                    }
+                    if !drawn.isEmpty {
+                        GeometryReader { space in
+                            ReferenceThread(stops: ReferenceThread.evenly(drawn, width: space.size.width), highlighted: [latest.id])
+                        }
+                        .frame(height: 120)
+                        .padding(.horizontal, -24)
+                    }
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(name): \(title), dari \(recent.count) set terakhir. Lihat riwayat")
+            .accessibilityAddTraits(.isButton)
+        }
+    }
+}
+
+/// One fold for each set of the week.
+private struct WeekView: View {
+    let week: [(day: Date, count: Int)]
+    let today: Date
+
+    var body: some View {
+        let total = week.reduce(0) { $0 + $1.count }, days = week.count { $0.count > 0 }, most = max(6, week.map(\.count).max() ?? 0)
+        VStack(alignment: .leading, spacing: 18) {
+            SectionTitle("\(total) set minggu ini", detail: days == 0 ? "Belum ada hari latihan" : "\(days) hari latihan")
+            HStack(alignment: .bottom, spacing: 6) {
+                ForEach(week, id: \.day) { day, count in
+                    let isToday = Calendar.current.isDate(day, inSameDayAs: today)
+                    VStack(spacing: 8) {
+                        VStack(spacing: 2) {
+                            ForEach(0..<count, id: \.self) { i in
+                                Slat().fill(i.isMultiple(of: 2) ? AnyShapeStyle(.action) : AnyShapeStyle(.action.opacity(0.72)))
+                                    .frame(height: max(4, 96 / CGFloat(most) - 2))
+                            }
+                            if count == 0 { Slat().fill(.ink.opacity(0.1)).frame(height: 5) }
+                        }
+                        Text(day.weekday).font(.app(13, isToday ? .bold : .medium, relativeTo: .caption)).foregroundStyle(isToday ? .white : .ink)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                            .frame(maxWidth: .infinity, minHeight: 28)
+                            .background(isToday ? .ink : .clear, in: .capsule)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(total) set minggu ini. " + week.filter { $0.count > 0 }.map { "\($0.day.dayTitle), \($0.count) set" }.joined(separator: ". "))
+    }
+
+    /// A band that leans like the folds of the ribbon.
+    private struct Slat: Shape {
+        func path(in rect: CGRect) -> Path {
+            let lean = min(5, rect.height * 0.5)
+            return Path {
+                $0.addLines([CGPoint(x: 0, y: lean), CGPoint(x: rect.maxX, y: 0), CGPoint(x: rect.maxX, y: rect.maxY - lean), CGPoint(x: 0, y: rect.maxY)])
+                $0.closeSubpath()
+            }
+        }
+    }
+}
+
+private struct StartOnWatch: View {
+    let isPlanOnWatch: Bool
+
+    var body: some View {
+        NavigationLink(value: Route.connect) {
+            DarkBar(title: "Mulai dari Apple Watch", detail: isPlanOnWatch ? "Rencana sudah ada di jam" : "Rencana belum sampai di jam", symbol: "applewatch")
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Covers every exercise since the last visit, unlike the numbers of one exercise above it, so it says so.
+private struct ForPhysiotherapist: View {
     let diary: TrainingDiary
-    let hasTrained: Bool
 
     var body: some View {
         let toDiscuss = diary.setsToDiscuss.count
         if toDiscuss > 0 {
             NavigationLink(value: Route.visit) {
-                DarkBar(title: "\(toDiscuss) set untuk fisioterapis", detail: "Berbeda dari acuan", symbol: "arrow.right")
-            }
-            .buttonStyle(.plain)
-        } else if !hasTrained, diary.plan?.items.isEmpty == false {
-            NavigationLink(value: Route.connect) {
-                DarkBar(title: "Mulai dari Apple Watch", detail: diary.isPlanOnWatch ? "Rencana sudah ada di jam" : "Rencana belum sampai di jam",
-                        symbol: "applewatch")
+                DarkBar(title: "\(toDiscuss) set berbeda untuk dibahas",
+                        detail: "Semua latihan, sejak \(diary.lastVisit.map { "kontrol \($0.shortDay)" } ?? "mulai latihan")", symbol: "arrow.right")
             }
             .buttonStyle(.plain)
         } else if !diary.setsSinceVisit.isEmpty {

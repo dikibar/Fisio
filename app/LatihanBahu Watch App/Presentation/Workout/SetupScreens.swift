@@ -26,7 +26,7 @@ struct WearWatchScreen: View {
                 Message(title: "Di lengan \(side.lower)", detail: "Tali pas, tidak longgar")
             }
         } actions: {
-            Button("Sudah dipasang", action: next).buttonStyle(.pill())
+            Button("Sudah dipasang", action: next).buttonStyle(.pill(.dark))
         }
     }
 }
@@ -67,19 +67,21 @@ struct SensorIntroScreen: View {
                 Message(title: "Sensor gerak", detail: "Untuk menghitung repetisi. Tidak dikirim ke server.")
             }
         } actions: {
-            Button("Lanjut", action: next).buttonStyle(.pill())
+            Button("Lanjut", action: next).buttonStyle(.pill(.dark))
         }
     }
 }
 
 struct SensorDeniedScreen: View {
+    let close: () -> Void
     let retry: () -> Void
 
     var body: some View {
         WatchScreen {
             Message(title: "Sensor belum aktif", detail: "Di iPhone, buka Pengaturan, Privasi & Keamanan, Gerakan & Kebugaran.")
         } actions: {
-            Button("Coba lagi", action: retry).buttonStyle(.pill(.dark))
+            Button("Nanti", action: close).buttonStyle(.pill(.quiet))
+            Button("Cek lagi", action: retry).buttonStyle(.pill(.dark))
         }
     }
 }

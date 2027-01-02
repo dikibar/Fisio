@@ -72,6 +72,7 @@ final class WorkoutFlow {
     var today: [WorkoutSet] { book.today(max(opened, now())) }
     var hasEnoughForReference: Bool { live.count >= Method.referenceReps && live.seconds >= Method.referenceSeconds }
     var interruptedReps: Int { draft?.counted ?? 0 }
+    var isAllDone: Bool { book.plan?.items.allSatisfy { Assignment.next(for: $0, doneToday: today) == nil } ?? false }
     var recordedReps: Int { recorded?.summary.reps ?? live.count }
 
     /// True while a set is running.
@@ -233,7 +234,7 @@ final class WorkoutFlow {
         let reference = book.references[set.movement]
         set.referenceID = reference?.summary.id
         set.referenceSwing = reference?.summary.usualSwing
-        set.outcome = reference == nil ? .noReference : .countedOnly
+        (set.outcome, set.distance) = (reference == nil ? .noReference : .countedOnly, nil)
         let planned = Exercise.allCases.map { Movement(exercise: $0, side: set.movement.side) }
             .filter { $0 != set.movement && target($0) != nil }
         guard signal.isWhole, !wasInterrupted, reference != nil || (model != nil && !planned.isEmpty) else { return save(set) }
@@ -248,7 +249,7 @@ final class WorkoutFlow {
             try await pause(.seconds(1.5))      // long enough to see what is happening
             var set = set
             let result = await comparison
-            set.outcome = result.outcome
+            (set.outcome, set.distance) = (result.outcome, result.distance)
             try Task.checkCancellation()
             if let read = result.read {
                 doubtful = (set, signal.samples)
@@ -276,7 +277,7 @@ final class WorkoutFlow {
         var set = WorkoutSet(movement: read, start: old.start, end: old.end, target: target, counted: old.counted, swings: old.swings)
         set.referenceID = reference?.summary.id
         set.referenceSwing = reference?.summary.usualSwing
-        set.outcome = Self.outcome(doubtful.samples, reference)
+        (set.outcome, set.distance) = Self.outcome(doubtful.samples, reference)
         job = .workout(Assignment(movement: read, target: target, number: today.count { $0.movement == read } + 1, sets: item.sets))
         save(set)
         if screen == .result(set.id) { screen = .exerciseSwitched(from: chosen, id: set.id) }
@@ -301,7 +302,6 @@ final class WorkoutFlow {
     }
 
     func afterExercise() {
-        let isAllDone = book.plan?.items.allSatisfy { Assignment.next(for: $0, doneToday: today) == nil } ?? false
         screen = isAllDone ? .allDone : .today
     }
 
@@ -319,6 +319,11 @@ final class WorkoutFlow {
     func stopRecording() {
         live.end()
         goHome()
+    }
+
+    /// Leaves a failed recording. The set can be trained without a reference.
+    func skipRecording() {
+        if let job { skipReference(job.movement) } else { goHome() }
     }
 
     func startAgain() {
@@ -442,26 +447,27 @@ final class WorkoutFlow {
         if book.add(set) { forgetDraft() }
     }
 
-    private nonisolated static func outcome(_ samples: [[Double]], _ reference: ReferenceRecording?) -> WorkoutSet.Outcome {
-        guard let reference else { return .noReference }
-        return Comparator.score(samples, reference: reference.samples).map { $0 > Method.limit ? .different : .similar } ?? .countedOnly
+    private nonisolated static func outcome(_ samples: [[Double]], _ reference: ReferenceRecording?) -> (WorkoutSet.Outcome, distance: Double?) {
+        guard let reference else { return (.noReference, nil) }
+        guard let score = Comparator.score(samples, reference: reference.samples) else { return (.countedOnly, nil) }
+        return (score > Method.limit ? .different : .similar, score)
     }
 
     /// The outcome, and the exercise it may have been instead. The person's own reference has the first word, then the
     /// trained model, and when that is not sure the references of the other exercises.
     private nonisolated static func compare(_ samples: [[Double]], _ reference: ReferenceRecording?, _ others: [ReferenceRecording],
-                                            _ model: ExerciseModel?, _ planned: [Movement]) async -> (outcome: WorkoutSet.Outcome, read: Movement?) {
+                                            _ model: ExerciseModel?, _ planned: [Movement]) async -> (outcome: WorkoutSet.Outcome, distance: Double?, read: Movement?) {
         await Task.detached {
-            let outcome = outcome(samples, reference)
-            guard outcome == .different || outcome == .noReference else { return (outcome, nil) }
+            let (outcome, distance) = outcome(samples, reference)
+            guard outcome == .different || outcome == .noReference else { return (outcome, distance, nil) }
             if let exercise = model.flatMap({ Recogniser.exercise(samples, with: $0) }) {
-                return (outcome, planned.first { $0.exercise == exercise })
+                return (outcome, distance, planned.first { $0.exercise == exercise })
             }
-            guard let reference else { return (outcome, nil) }
+            guard let reference else { return (outcome, distance, nil) }
             let closest = others
                 .compactMap { other in Comparator.ratio(samples, to: other.samples, than: reference.samples).map { (other.summary.movement, $0) } }
                 .min { $0.1 < $1.1 }
-            return (outcome, closest.flatMap { $0.1 < Method.otherExercise ? $0.0 : nil })
+            return (outcome, distance, closest.flatMap { $0.1 < Method.otherExercise ? $0.0 : nil })
         }.value
     }
 }

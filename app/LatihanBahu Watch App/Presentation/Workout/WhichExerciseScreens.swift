@@ -44,7 +44,7 @@ struct ExerciseSwitchedScreen: View {
                     Image(systemName: "arrow.right").font(.system(size: 18, weight: .semibold)).accessibilityHidden(true)
                     ExerciseThumbnail(exercise: set.movement.exercise, side: set.movement.side)
                 }
-                Message(title: "Jadi \(set.movement.exercise.shortTitle)", detail: "\(set.counted) repetisi ikut pindah", alignment: .center)
+                Message(title: "Jadi \(set.movement.exercise.title)", detail: "\(set.counted) repetisi ikut pindah", alignment: .center, lines: 2)
             }
         } actions: {
             Button("Lihat hasil") { flow.show(.result(set.id)) }.buttonStyle(.pill(.dark))

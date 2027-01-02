@@ -2,6 +2,8 @@ import SwiftUI
 
 struct ReferenceListScreen: View {
     let diary: TrainingDiary
+    /// False when it was opened from another screen instead of its tab.
+    var isRoot = true
 
     /// Planned movements, then references of exercises that were stopped.
     private var movements: [Movement] {
@@ -14,9 +16,11 @@ struct ReferenceListScreen: View {
             if diary.references.isEmpty {
                 NoReferences(first: movements.first)
             } else {
-                ScrollView {
+                RootPage(showsBar: !isRoot) {
                     VStack(alignment: .leading, spacing: 12) {
-                        TitleBlock(title: "Acuan", detail: "Contoh gerakanmu sendiri, direkam bersama fisioterapis.").padding(.bottom, 8)
+                        RootHeader(title: "Acuan", action: ("Rencana", "Rencana", .plan))
+                        Text("Contoh gerakanmu sendiri, direkam bersama fisioterapis.").foregroundStyle(.inkSoft)
+                            .fixedSize(horizontal: false, vertical: true).padding(.bottom, 8)
                         ForEach(movements, id: \.self) { movement in
                             ReferenceCard(movement: movement, reference: diary.reference(for: movement))
                         }
@@ -28,8 +32,10 @@ struct ReferenceListScreen: View {
         }
         .barTitle("")
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                NavigationLink(value: Route.plan) { Text("Rencana").font(.app(17, .semibold)) }
+            if diary.references.isEmpty {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: Route.plan) { Text("Rencana").font(.app(17, .semibold)) }
+                }
             }
         }
     }
@@ -74,7 +80,7 @@ private struct NoReferences: View {
             VStack(spacing: 28) {
                 TitleBlock(title: "Belum ada acuan",
                            detail: "Acuan adalah contoh gerakanmu sendiri. Rekam satu set di jam saat didampingi fisioterapis.")
-                if let first { NavigationLink("Rekam di jam", value: Route.record(first)).buttonStyle(.pill()) }
+                if let first { NavigationLink("Rekam di jam", value: Route.record(first)).buttonStyle(.pill(.dark)) }
             }
         }
     }
@@ -94,7 +100,7 @@ struct ReferenceScreen: View {
             } content: {
                 VStack(alignment: .leading, spacing: 26) {
                     TitleBlock(title: reference.recorded.fullDay,
-                               detail: "\(reference.reps) repetisi" + (used > 0 ? ", sudah dipakai untuk membandingkan \(used) set." : ". Belum dipakai untuk membandingkan."))
+                               detail: "\(reference.reps) repetisi, lengan \(movement.side.lower). " + (used > 0 ? "Sudah dipakai untuk membandingkan \(used) set." : "Belum dipakai untuk membandingkan."))
                     Ribbon(heights: reference.heights, staggered: true).frame(height: 68).padding(.horizontal, -8)
                     Text("Hasil lama tetap memakai acuan ini walau kamu menggantinya.")
                         .font(.app(14, relativeTo: .subheadline)).foregroundStyle(.inkSoft)
@@ -106,7 +112,8 @@ struct ReferenceScreen: View {
                     Button("Ganti acuan") { asksToReplace = true }.buttonStyle(.pill(.quiet))
                 }
             }
-            .barTitle(movement.title)
+            .barTitle(movement.exercise.title)      // the arm is below: both do not fit next to the guide
+            .guideLink(movement)
             .sheet(isPresented: $asksToReplace) {
                 SheetCard(title: "Ganti acuan \(reference.recorded.dayMonth)?",
                           detail: "Acuan lama tetap dipakai sampai yang baru selesai direkam di jam bersama fisioterapis.") {} actions: {
@@ -114,7 +121,7 @@ struct ReferenceScreen: View {
                         asksToReplace = false
                         onReplace()
                     }
-                    .buttonStyle(.pill())
+                    .buttonStyle(.pill(.dark))
                     Button("Batal") { asksToReplace = false }.buttonStyle(.pill(.quiet))
                 }
             }
@@ -169,6 +176,7 @@ struct RecordOnWatchScreen: View {
             }
         }
         .barTitle(old == nil ? "Rekam acuan" : "Ganti acuan")
+        .guideLink(movement)
         .onAppear {
             guard !hasAsked else { return }
             hasAsked = true

@@ -17,18 +17,23 @@ extension View {
                         .accessibilityAddTraits(.isHeader)
                 }
             }
-            .toolbarBackground(.hidden, for: .navigationBar)
     }
 
-    /// Large pictures run under the navigation bar, so the system's blur there would cut them in two.
-    @ViewBuilder func withoutTopBlur() -> some View {
-        if #available(iOS 26, *) { scrollEdgeEffectHidden(true, for: .top) } else { self }
+    /// Large pictures run under the navigation bar, so the system's blur there would cut them in two. Text that scrolls
+    /// under the bar needs it again.
+    @ViewBuilder func topBlur(isHidden: Bool) -> some View {
+        if #available(iOS 26, *) {
+            scrollEdgeEffectHidden(isHidden, for: .top)
+        } else {
+            toolbarBackground(isHidden ? .hidden : .visible, for: .navigationBar)
+        }
     }
 
     /// Buttons that stay at the bottom while the content scrolls.
     func bottomActions(on page: Color = .backdrop, @ViewBuilder _ actions: () -> some View) -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 10, content: actions)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)      // larger buttons would cover most of a small iPhone
                 .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 8)
                 .background {
                     LinearGradient(stops: [.init(color: page.opacity(0), location: 0), .init(color: page, location: 0.35)],
@@ -36,6 +41,52 @@ extension View {
                         .ignoresSafeArea()
                 }
         }
+    }
+}
+
+/// First screen of a tab: it has no navigation bar, so it keeps the status bar readable itself.
+struct RootPage<Content: View>: View {
+    /// True when it was opened from another screen and needs the way back.
+    var showsBar = false
+    @ViewBuilder let content: Content
+    @State private var isScrolled = false
+
+    var body: some View {
+        ScrollView {
+            content.onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < -8 } action: { isScrolled = $0 }
+        }
+        .toolbar(showsBar ? .visible : .hidden, for: .navigationBar)
+        .overlay(alignment: .top) {
+            if #unavailable(iOS 26) {      // later systems blur the edge themselves
+                Color.clear.frame(height: 0).background(.bar).opacity(isScrolled ? 1 : 0)
+            }
+        }
+    }
+}
+
+/// Top of every tab: what it shows on the left, and the way to its settings on the right, always at the same height.
+struct RootHeader: View {
+    let title: String
+    var isSmall = false
+    let action: (title: String, label: String, route: Route)
+
+    var body: some View {
+        AdaptiveRow(spacing: 12) {
+            Group {
+                if isSmall {
+                    Text(title).font(.app(17, .semibold)).foregroundStyle(.ink).frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    TitleBlock(title: title)
+                }
+            }
+            NavigationLink(value: action.route) {
+                Text(action.title).font(.app(15, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink).fixedSize()
+                    .padding(.horizontal, 18).frame(minHeight: 44).background(.white, in: .capsule)
+                    .shadow(color: .danger.opacity(0.1), radius: 10, y: 4)
+            }
+            .accessibilityLabel(action.label)
+        }
+        .padding(.top, 12)
     }
 }
 
@@ -81,6 +132,26 @@ struct TitleBlock: View {
         .multilineTextAlignment(alignment == .leading ? .leading : .center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: alignment == .leading ? .leading : .center)
+    }
+}
+
+/// Heading of a part of a screen.
+struct SectionTitle: View {
+    let title: String
+    var detail = ""
+
+    init(_ title: String, detail: String = "") {
+        self.title = title
+        self.detail = detail
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.app(24, .semibold, relativeTo: .title2)).tracking(-0.4).foregroundStyle(.ink).accessibilityAddTraits(.isHeader)
+            if !detail.isEmpty { Text(detail).font(.app(15, relativeTo: .subheadline)).foregroundStyle(.inkSoft) }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -133,8 +204,11 @@ struct PicturePage<Scene: View, Content: View>: View {
 
     var height: CGFloat = 440
     var edge = Edge.wave
+    /// Keeps the bar title readable on dark muscle.
+    var fadesTop = true
     @ViewBuilder let scene: Scene
     @ViewBuilder let content: Content
+    @State private var textIsUnderBar = false
 
     var body: some View {
         ScrollView {
@@ -149,18 +223,19 @@ struct PicturePage<Scene: View, Content: View>: View {
                     }
                 }
                 .containerRelativeFrame(.vertical) { available, _ in min(height, available * 0.58) }     // leaves room for the text on small phones
-                .overlay(alignment: .top) {      // keeps the bar title readable on dark muscle
-                    LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 150)
+                .overlay(alignment: .top) {
+                    LinearGradient(colors: [.white.opacity(0.85), .white.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 150).opacity(fadesTop ? 1 : 0)
                 }
                 .clipped()
                 content
                     .padding(.horizontal, 24).padding(.bottom, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(bottom)
+                    .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).minY < 110 } action: { textIsUnderBar = $0 }
             }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .withoutTopBlur()
+        .topBlur(isHidden: !textIsUnderBar)
         .ignoresSafeArea(edges: .top)
         .background(bottom, ignoresSafeAreaEdges: .all)
     }

@@ -11,7 +11,7 @@ struct IconRow: View {
     var isFilled = false
 
     var body: some View {
-        HStack(spacing: 16) {
+        AdaptiveRow(spacing: 16) {
             Image(systemName: symbol)
                 .font(.system(size: 18, weight: .semibold))
                 .foregroundStyle(isFilled ? .white : .ink)
@@ -22,7 +22,9 @@ struct IconRow: View {
             Spacer(minLength: 0)
             switch trailing {
             case .none: EmptyView()
-            case .done: OutcomeBadge(outcome: .similar, size: 30).accessibilityLabel("Selesai")
+            case .done:      // a plain check; the round sign means "mirip acuan"
+                Image(systemName: "checkmark").font(.system(size: 18, weight: .bold)).foregroundStyle(.action)
+                    .accessibilityElement(children: .ignore).accessibilityLabel("Selesai")
             case .chevron: Chevron()
             }
         }
@@ -68,7 +70,7 @@ struct StepsCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 26) {
             ForEach(steps) { step in
-                HStack(spacing: 16) {
+                AdaptiveRow(spacing: 16) {
                     Text(step.id, format: .number).font(.app(17, .semibold)).foregroundStyle(.ink)
                         .frame(width: 48, height: 48).background(.quiet, in: .circle)
                     RowText(title: step.title, detail: step.detail)
@@ -108,13 +110,14 @@ struct ExerciseTile: View {
 struct ExerciseCard<Content: View>: View {
     let movement: Movement
     var isHighlighted = true
+    var height: CGFloat = 172
     @ViewBuilder let content: Content
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         content
             .padding(20)
-            .frame(maxWidth: .infinity, minHeight: 172, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: height, alignment: .topLeading)
             .background {
                 ZStack {
                     Glow(center: UnitPoint(x: 1, y: 0)).opacity(0.6)
@@ -215,6 +218,7 @@ struct ArrowLabel: View {
 
     var body: some View {
         Text(title)
+            .padding(.horizontal, 48)      // stays in the middle, clear of the arrow
             .frame(maxWidth: .infinity)
             .overlay(alignment: .trailing) {
                 Image(systemName: "arrow.right").font(.system(size: 17, weight: .semibold))

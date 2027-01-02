@@ -10,24 +10,24 @@ struct SetupView: View {
     let refresh: () -> Void
     let onDone: () -> Void
     @State private var items: [PlanItem] = []
-    @State private var path: [Step] = []
+    @State private var path = NavigationPath()      // steps, and routes such as the guide
     @State private var hasSeenSummary = false
 
     var body: some View {
         NavigationStack(path: $path) {
-            WelcomeScreen { path = [.choose] }
+            WelcomeScreen { path.append(Step.choose) }
                 .navigationDestination(for: Step.self) { step in
                     switch step {
                     case .choose:
-                        ChooseScreen(items: $items, showUnsupported: { path.append(.unsupported) }) {
-                            if let first = items.first { path.append(.target(first)) }
+                        ChooseScreen(items: $items, showUnsupported: { path.append(Step.unsupported) }) {
+                            if let first = items.first { path.append(Step.target(first)) }
                         }
                     case .unsupported: UnsupportedScreen { path.removeLast() }
                     case .target(let item): TargetScreen(item: item) { save($0) }
                     case .summary:
-                        SummaryScreen(items: $items, edit: { path.append(.target($0)) }) {
+                        SummaryScreen(items: $items, edit: { path.append(Step.target($0)) }) {
                             diary.save(items)
-                            path = [.connect]      // the plan is saved, so there is no way back into the draft
+                            path = NavigationPath([Step.connect])      // the plan is saved, so there is no way back into the draft
                         }
                     case .connect: ConnectScreen(diary: diary, checkAgain: refresh, onDone: onDone).navigationBarBackButtonHidden()
                     case .countFirst: CountFirstScreen()
@@ -46,7 +46,7 @@ struct SetupView: View {
             return hasSeenSummary ? old : PlanItem(old.exercise, right: item.right, left: item.left, sets: item.sets)
         }
         hasSeenSummary = true
-        path = [.choose, .summary]
+        path = NavigationPath([Step.choose, .summary])
     }
 }
 
@@ -73,7 +73,7 @@ private struct WelcomeScreen: View {
                 .padding(.top, -space.safeAreaInsets.top)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .withoutTopBlur()
+            .topBlur(isHidden: true)
         }
         .background(.white)
         .bottomActions(on: .white) { Button(action: next) { ArrowLabel(title: "Mulai") }.buttonStyle(.pill(.dark)) }
@@ -117,7 +117,7 @@ private struct ChooseScreen: View {
                 ForEach(Exercise.allCases) { exercise in
                     let isChosen = items.contains { $0.exercise == exercise }
                     Button { toggle(exercise) } label: {
-                        ExerciseCard(movement: Movement(exercise: exercise, side: .right), isHighlighted: isChosen) {
+                        ExerciseCard(movement: Movement(exercise: exercise, side: .right), isHighlighted: isChosen, height: 148) {
                             ChoiceLabel(exercise: exercise, isChosen: isChosen)
                         }
                     }
@@ -125,17 +125,17 @@ private struct ChooseScreen: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
                 }
-                Button(action: showUnsupported) {
-                    Text("Latihanku tidak ada di sini").font(.app(17, .semibold)).foregroundStyle(.danger)
-                        .frame(maxWidth: .infinity, minHeight: 50).contentShape(.rect)
-                }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 24).padding(.bottom, 12)
         }
         .background(.backdrop)
         .bottomActions {
             Button(action: next) { ArrowLabel(title: "Lanjut") }.buttonStyle(.pill(.dark))
                 .disabled(items.isEmpty).opacity(items.isEmpty ? 0.35 : 1)
+            Button(action: showUnsupported) {      // below the list it would be hidden
+                Text("Latihanku tidak ada di sini").font(.app(17, .semibold)).foregroundStyle(.danger)
+                    .frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+            }
         }
         .barTitle("")
     }
@@ -160,13 +160,15 @@ private struct ChoiceLabel: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(exercise.title).font(.app(23, .semibold, relativeTo: .title2)).foregroundStyle(.ink)
                 .modifier(BesidePicture(width: 120))
-            Text(exercise.equipment).font(.app(14, relativeTo: .subheadline)).foregroundStyle(.inkSoft)
             Spacer(minLength: 8)
-            Image(systemName: isChosen ? "checkmark" : "plus")
-                .font(.system(size: 14, weight: .bold)).foregroundStyle(isChosen ? .white : .ink)
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: 36, height: 36).background(isChosen ? .ink : .quiet, in: .circle)
-                .accessibilityHidden(true)
+            HStack(spacing: 10) {
+                Image(systemName: isChosen ? "checkmark" : "plus")
+                    .font(.system(size: 14, weight: .bold)).foregroundStyle(isChosen ? .white : .ink)
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 36, height: 36).background(isChosen ? .ink : .quiet, in: .circle)
+                    .accessibilityHidden(true)
+                Text(exercise.equipment).font(.app(14, relativeTo: .subheadline)).foregroundStyle(.inkSoft)
+            }
         }
         .multilineTextAlignment(.leading)
     }
@@ -190,7 +192,7 @@ private struct UnsupportedScreen: View {
                         VStack(alignment: .leading, spacing: 8) {
                             PlacedPicture(picture: .exercise(exercise), rect: rect(exercise), canvas: 107)
                                 .frame(height: 100).background(.notice).clipShape(.rect(cornerRadius: 26))
-                            Text(exercise.shortTitle).font(.app(14, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink)
+                            Text(exercise.title).font(.app(14, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink)
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -220,7 +222,7 @@ private struct SummaryScreen: View {
             VStack(spacing: 10) {
                 TitleBlock(title: "Sudah sesuai arahan fisioterapis?").padding(.bottom, 12)
                 ForEach(items) { item in SummaryCard(item: item) { edit(item) } }
-                Text("Target bisa diubah kapan saja dari tab Acuan.")
+                Text("Target bisa diubah kapan saja lewat Rencana di Hari ini.")
                     .foregroundStyle(.inkSoft).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 14)
             }
             .padding(.horizontal, 24)

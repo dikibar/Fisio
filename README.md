@@ -24,6 +24,8 @@ This project asks something smaller: **does this set differ from *your own* exam
 
 The app has one trained model, and it only answers *which exercise was this?* It never judges how the movement was done, and the Watch asks the person before it changes anything. Similar or different always comes from the person's own reference. The network earned its place on the same second halves of SPAR sets, with people it had not seen: the references alone noticed 71% of the sets of another exercise, the app's rule with the network 94%, both without a needless question in 120 sets.
 
+Both apps also show how each exercise is done: a moving anatomy picture with the trained muscle, the general angles, and three steps. The app does not measure angles. Where the movements come from, and what a physiotherapist still has to check, is in [design/guide](design/guide/README.md).
+
 Python is where the method is tested, and Swift has to give the same result on [made-up signals](ml/fixtures).
 
 ## Results on public data

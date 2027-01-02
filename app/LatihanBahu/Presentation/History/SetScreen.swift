@@ -18,13 +18,13 @@ struct SetScreen: View {
             PicturePage(height: 444) {
                 SetPicture(set: set)
             } content: {
-                SetDetails(set: set, reference: diary.reference(set.referenceID))
+                SetDetails(set: set, reference: diary.reference(set.referenceID), history: history(set))
             }
             .bottomActions(on: .white) {
                 if canRecord {
                     NavigationLink("Rekam acuan di jam", value: Route.record(set.movement)).buttonStyle(.pill(.dark))
                 }
-                Button("Koreksi jumlah") { question = .correct }.buttonStyle(.pill(set.outcome == .different ? .dark : .quiet))
+                Button("Koreksi jumlah") { question = .correct }.buttonStyle(.pill(.quiet))
             }
             .barTitle("\(set.movement.exercise.title), set \(number)")
             .toolbar {
@@ -32,10 +32,15 @@ struct SetScreen: View {
             }
             .sheet(item: $question) { question in
                 switch question {
-                case .correct: CorrectSheet(set: set) { diary.correct(id, to: $0) }
+                case .correct:
+                    CorrectSheet(set: set) {
+                        diary.correct(id, to: $0)
+                        Feedback.saved()
+                    }
                 case .delete:
                     DeleteSheet(number: number) {
                         diary.delete(id)
+                        Feedback.saved()
                         dismiss()
                     }
                 }
@@ -43,6 +48,12 @@ struct SetScreen: View {
         } else {
             ContentUnavailableView("Set ini sudah dihapus", systemImage: "trash")
         }
+    }
+
+    /// This set and the ones before it, along the reference. Empty when this one has no place there.
+    private func history(_ set: WorkoutSet) -> [WorkoutSet] {
+        guard set.deviation != nil else { return [] }
+        return diary.sets.filter { $0.movement == set.movement && $0.deviation != nil && $0.start <= set.start }.suffix(7)
     }
 }
 
@@ -79,6 +90,7 @@ struct ExerciseScene: View {
 private struct SetDetails: View {
     let set: WorkoutSet
     let reference: ReferenceSummary?
+    let history: [WorkoutSet]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -95,6 +107,16 @@ private struct SetDetails: View {
                 OutcomeChip(outcome: set.outcome, text: set.resultTitle)
             }
             Text(explanation).foregroundStyle(.inkSoft).fixedSize(horizontal: false, vertical: true)
+            if !history.isEmpty {
+                SectionTitle("Kelurusan set ini", detail: "Makin lurus pitanya, makin dekat dengan acuanmu").padding(.top, 14)
+                GeometryReader { space in
+                    ReferenceThread(stops: ReferenceThread.evenly(history, width: space.size.width), highlighted: [set.id])
+                }
+                .frame(height: 150)
+                .padding(.horizontal, -24)
+                .accessibilityElement()
+                .accessibilityLabel(set.straightnessText ?? "")
+            }
         }
         .padding(.top, 8)
     }

@@ -4,6 +4,8 @@ import SwiftUI
 struct WatchScreen<Content: View, Actions: View>: View {
     var title = ""
     var back: (() -> Void)?
+    /// Opens the guide from the top line, where the bottom has no room for it.
+    var howTo: (() -> Void)?
     /// Shown behind the content, on the side that is trained.
     var movement: Movement?
     var glows = false
@@ -32,7 +34,7 @@ struct WatchScreen<Content: View, Actions: View>: View {
             }
             .ignoresSafeArea()
         }
-        .overlay { TopLine(title: title, back: back) }
+        .overlay { TopLine(title: title, back: back, howTo: howTo) }
         .toolbarColorScheme(.light, for: .navigationBar)   // a dark clock on the white screen
     }
 }
@@ -41,6 +43,7 @@ struct WatchScreen<Content: View, Actions: View>: View {
 private struct TopLine: View {
     let title: String
     let back: (() -> Void)?
+    let howTo: (() -> Void)?
 
     var body: some View {
         GeometryReader { space in
@@ -52,6 +55,18 @@ private struct TopLine: View {
                         .font(.system(size: 17, weight: .semibold))
                         .frame(width: 40, height: 40, alignment: .leading)
                         .contentShape(.rect)
+                } else if let howTo {
+                    Button(action: howTo) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "play.fill").font(.system(size: 11, weight: .bold)).accessibilityHidden(true)
+                            Text("Cara")
+                        }
+                            .font(.app(15, .semibold)).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                            .frame(minWidth: 44, minHeight: 40, alignment: .leading)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Cara gerak")
                 } else {
                     Text(title).font(.app(15)).foregroundStyle(.inkSoft)
                         .dynamicTypeSize(...DynamicTypeSize.xxLarge)     // the clock next to it does not grow either
@@ -65,23 +80,31 @@ private struct TopLine: View {
     }
 }
 
+/// The movement, twice. It stops while the arm is held at the end.
 private struct ShoulderBackdrop: View {
     let movement: Movement
+    @State private var clock = GuideClock()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { space in
-            let isRight = movement.side == .right, w = space.size.width
-            ZStack(alignment: .topLeading) {
+            let isRight = movement.side == .right, size = space.size.height * 0.64
+            ZStack(alignment: .top) {
                 Glow(center: UnitPoint(x: isRight ? 0.2 : 0.8, y: 0.2))
-                ShoulderPicture(picture: .exercise(movement.exercise), side: movement.side)
-                    .frame(width: w * 1.06, height: w * 1.16)
-                    .offset(x: isRight ? -w * 0.05 : -w * 0.01, y: movement.exercise == .forwardElevation ? space.size.height * 0.03 : -space.size.height * 0.1)
+                GuideTimeline(clock: clock) { MovingShoulder(movement: movement, progress: $0.progress, showsPath: false) }
+                    .frame(width: size, height: size)
+                    .padding(.top, space.size.height * 0.09)      // the clock stays clear of the neck
                     .mask {
-                        LinearGradient(stops: [.init(color: .clear, location: 0.02), .init(color: .black, location: 0.2),   // keeps the clock readable
-                                               .init(color: .black, location: 0.42), .init(color: .clear, location: 0.68)],
+                        LinearGradient(stops: [.init(color: .clear, location: 0.14), .init(color: .black, location: 0.24),
+                                               .init(color: .black, location: 0.66), .init(color: .clear, location: 0.92)],
                                        startPoint: .top, endPoint: .bottom)
                     }
             }
+            .frame(width: space.size.width, height: space.size.height, alignment: .top)
+        }
+        .task {
+            if !reduceMotion { try? await Task.sleep(for: .seconds(GuideMoment.duration + GuideMoment.seconds(at: 1) + 0.3)) }
+            clock.hold(1)
         }
     }
 }
@@ -91,12 +114,13 @@ struct Message: View {
     let title: String
     var detail = ""
     var alignment = HorizontalAlignment.leading
+    var lines = 1
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         VStack(alignment: alignment, spacing: 1) {
             Text(title).font(.app(19, .semibold, relativeTo: .headline)).foregroundStyle(.ink)
-                .lineLimit(textSize.isAccessibilitySize ? nil : 1)
+                .lineLimit(textSize.isAccessibilitySize ? nil : lines)
                 .minimumScaleFactor(0.75)
             if !detail.isEmpty {
                 Text(detail).font(.app(15, relativeTo: .subheadline)).foregroundStyle(.inkSoft)

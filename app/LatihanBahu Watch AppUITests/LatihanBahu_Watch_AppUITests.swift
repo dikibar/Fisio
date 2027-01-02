@@ -10,14 +10,43 @@ final class LatihanBahuWatchUITests: XCTestCase {
     @MainActor
     private func audit(_ names: String...) throws {
         for name in names {
-            let app = XCUIApplication()
-            app.launchArguments = ["-sampel", name]
-            app.launch()
-            XCTAssertLessThan(app.frame.width, 260, "this is not a Watch screen")
-            try app.performAccessibilityAudit { issue in
-                XCTFail("\(name): \(issue.compactDescription) | \(issue.element?.label ?? "-") \(issue.element?.frame ?? .zero)")
-                return true
-            }
+            try check(open(name), name)
+        }
+    }
+
+    /// The guide opens from the screen before a set.
+    @MainActor func testGuide() throws {
+        for name in ["prepare", "row", "left", "invite"] {
+            let app = open(name)
+            app.buttons["Cara gerak"].tap()
+            let guide = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lengan lurus'")).firstMatch
+            XCTAssert(guide.waitForExistence(timeout: 5))
+            guide.tap()      // a still picture is easier to check
+            XCUIDevice.shared.rotateDigitalCrown(delta: -5)
+            let start = guide.value as? String ?? ""
+            XCTAssert(start.hasPrefix(name == "row" ? "35°" : "0°"), start)
+            XCUIDevice.shared.rotateDigitalCrown(delta: 0.3)
+            XCTAssertNotEqual(guide.value as? String, start)
+            let picture = XCTAttachment(screenshot: app.screenshot())
+            picture.name = "guide-\(name)"
+            picture.lifetime = .keepAlways
+            add(picture)
+            try check(app, "guide \(name)")
+        }
+    }
+
+    @MainActor private func open(_ name: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-sampel", name]
+        app.launch()
+        XCTAssertLessThan(app.frame.width, 260, "this is not a Watch screen")
+        return app
+    }
+
+    @MainActor private func check(_ app: XCUIApplication, _ name: String) throws {
+        try app.performAccessibilityAudit { issue in
+            XCTFail("\(name): \(issue.compactDescription) | \(issue.element?.label ?? "-") \(issue.element?.frame ?? .zero)")
+            return true
         }
     }
 }
