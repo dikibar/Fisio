@@ -56,14 +56,17 @@ def arm_set(n, angle, seconds, rng, order=(0, 1, 2, 3, 4, 5)):
     return (x + rng.normal(0, 0.02, x.shape)).round(4)
 
 
-def arm(exercise, side, angles, rng, crown=1, twist=0.0):
+def arm(exercise, side, angles, rng, crown=1, twist=0.0, hangs=False):
     """A stiff arm that goes out to each of `angles` (degrees) and back: what the Watch feels, and the real angle.
 
     World: x to the right, y ahead, z up. The palm is held between "to the body" and "to the back".
-    Another crown side turns the Watch half a turn; `twist` turns the forearm on the way out."""
+    Another crown side turns the Watch half a turn; `twist` turns the forearm on the way out.
+    With `hangs` the arm is straight down first and then goes to where the exercise begins."""
     begin = -35 if exercise == "trapezius_row" else 0
     way = np.concatenate([np.zeros(HZ)] + [np.r_[h, h[::-1], np.zeros(10)] * (a - begin) for a in angles
                                            for h in [(1 - np.cos(np.pi * (np.arange(65) + 0.5) / 65)) / 2]] + [np.zeros(HZ)])
+    if hangs:
+        way = np.r_[np.full(HZ, -begin), -begin * (1 + np.cos(np.pi * np.arange(HZ) / HZ)) / 2, way]
     real, out = begin + way, 1 if side == "R" else -1
 
     def about(axis, degrees):
@@ -120,12 +123,12 @@ def write_reference():
 
 def write_angles():
     saved = []
-    for i, (exercise, side, angles, crown, twist) in enumerate((("forward_elevation", "R", (90, 62, 110), 1, 60), ("external_rotation", "L", (45, 28, 50), -1, 0),
-                                                                 ("external_rotation", "R", (45, 30, 45), 1, 0), ("trapezius_row", "L", (25, 12, 30), 1, 0),
-                                                                 ("trapezius_row", "R", (25, 12, 30), -1, 0))):
-        x = arm(exercise, side, angles, np.random.default_rng(10 + i), crown, twist)[0].round(4)
+    for i, (exercise, side, angles, crown, twist, hangs) in enumerate((("forward_elevation", "R", (90, 62, 110), 1, 60, False), ("external_rotation", "L", (45, 28, 50), -1, 0, False),
+                                                                 ("external_rotation", "R", (45, 30, 45), 1, 0, False), ("trapezius_row", "L", (25, 12, 30), 1, 0, False),
+                                                                 ("trapezius_row", "R", (25, 25, 25), -1, 0, True))):
+        x = arm(exercise, side, angles, np.random.default_rng(10 + i), crown, twist, hangs)[0].round(4)
         now, peaks = measure(x, exercise, side)
-        assert np.abs(peaks - angles).max() < 5, (exercise, side, peaks)
+        assert np.abs(peaks - angles)[hangs:].max() < 5, (exercise, side, peaks)
         saved.append(dict(exercise=exercise, side=side, samples=x.tolist(), now=now.round(6).tolist(), peaks=peaks.round(6).tolist()))
     path = Path(__file__).parent / "fixtures/angles.json"
     path.write_text(json.dumps(dict(hz=HZ, cases=saved), separators=(",", ":")) + "\n")

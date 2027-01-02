@@ -15,6 +15,7 @@ import numpy as np
 from counter import V1, RepCounter
 from data import EXERCISES, HZ, spar
 
+RISE = 5.0                                                # degrees up from the lowest point before a rep has a top
 PULL = 0.5                                                # share per second by which gravity follows the accelerometer
 
 
@@ -34,7 +35,7 @@ class ArmAngle:
         self.down = None                                  # gravity as the Watch feels it
         self.hand = 0                                     # the way to the hand along the Watch's x, which depends on the crown
         self.turned = self.start = self.now = 0.0
-        self.peak = None
+        self.low = self.peak = None                       # since the last counted rep
         self.peaks = []                                   # one for each counted rep
 
     def add(self, sample, counter, counted, dt=1 / HZ):
@@ -52,18 +53,20 @@ class ArmAngle:
             # A rep is counted half way back; until then it is measured from its own start.
             self.now = math.degrees(self.turned - self.start)
         elif self.exercise == "trapezius_row":
-            n = counter.axis if any(counter.axis) else (0.0, 0.0, 1.0)
+            n = counter.axis if counter.direction else (0.0, 0.0, 1.0)      # before the first swing the axis is noise
             # The axis for moving back points out of the screen or along the strap, however the palm is held.
             if self.hand * n[1] + self.out * n[2] < 0:
                 n = tuple(-v for v in n)
             self.now = math.degrees(math.atan2(-dot(n, cross((self.hand, 0, 0), down)), self.hand * (down[0] - n[0] * dot(n, down))))
         else:
             self.now = math.degrees(math.acos(max(-1.0, min(1.0, self.hand * down[0]))))
-        if counter.outward:
+        # The way down from the rep before does not count. The counter's "outward" cannot tell: it may have begun the other way round.
+        self.low = self.now if self.low is None else min(self.low, self.now)
+        if self.now > self.low + RISE:
             self.peak = self.now if self.peak is None else max(self.peak, self.now)
         if counted:
             self.peaks.append(self.now if self.peak is None else self.peak)
-            self.peak = None
+            self.low = self.peak = None
         return self.now
 
 

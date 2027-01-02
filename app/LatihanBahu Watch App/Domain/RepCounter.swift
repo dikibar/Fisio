@@ -14,8 +14,8 @@ nonisolated struct RepCounter {
     private var squares = SIMD3<Double>()   // xx yy zz
     private var mixed = SIMD3<Double>()     // xy xz yz
     private var low = 0.0, high = 0.0
-    private var direction = 0.0             // sign of the outward swing, 0 before the first one
-    private(set) var isOutward = false
+    private(set) var direction = 0.0             // sign of the outward swing, 0 before the first one
+    private var isOutward = false
     private var base = 0.0, peak = 0.0
 
     /// - Returns: true when this sample completes a rep.

@@ -248,8 +248,8 @@ class Study(unittest.TestCase):
 class Angle(unittest.TestCase):
     """Made-up arms whose real angle is known, with the forces of the movement and sensor noise."""
 
-    def check(self, exercise, side, angles, crown=1, twist=0.0):
-        x, real = arm(exercise, side, angles, np.random.default_rng(3), crown, twist)
+    def check(self, exercise, side, angles, crown=1, twist=0.0, hangs=False):
+        x, real = arm(exercise, side, angles, np.random.default_rng(3), crown, twist, hangs)
         now, peaks = measure(x, exercise, side)
         self.assertEqual(len(peaks), len(angles))
         return now, real, peaks
@@ -265,7 +265,24 @@ class Angle(unittest.TestCase):
     def test_now_follows_the_arm(self):
         for exercise in ("forward_elevation", "trapezius_row"):
             now, real, _ = self.check(exercise, "R", (80, 80))
-            self.assertLess(np.abs(now - real)[HZ:].max(), 8, exercise)
+            self.assertLess(np.abs(now - real)[HZ:].max(), 10, exercise)      # largest before a row's first swing shows its axis
+
+    def test_a_row_may_begin_with_a_hanging_arm(self):
+        """Going to the front is then the first swing, so a rep is counted on the way to its end instead of back."""
+        for side in "LR":
+            for crown in (1, -1):
+                _, _, peaks = self.check("trapezius_row", side, (25,) * 8, crown, hangs=True)
+                np.testing.assert_allclose(peaks[1:], 25, atol=5)
+
+    def test_a_short_rep_does_not_keep_the_angle_of_the_one_before(self):
+        for exercise, angles in (("forward_elevation", (90, 30, 90)), ("trapezius_row", (25, -12, 25))):
+            _, _, peaks = self.check(exercise, "R", angles)
+            np.testing.assert_allclose(peaks, angles, atol=5)
+
+    def test_an_arm_at_rest_shows_no_other_angle(self):
+        for seed in range(40):
+            x, real = arm("trapezius_row", "LR"[seed % 2], (25,), np.random.default_rng(seed), crown=(-1) ** (seed // 2))
+            self.assertLess(measure(x, "trapezius_row", "LR"[seed % 2])[0][:HZ].max(), 10)
 
     def test_turning_the_forearm_does_not_raise_the_arm(self):
         _, _, peaks = self.check("forward_elevation", "R", (90, 90), twist=60)
