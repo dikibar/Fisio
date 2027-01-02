@@ -34,7 +34,7 @@ private struct CurrentScreen: View {
         case .today: TodayScreen(flow: flow)
         case .invite(let movement): InviteScreen(flow: flow, movement: movement)
         case .prepare(let assignment): PrepareScreen(flow: flow, assignment: assignment)
-        case .countdown: CountdownScreen(left: flow.countdown)
+        case .countdown: CountdownScreen(left: flow.countdown, ready: (flow.job?.movement.exercise ?? .forwardElevation).guide.ready)
         case .counting: CountingScreen(flow: flow)
         case .confirmEnd: ConfirmEndScreen(flow: flow)
         case .interrupted: InterruptedScreen(flow: flow)

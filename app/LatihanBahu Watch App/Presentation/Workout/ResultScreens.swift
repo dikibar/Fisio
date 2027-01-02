@@ -12,7 +12,9 @@ struct ResultScreen: View {
     var body: some View {
         WatchScreen(title: flow.setTitle) {
             Button { flow.show(.correct(set.id)) } label: {
-                if set.outcome == .similar || set.outcome == .different {
+                if set.reachedText != nil {
+                    AngleResult(set: set)
+                } else if set.outcome == .similar || set.outcome == .different {
                     ComparedResult(set: set)
                 } else {
                     CountedResult(set: set)
@@ -25,6 +27,34 @@ struct ResultScreen: View {
         } actions: {
             Button(isLast ? "Selesai" : "Set berikutnya") { flow.afterResult(set.id) }.buttonStyle(.pill(isLast ? .dark : .main))
         }
+    }
+}
+
+private struct AngleResult: View {
+    let set: WorkoutSet
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Text("\(set.reachedReps ?? 0) dari \(set.angles?.count ?? 0)").font(.app(30, .semibold, relativeTo: .title2)).lineLimit(1).minimumScaleFactor(0.7)
+                EditMark()
+            }
+            Text((set.corrected == nil ? "repetisi " : "") + "sampai \(set.movement.exercise.placeText(set.targetAngle ?? 0))" + (set.corrected.map { ", dikoreksi jadi \($0)" } ?? "")).font(.app(15, relativeTo: .subheadline))
+                .lineLimit(1).minimumScaleFactor(0.7)
+            AngleRibbon(set: set)
+                .frame(minHeight: 18, idealHeight: 18, maxHeight: CGFloat(50).scaled)      // gives way to the words on a small Watch
+                .padding(.vertical, 2)
+            HStack(spacing: 6) {
+                if set.outcome == .similar || set.outcome == .different { OutcomeBadge(outcome: set.outcome).accessibilityHidden(true) }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(set.meanText ?? "").font(.app(17, .semibold, relativeTo: .headline))
+                    Text(set.resultTitle).font(.app(15, relativeTo: .subheadline)).foregroundStyle(.inkSoft)
+                }
+                .lineLimit(1).minimumScaleFactor(0.6)      // the result is never cut off
+            }
+        }
+        .foregroundStyle(.ink)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

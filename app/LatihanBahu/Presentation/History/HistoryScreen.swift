@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// How one exercise develops: its sets along the reference, one day up close, and this week next to the week before.
+/// How one exercise develops: its sets along the reference, or how far the arm came on the last days, and one day up close.
 struct HistoryScreen: View {
     let diary: TrainingDiary
     var now = Date.now
@@ -125,9 +125,13 @@ private struct Development: View {
     var body: some View {
         let days = sets.byDay().reversed().map { (day: $0.day, sets: $0.movements.flatMap(\.sets)) }
         let month = Stretch(sets: sets.lastDays(28, until: now)), selected = days.first { $0.day == picked } ?? days[days.count - 1]
+        let target = diary.targetAngle(for: movement)
         VStack(alignment: .leading, spacing: 0) {
             Group {
-                if month.compared > 0 {
+                if let latest = days.last(where: { Stretch(sets: $0.sets).meanAngle != nil }), let mean = Stretch(sets: latest.sets).meanAngle {
+                    TitleBlock(title: "\(movement.exercise.placeText(mean)) dari target \(movement.exercise.placeText(target))",
+                               detail: "\(movement.exercise.title), rata-rata \(Calendar.current.isDateInToday(latest.day) ? "hari ini" : latest.day.dayMonth)")
+                } else if month.compared > 0 {
                     TitleBlock(title: "\(month.similar) dari \(month.compared) set mirip acuan", detail: "28 hari terakhir")
                 } else if diary.reference(for: movement) == nil, diary.plan?.trains(movement) == true {
                     VStack(alignment: .leading, spacing: 16) {
@@ -139,7 +143,10 @@ private struct Development: View {
                 }
             }
             .padding(.horizontal, 24).padding(.top, 30)
-            if sets.contains(where: { $0.deviation != nil }) {
+            if sets.contains(where: { $0.meanAngle != nil }) {
+                AngleFan(movement: movement, target: target, days: days.compactMap { day in Stretch(sets: day.sets).meanAngle.map { (day.day, $0) } }.suffix(4))
+                Text("Perkiraan dari sensor jam.").font(.app(15, relativeTo: .subheadline)).foregroundStyle(.inkSoft).padding(.horizontal, 24).padding(.top, 10)
+            } else if sets.contains(where: { $0.deviation != nil }) {
                 // shortcut: 30 days keep the drawing below the largest texture; load in parts when people want to look further back
                 ThreadChart(days: days.suffix(30), selected: selected.day) { picked = $0 }.padding(.top, 22)
                 Text("Garis tengah adalah acuanmu. Makin lurus pitanya, makin dekat gerakmu. Di luar jalur berarti berbeda."
@@ -148,10 +155,53 @@ private struct Development: View {
                     .padding(.horizontal, 24).padding(.top, 14)
             }
             OneDay(day: selected.day, sets: selected.sets).padding(.horizontal, 24).padding(.top, 34)
-            WeekComparison(now: Stretch(sets: sets.lastDays(7, until: now)), before: Stretch(sets: sets.lastDays(7, until: now, skipping: 7)),
-                           target: diary.plan?.items.first { $0.exercise == movement.exercise }?[movement.side])
-                .padding(.horizontal, 24).padding(.top, 44)
         }
+    }
+}
+
+/// The last days as positions of the arm, the newest strongest.
+private struct AngleFan: View {
+    let movement: Movement
+    let target: Double
+    let days: [(day: Date, angle: Double)]
+    private static let fills: [Color] = [.action, .action.opacity(0.65), .action.opacity(0.35), .action.opacity(0.18)]
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    var body: some View {
+        let exercise = movement.exercise, start = exercise.guide.measuredStart, isRight = movement.side == .right
+        let newestFirst = Array(days.reversed().enumerated())
+        VStack(alignment: .leading, spacing: 0) {
+            ZStack {
+                // The widest lies lowest, so that every day keeps an edge.
+                ForEach(newestFirst.sorted { $0.element.angle > $1.element.angle }, id: \.element.day) { age, day in
+                    ArmWedge(movement: movement, from: start, to: day.angle, radius: 0.62, square: exercise.phoneSquare).fill(.white)
+                    ArmWedge(movement: movement, from: start, to: day.angle, radius: 0.62, square: exercise.phoneSquare).fill(Self.fills[age])
+                }
+                AngleScene(movement: movement, still: days.last?.angle, square: exercise.phoneSquare)
+                TargetLine(movement: movement, target: target, square: exercise.phoneSquare)
+            }
+            .containerRelativeFrame(.vertical) { height, _ in min(330, height * 0.4) }
+            .overlay(alignment: isRight ? .bottomTrailing : .bottomLeading) {
+                if !textSize.isAccessibilitySize { list(newestFirst).padding(.horizontal, 24) }
+            }
+            if textSize.isAccessibilitySize { list(newestFirst).padding(.horizontal, 24) }
+        }
+        .padding(.top, 8)
+    }
+
+    private func list(_ days: [(offset: Int, element: (day: Date, angle: Double))]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(days, id: \.element.day) { age, day in
+                HStack(spacing: 8) {
+                    Circle().fill(Self.fills[age]).frame(width: 12, height: 12)
+                    Text(movement.exercise.angleText(day.angle)).font(.app(18, .semibold)).foregroundStyle(.ink)
+                    Text(day.day.shortDay).font(.app(14, relativeTo: .subheadline)).foregroundStyle(.inkSoft)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(day.day.dayTitle), rata-rata \(movement.exercise.placeText(day.angle))")
+            }
+        }
+        .shadow(color: .white, radius: 3).shadow(color: .white, radius: 6)
     }
 }
 
@@ -235,9 +285,20 @@ private struct OneDay: View {
                 NavigationLink(value: Route.set(set.id)) {
                     HStack(spacing: 14) {
                         OutcomeBadge(outcome: set.outcome, size: 36)
-                        RowText(title: "Set \(i + 1), \(set.repsText)", detail: "\(set.resultTitle), \(set.end.timeIntervalSince(set.start).lengthText)")
-                        Spacer(minLength: 0)
-                        Ribbon(heights: set.heights, showsBase: false).frame(width: 84, height: 26)
+                        if let reached = set.reachedReps, let angles = set.angles, let target = set.targetAngle, let mean = set.meanAngle {
+                            RowText(title: "Set \(i + 1)", detail: "\(reached) dari \(angles.count) sampai \(set.movement.exercise.placeText(target))" + (set.corrected.map { ", dikoreksi jadi \($0)" } ?? ""))
+                            Spacer(minLength: 0)
+                            VStack(alignment: .trailing, spacing: 0) {
+                                Text(set.movement.exercise.angleText(mean)).font(.app(26, .semibold, relativeTo: .title2)).foregroundStyle(.ink)
+                                if let side = set.movement.exercise.angleSide(mean) { Text(side).font(.app(13, relativeTo: .caption)).foregroundStyle(.inkSoft) }
+                            }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(set.meanText ?? "")
+                        } else {
+                            RowText(title: "Set \(i + 1), \(set.repsText)", detail: "\(set.resultTitle), \(set.end.timeIntervalSince(set.start).lengthText)")
+                            Spacer(minLength: 0)
+                            Ribbon(heights: set.heights, showsBase: false).frame(width: 84, height: 26)
+                        }
                         Chevron()
                     }
                     .padding(.vertical, 8)
@@ -250,88 +311,6 @@ private struct OneDay: View {
             }
         }
         .animation(nil, value: day)
-    }
-}
-
-/// The last seven days above the seven before. Only what was measured, without calling it better or worse.
-private struct WeekComparison: View {
-    let now: Stretch
-    let before: Stretch
-    let target: Int?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 26) {
-            SectionTitle("7 hari terakhir", detail: "Pita muda: 7 hari sebelumnya")
-            if now.compared + before.compared > 0 {
-                Measure(title: "Mirip acuan", now: similar(now), before: similar(before), full: 1)
-            }
-            Measure(title: "Hari latihan", now: days(now), before: days(before), full: 7)
-            Measure(title: "Repetisi per set" + (target.map { ", target \($0)" } ?? ""), now: reps(now), before: reps(before), full: target.map(Double.init) ?? 1)
-            if now.usualSeconds ?? before.usualSeconds != nil {
-                Measure(title: "Lama per set", now: length(now), before: length(before), full: 1)
-            }
-        }
-    }
-
-    private func similar(_ part: Stretch) -> Measure.Value? {
-        part.compared == 0 ? nil : .init(size: Double(part.similar) / Double(part.compared), text: "\(part.similar) dari \(part.compared) set")
-    }
-
-    private func days(_ part: Stretch) -> Measure.Value? { part.days == 0 ? nil : .init(size: Double(part.days), text: "\(part.days) hari") }
-
-    private func reps(_ part: Stretch) -> Measure.Value? {
-        part.usualReps.map { .init(size: $0, text: $0.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "id_ID")))) }
-    }
-
-    private func length(_ part: Stretch) -> Measure.Value? { part.usualSeconds.map { .init(size: $0, text: $0.lengthText) } }
-}
-
-/// Two leaning bands: now strong, before pale.
-private struct Measure: View {
-    struct Value {
-        let size: Double
-        let text: String
-    }
-
-    let title: String
-    let now: Value?
-    let before: Value?
-    /// The size of a full band, unless one of the two is larger.
-    let full: Double
-
-    var body: some View {
-        let most = max(full, now?.size ?? 0, before?.size ?? 0)
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.app(17, .semibold)).foregroundStyle(.ink)
-            line(now, name: "Sekarang", most: most, height: 30, fill: .action, text: .ink)
-            line(before, name: "Sebelumnya", most: most, height: 14, fill: .glow, text: .inkSoft)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title). Sekarang \(now?.text ?? "belum ada"), sebelumnya \(before?.text ?? "belum ada")")
-    }
-
-    private func line(_ value: Value?, name: String, most: Double, height: CGFloat, fill: Color, text: Color) -> some View {
-        AdaptiveRow(spacing: 14) {
-            GeometryReader { space in
-                ZStack(alignment: .leading) {
-                    Band().fill(.quiet)
-                    if let value, value.size > 0 { Band().fill(fill).frame(width: max(height, space.size.width * value.size / most)) }
-                }
-            }
-            .frame(height: height)
-            Text(value?.text ?? "Belum ada").font(.app(fill == .action ? 17 : 14, .semibold, relativeTo: .subheadline)).foregroundStyle(text)
-                .frame(minWidth: 104, alignment: .leading)
-        }
-    }
-
-    private struct Band: Shape {
-        func path(in rect: CGRect) -> Path {
-            let lean = rect.height * 0.45
-            return Path {
-                $0.addLines([CGPoint(x: lean, y: 0), CGPoint(x: rect.maxX, y: 0), CGPoint(x: rect.maxX - lean, y: rect.maxY), CGPoint(x: 0, y: rect.maxY)])
-                $0.closeSubpath()
-            }
-        }
     }
 }
 

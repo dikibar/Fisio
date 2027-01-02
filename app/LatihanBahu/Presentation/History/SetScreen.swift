@@ -15,16 +15,19 @@ struct SetScreen: View {
         if let set = diary.set(id) {
             let number = diary.sets.number(of: set), canRecord = set.outcome == .noReference && diary.reference(for: set.movement) == nil
                 && diary.plan?.trains(set.movement) == true
-            PicturePage(height: 444) {
-                SetPicture(set: set)
-            } content: {
-                SetDetails(set: set, reference: diary.reference(set.referenceID), history: history(set))
+            let details = SetDetails(set: set, reference: diary.reference(set.referenceID), history: history(set))
+            Group {
+                if set.reachedText != nil {      // the angles say more than the picture
+                    ScrollView { details.padding(.horizontal, 24).padding(.bottom, 16) }.background(.white)
+                } else {
+                    PicturePage(height: 444) { SetPicture(set: set) } content: { details }
+                }
             }
             .bottomActions(on: .white) {
                 if canRecord {
                     NavigationLink("Rekam acuan di jam", value: Route.record(set.movement)).buttonStyle(.pill(.dark))
                 }
-                Button("Koreksi jumlah") { question = .correct }.buttonStyle(.pill(.quiet))
+                Button("Koreksi jumlah") { question = .correct }.buttonStyle(.pill(canRecord ? .quiet : .dark))
             }
             .barTitle("\(set.movement.exercise.title), set \(number)")
             .toolbar {
@@ -94,8 +97,14 @@ private struct SetDetails: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            TitleBlock(title: title)
-            Ribbon(heights: set.heights, staggered: true).frame(height: 68).padding(.horizontal, -8)
+            if let reached = set.reachedText {
+                TitleBlock(title: reached, detail: set.fadingText ?? "")
+                AngleChart(set: set).padding(.top, 8)
+                SectionTitle(set.meanText ?? "", detail: "Perkiraan dari sensor jam" + (set.movement.exercise == .externalRotation ? ", dihitung dari posisi awalmu" : ""))
+            } else {
+                TitleBlock(title: title)
+                Ribbon(heights: set.heights, staggered: true).frame(height: 68).padding(.horizontal, -8)
+            }
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(set.repsText).font(.app(17, .semibold)).foregroundStyle(.ink)
@@ -138,6 +147,34 @@ private struct SetDetails: View {
         case .noReference: "Rekam acuan supaya set berikutnya bisa dibandingkan."
         case .countedOnly: "Rekamannya terputus atau terlalu pendek untuk dibandingkan."
         }
+    }
+}
+
+/// The furthest angle of every rep against the target.
+private struct AngleChart: View {
+    let set: WorkoutSet
+
+    var body: some View {
+        let angles = set.angles ?? [], exercise = set.movement.exercise
+        VStack(alignment: .trailing, spacing: 8) {
+            Text(exercise.targetText(set.targetAngle ?? 0)).font(.app(15, .semibold, relativeTo: .subheadline)).foregroundStyle(.action)
+            AngleRibbon(set: set).containerRelativeFrame(.vertical) { height, _ in min(270, height * 0.36) }
+            if angles.count <= 15 {      // more would be too narrow to read
+                HStack(spacing: 0) {
+                    ForEach(Array(angles.enumerated()), id: \.offset) { i, angle in
+                        VStack(spacing: 2) {
+                            Text(exercise.angleText(angle)).font(.app(12, .semibold, relativeTo: .caption)).foregroundStyle(.ink)
+                            Text("\(i + 1)").font(.app(12, relativeTo: .caption)).foregroundStyle(.inkSoft)
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                .dynamicTypeSize(.large)      // part of the picture, read out below
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(exercise.targetText(set.targetAngle ?? 0)). Sudut tiap repetisi: \(angles.map(exercise.placeText).joined(separator: ", "))")
     }
 }
 

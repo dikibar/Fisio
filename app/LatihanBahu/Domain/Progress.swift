@@ -8,16 +8,18 @@ nonisolated struct Stretch {
     var compared: Int { sets.count { $0.outcome == .similar || $0.outcome == .different } }
     var similar: Int { sets.count { $0.outcome == .similar } }
     var days: Int { Set(sets.map { Calendar.current.startOfDay(for: $0.start) }).count }
-    var usualReps: Double? { sets.map { Double($0.reps) }.median }
-    /// From the tap on start to the end. Only compared sets, because an interrupted one may have waited for minutes.
-    var usualSeconds: Double? { sets.filter { $0.outcome == .similar || $0.outcome == .different }.map { $0.end.timeIntervalSince($0.start) }.median }
+    /// Mean of the furthest angle of every rep.
+    var meanAngle: Double? {
+        let angles = sets.flatMap { $0.angles ?? [] }
+        return angles.isEmpty ? nil : angles.reduce(0, +) / Double(angles.count)
+    }
 }
 
 nonisolated extension Array where Element == WorkoutSet {
-    /// Sets of a number of whole days that end with `date`, or with a day before it.
-    func lastDays(_ count: Int, until date: Date, skipping: Int = 0, calendar: Calendar = .current) -> [WorkoutSet] {
+    /// Sets of a number of whole days that end with `date`.
+    func lastDays(_ count: Int, until date: Date, calendar: Calendar = .current) -> [WorkoutSet] {
         let today = calendar.startOfDay(for: date)
-        guard let end = calendar.date(byAdding: .day, value: 1 - skipping, to: today),
+        guard let end = calendar.date(byAdding: .day, value: 1, to: today),
               let start = calendar.date(byAdding: .day, value: -count, to: end) else { return [] }
         return filter { $0.start >= start && $0.start < end }
     }

@@ -320,6 +320,20 @@ final class WorkoutFlowTests {
         #expect(flow.targetAngle == end)
     }
 
+    /// The rep is counted while the arm is still above a low target. That must not vibrate again, nor silence the next rep.
+    @Test func anArmFarPastTheTargetVibratesOncePerRep() async throws {
+        _ = book.save(ReferenceRecording(summary: ReferenceSummary(movement: raise, recorded: day, swings: Array(repeating: 0.7, count: 8),
+                                                                   angles: Array(repeating: 40, count: 8)), samples: []))
+        let flow = flow()
+        try await startSet(flow)
+        #expect(flow.targetAngle == 40)
+        for rep in 1...4 {
+            lift(85)
+            try await until { flow.live.count == rep && flow.live.angle < 10 }
+            #expect(haptics.reached == rep)
+        }
+    }
+
     @Test func aContinuedSetKeepsItsEarlierAngles() async throws {
         let flow = flow()
         try await startSet(flow)

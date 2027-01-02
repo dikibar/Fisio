@@ -55,6 +55,8 @@ final class TrainingDiary {
 
     func set(_ id: UUID) -> WorkoutSet? { records.ledger.byID[id] }
     func reference(for movement: Movement) -> ReferenceSummary? { references.last { $0.movement == movement } }
+    /// The person's own reference decides; the guide only helps until there is one.
+    func targetAngle(for movement: Movement) -> Double { reference(for: movement)?.endAngle ?? movement.exercise.guide.measuredEnd }
     func reference(_ id: UUID?) -> ReferenceSummary? { id.flatMap { knownReferences[$0] } }
 
     /// Sets since the last visit to the physiotherapist.

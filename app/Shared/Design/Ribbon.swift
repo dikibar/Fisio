@@ -7,6 +7,8 @@ struct Ribbon: View {
     var total = 0
     /// Draws folds below the reference dark, with the reference height behind them.
     var judged = Method.judgesSingleReps
+    /// Which folds are dark, instead of judging the heights.
+    var dark: [Bool]?
     /// Lets the folds stand up one after another. Live counting adds them one by one instead.
     var staggered = false
     var showsBase = true
@@ -14,7 +16,7 @@ struct Ribbon: View {
     private var folds: [Fold] {
         (0..<max(total, heights.count, 1)).map { i in
             guard i < heights.count else { return Fold(id: i, height: 1, look: .pale) }
-            return Fold(id: i, height: min(max(heights[i], 0.15), 1.25), look: judged && heights[i] < Method.shortRep ? .short : .full)
+            return Fold(id: i, height: min(max(heights[i], 0.15), 1.25), look: dark?[i] ?? (judged && heights[i] < Method.shortRep) ? .short : .full)
         }
     }
 
@@ -26,13 +28,32 @@ struct Ribbon: View {
             }
             ZStack(alignment: .bottom) {
                 ForEach(folds) { fold in
-                    FoldView(fold: fold, count: folds.count, tallest: tallest,
+                    FoldView(fold: fold, count: folds.count, tallest: tallest, showsReference: dark == nil,
                              delay: staggered && fold.look != .pale ? Double(fold.id) * 0.07 : 0)
                         .id("\(fold.id)\(fold.look == .pale)")   // a rep that arrives is a new fold, so it stands up
                 }
             }
         }
         .accessibilityHidden(true)   // the count and the result are always next to it as text
+    }
+}
+
+/// One fold per rep, as high as its furthest angle, under a dotted line at the target. Dark ones stayed before it.
+struct AngleRibbon: View {
+    let set: WorkoutSet
+
+    var body: some View {
+        if let angles = set.angles, let target = set.targetAngle {
+            let heights = angles.map { $0 / target }, line = 1 / max(1, min(heights.max() ?? 1, 1.25))
+            Ribbon(heights: heights, dark: angles.map { !set.reaches($0) }, staggered: true, showsBase: false)
+                .overlay {
+                    GeometryReader { space in
+                        Path { $0.addLines([CGPoint(x: 0, y: space.size.height * (1 - line)), CGPoint(x: space.size.width, y: space.size.height * (1 - line))]) }
+                            .stroke(.ink, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.1, 6]))
+                    }
+                }
+                .accessibilityHidden(true)
+        }
     }
 }
 
@@ -47,13 +68,14 @@ private struct FoldView: View {
     let fold: Fold
     let count: Int
     let tallest: Double
+    let showsReference: Bool
     let delay: Double
     @State private var isUp = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
-            if fold.look == .short {
+            if fold.look == .short, showsReference {
                 FoldShape(index: fold.id, count: count, height: 1 / tallest, isFront: true).fill(.notice)
                 FoldShape(index: fold.id, count: count, height: 1 / tallest, isFront: false).fill(.notice)
             }

@@ -38,7 +38,7 @@ flowchart TD
 
 | Lapisan | Isi | Aturan |
 |---|---|---|
-| **Domain** | `RecordingSession`, `RepCounter`, `Comparator`, `Recogniser`, `LiveSet`, `TrainingBook`, `MotionStats`, `RecordingName`, `Ports` | Tidak mengimpor CoreMotion, WatchKit, WatchConnectivity, atau SwiftUI |
+| **Domain** | `RecordingSession`, `RepCounter`, `ArmAngle`, `Comparator`, `Recogniser`, `LiveSet`, `TrainingBook`, `MotionStats`, `RecordingName`, `Ports` | Tidak mengimpor CoreMotion, WatchKit, WatchConnectivity, atau SwiftUI |
 | **Data** | `DeviceMotionSource`, `PhysicalTherapyBackground`, `CSVWriter`, `RecordingStore`, `PhoneLink`, `TrainingLink`, `WristHaptics`, `CoreMLExerciseModel` | Satu berkas untuk satu teknologi |
 | **Presentation** | `Workout/` untuk latihan, `Research/` untuk perekam | Semua teks untuk pengguna ada di sini |
 | **App** | `LatihanBahuApp` | Satu-satunya tempat bagian-bagian disambungkan |
@@ -77,9 +77,10 @@ Keduanya selalu ikut dikompilasi. Tanda `RISET` memilih mana yang dibuka, di `La
 | Berkas tidak pernah ditimpa | Rekaman peserta tidak bisa diulang | Mengulang set berarti menghapus dulu; di iPhone versi lama disimpan sebagai `(lama n)` |
 | Watch hanya percaya tanda terima dari iPhone | Di simulator, sistem melaporkan pengiriman berhasil padahal berkas tidak sampai | Kirim ulang terjadi saat aplikasi dibuka lagi |
 | Berkas tidak dihapus otomatis dari Watch | Salinan ganda lebih aman selama pengumpulan data | Pengguna menghapus sendiri; layar menunjukkan mana yang sudah di iPhone |
+| Sudut dihitung dari gravitasi (angkat depan, tarikan) dan putaran terhadap sumbu tegak (rotasi luar) | Cukup sensor jam, tanpa kalibrasi; lengan dianggap lurus dan tergantung di awal set | Perkiraan. Rotasi luar dihitung dari posisi awal. Target dari acuan sendiri, atau dari panduan bila belum ada. Selisih sampai 5° dihitung sampai |
 | Model hanya mengenali latihan, tidak menilai gerakan | Penilaian dari acuan pribadi tidak butuh contoh gerakan orang lain | Urutannya: acuan pribadi, lalu model, lalu acuan latihan lain. Jam bertanya dan tidak pernah mengganti latihan sendiri |
 | Berkas model tidak masuk git | Dilatih dari SPAR (GPL-3.0) | Dibuat dengan `ml/recognise.py export`. Tanpa berkas itu aplikasi tetap berjalan dengan acuan saja |
-| Metode hitung ditulis dua kali, Python dan Swift | Python untuk menguji, Swift untuk jam | `ml/fixtures/reps.json` memastikan hasilnya sama |
+| Metode hitung ditulis dua kali, Python dan Swift | Python untuk menguji, Swift untuk jam | `ml/fixtures/reps.json` dan `angles.json` memastikan hasilnya sama |
 
 ## Bagian Python
 
@@ -87,6 +88,7 @@ Keduanya selalu ikut dikompilasi. Tanda `RISET` memilih mana yang dibuka, di `La
 |---|---|
 | `ml/data.py` | Membaca semua sumber data ke satu format |
 | `ml/counter.py` | Penghitung repetisi dan ujinya |
+| `ml/angle.py` | Sudut lengan dari sinyal jam |
 | `ml/reference.py` | Batas pribadi dan ujinya |
 | `ml/fixtures.py` | Contoh sinyal untuk Swift |
 | `ml/which.py` | Mengenali latihan lain dari acuan milik pengguna, dan ujinya |

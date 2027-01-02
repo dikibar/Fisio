@@ -26,9 +26,13 @@ enum SampleScreens {
                  reference: UUID? = nil, seconds: Double = 48) -> UUID {
             let heights = [1, 0.97, 1, 0.98, 1, 0.95, 1, 0.98, 0.97] + (outcome == .different ? [0.7, 0.62, 0.52] : [1, 0.98, 0.99])
             let start = morning - daysAgo * 86_400 + minute * 60
+            let full = movement.exercise.guide.measuredEnd, far = 1.1 - (distance ?? 0.9) * 0.1
             let set = WorkoutSet(movement: movement, start: start, end: start + seconds, target: 12, counted: 12, swings: heights,
                                  referenceSwing: 1, referenceID: reference ?? old.id, outcome: outcome,
-                                 distance: outcome == .similar ? distance ?? 0.9 : outcome == .different ? distance ?? 2.9 : nil)
+                                 distance: outcome == .similar ? distance ?? 0.9 : outcome == .different ? distance ?? 2.9 : nil,
+                                 angles: outcome == .noReference ? nil : outcome == .different && distance == nil
+                                     ? [1, 1.01, 1, 1, 0.94, 0.93, 0.89, 0.84, 0.8, 0.76, 0.7, 0.64].map { $0 * full } : heights.map { $0 * far * full },
+                                 targetAngle: full)
             diary.handle(.finished(set))
             return set.id
         }

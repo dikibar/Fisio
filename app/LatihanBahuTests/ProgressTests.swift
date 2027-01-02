@@ -27,17 +27,44 @@ struct ProgressTests {
         #expect(try JSONDecoder().decode(WorkoutSet.self, from: data).distance == nil)
     }
 
-    @Test func weeksDoNotOverlap() {
+    @Test func aWeekIsSevenDays() {
         let sets = [14, 13, 7, 6, 0].map { set(daysAgo: $0) }
         #expect(sets.lastDays(7, until: now).count == 2)
-        #expect(sets.lastDays(7, until: now, skipping: 7).count == 2)
     }
 
     @Test func aStretchAddsUp() {
         let stretch = Stretch(sets: [set(reps: 10), set(.forwardElevation, .different), set(daysAgo: 1), set(.forwardElevation, .noReference)])
         #expect(stretch.compared == 3 && stretch.similar == 2 && stretch.days == 2)
-        #expect(stretch.usualReps == 12 && stretch.usualSeconds == 40)
-        #expect(Stretch(sets: []).usualReps == nil)
+        #expect(stretch.meanAngle == nil)
+    }
+
+    private func angles(_ angles: Double..., target: Double = 90, exercise: Exercise = .forwardElevation) -> WorkoutSet {
+        var set = set(exercise)
+        (set.angles, set.targetAngle) = (angles, target)
+        return set
+    }
+
+    @Test func aSetSaysHowManyRepsReachedTheTarget() {
+        let set = angles(90, 85, 84, 60)
+        #expect(set.reachedReps == 2 && set.meanText == "Rata-rata sekitar 80°")
+        #expect(set.reachedText == "2 dari 4 repetisi sampai 90°")
+        #expect(set.fadingText == "Mulai repetisi ke-3, lenganmu berhenti sebelum target.")
+        #expect(angles(90, 60, 91).fadingText == nil && angles(60, 50).fadingText == nil && angles(90, 91).fadingText == nil)
+        #expect(angles(90, 91).reachedText == "Semua repetisi sampai 90°")
+        #expect(angles(24, -3, target: 25, exercise: .trapeziusRow).reachedText == "1 dari 2 repetisi sampai 25° di belakang")
+        #expect(self.set().reachedText == nil && self.set().meanText == nil && angles().reachedText == nil)
+    }
+
+    @Test func daysCountEveryRepOnce() {
+        #expect(Stretch(sets: [angles(90, 90, 90), angles(50), set()]).meanAngle == 80)
+    }
+
+    @Test func aReferenceSetsTheTarget() {
+        func reference(_ angles: [Double]?) -> ReferenceSummary {
+            ReferenceSummary(movement: Movement(exercise: .forwardElevation, side: .right), recorded: now, swings: [1], angles: angles)
+        }
+        #expect(reference([70, 72.4, 80]).endAngle == 72)
+        #expect(reference([3, 4, 5]).endAngle == nil && reference(nil).endAngle == nil)
     }
 
     @Test func currentExerciseMovesOnWhenItsSetsAreDone() {

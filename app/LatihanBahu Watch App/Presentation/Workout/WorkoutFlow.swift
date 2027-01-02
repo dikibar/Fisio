@@ -52,6 +52,7 @@ final class WorkoutFlow {
     @ObservationIgnored private var saidEnough = false
     /// This rep already came as far as the target.
     @ObservationIgnored private var hasReached = false
+    @ObservationIgnored private var isCounted = false
     @ObservationIgnored private var waiting: Task<Void, Error>?
 
     init(live: LiveSet, book: TrainingBook, sensorIsAvailable: @escaping () -> Bool, haptics: Haptics,
@@ -369,7 +370,7 @@ final class WorkoutFlow {
         guard let movement = job?.movement else { return goHome() }
         waiting?.cancel()
         screen = .countdown
-        hasReached = false
+        (hasReached, isCounted) = (false, false)
         live.begin(movement, continuing: earlier?.swings ?? [], angles: earlier?.angles ?? [])
         guard screen == .countdown else { return }  // the sensor failed at once
         waiting = Task { [pause] in
@@ -385,11 +386,15 @@ final class WorkoutFlow {
     private func liveChanged(_ change: LiveSet.Change) {
         switch change {
         case .moved:
-            guard case .workout = job, isAtTarget, !hasReached else { return }
-            hasReached = true
-            haptics.reachedTarget()
+            guard case .workout = job else { return }
+            if !isAtTarget {
+                if isCounted { (hasReached, isCounted) = (false, false) }
+            } else if !hasReached {
+                hasReached = true
+                haptics.reachedTarget()
+            }
         case .rep:
-            hasReached = false
+            isCounted = true      // the arm may still be past the target, so the next rep begins below it
             book.report(.working)
             guard case .workout(let assignment) = job else { return checkEnough() }
             keepDraft()

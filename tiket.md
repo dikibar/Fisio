@@ -33,6 +33,7 @@ Jalur terpanjang: `S1 → S2 → S3 → M4 → M5 → M6 → S5 → S7 → S8`
 | **S7** | Kondisi gagal, baterai, dan kecepatan | S5 | 24 Jan | D02, D08 |
 | **S8** | Video demo dan README | S7, M6 | 29 Jan | D10 |
 | **S9** | Panduan gerak beranimasi | M3 untuk pemeriksaan fisioterapis | – | – |
+| **S10** | Sudut lengan dan target | S4, S9 | – | – |
 
 Target adalah batas akhir, disusun dari jadwal PRD untuk satu orang. Clinic 14 Jan memakai hasil M6 dan S4. Clinic 19 Jan memakai S5.
 
@@ -210,9 +211,18 @@ Kode selesai 27 Desember 2026. Di pasangan simulator, rencana, acuan, dan pengha
 Kode selesai 1 Januari 2027: animasi dari model anatomi, sudut, otot yang dilatih, dan tiga langkah. Di iPhone lewat "Cara gerak", di jam lewat "Cara" sebelum mulai.
 
 - [x] Bisa dijeda dan digeser dengan tangan; lengan kiri dicerminkan; tidak bergerak sendiri bila Kurangi Gerakan menyala.
-- [x] Sudut hanya gambaran umum dan tidak pernah disebut sebagai hasil ukur.
+- [x] Sudut di panduan adalah gambaran umum. Sudut yang diukur ada di S10.
 - [ ] Mahkota digital dan kelancaran animasi dicoba di jam asli.
 - [ ] Gerak dan sudutnya disetujui fisioterapis (M3).
+
+### S10 · Sudut lengan dan target
+Kode selesai 2 Januari 2027. Lengan contoh bergerak sendiri selama latihan, tanpa tombol. Bidang berwarna dan angkanya adalah sudut lengan pengguna.
+
+- [x] Python dan Swift memberi sudut yang sama pada sinyal buatan (`ml/fixtures/angles.json`), paling jauh 5° dari sudut sebenarnya di sinyal itu.
+- [x] Target dari acuan sendiri, atau dari panduan gerak bila belum ada. Set lama tanpa sudut tetap terbuka.
+- [ ] Sudut dibandingkan dengan sudut yang diketahui (misalnya lengan ditahan di 45° dan 90° di samping tanda di dinding) di jam asli, untuk ketiga latihan dan kedua sisi mahkota.
+- [ ] Getar saat sampai target dan kelancaran animasi dicoba di jam asli, juga pengaruhnya pada baterai.
+- [ ] Target bawaan 90°, 45°, dan 25° disetujui fisioterapis (M3).
 
 ### S8 · Video demo dan README
 - [ ] Video 15–30 detik dari jam asli; data simulasi, bila ada, diberi tulisan "Simulasi".

@@ -36,40 +36,23 @@ struct OtherArmScreen: View {
 
 struct RecordingScreen: View {
     let flow: WorkoutFlow
+    @Environment(\.isLuminanceReduced) private var isDimmed
 
     var body: some View {
-        WatchScreen(title: "Merekam") {
-            Button(action: flow.askToEnd) {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 10) {
-                        BigNumber(value: flow.live.count, size: 64)
-                        if flow.hasEnoughForReference {
-                            Image(systemName: "checkmark").font(.system(size: 17, weight: .bold)).foregroundStyle(.action).accessibilityHidden(true)
-                            Text("cukup").font(.app(15)).foregroundStyle(.inkSoft)
-                        }
-                    }
-                    if !flow.hasEnoughForReference {
-                        Text(flow.live.count < Method.referenceReps ? "minimal \(Method.referenceReps)" : "sedikit lagi")
-                            .font(.app(15)).foregroundStyle(.inkSoft)
-                    }
-                    Ribbon(heights: flow.liveHeights, total: Method.referenceReps).frame(height: CGFloat(48).scaled)
-                    if !flow.hasEnoughForReference {
-                        Text("Ketuk untuk berhenti").font(.app(13, relativeTo: .caption)).foregroundStyle(.inkSoft)
-                            .frame(maxWidth: .infinity).padding(.top, 6)
-                    }
+        if isDimmed {
+            DimmedCount(count: flow.live.count, target: Method.referenceReps)
+        } else if let movement = flow.job?.movement {
+            MovingScreen(flow: flow, movement: movement, title: "Merekam", goal: goal, isLifted: flow.hasEnoughForReference) {
+                if flow.hasEnoughForReference {
+                    Button("Selesai", action: flow.finishRecording).buttonStyle(.pill(.dark))
                 }
-                .foregroundStyle(.ink)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityHint("Ketuk untuk menghentikan rekaman")
-            .accessibilityAddTraits([.isButton, .updatesFrequently])
-        } actions: {
-            if flow.hasEnoughForReference {
-                Button("Selesai", action: flow.finishRecording).buttonStyle(.pill(.dark))
             }
         }
+    }
+
+    private var goal: String {
+        let count = flow.live.count
+        return "\(count) rep, \(flow.hasEnoughForReference ? "cukup" : count < Method.referenceReps ? "minimal \(Method.referenceReps)" : "sedikit lagi")"
     }
 }
 

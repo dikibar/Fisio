@@ -63,9 +63,18 @@ struct PrepareScreen: View {
 
     var body: some View {
         let movement = assignment.movement, mustMoveWatch = flow.mustMoveWatch(to: movement.side)
-        WatchScreen(back: flow.goHome, movement: movement) {
-            Message(title: mustMoveWatch ? movement.title : movement.exercise.title,
-                    detail: mustMoveWatch ? "Pindahkan jam dulu" : "\(movement.side.title), \(assignment.target) repetisi")
+        WatchScreen(back: flow.goHome, movement: movement, target: flow.targetAngle(movement)) {
+            VStack(alignment: movement.side == .right ? .trailing : .leading, spacing: 0) {
+                Text(movement.exercise.title).font(.app(19, .semibold, relativeTo: .headline))
+                Text(movement.exercise.targetText(flow.targetAngle(movement))).font(.app(24, .semibold, relativeTo: .title3)).foregroundStyle(.action)
+                Text(mustMoveWatch ? "Pindahkan jam ke \(movement.side.lower)" : "\(movement.side.title), \(assignment.target) repetisi")
+                    .font(.app(15, relativeTo: .subheadline)).foregroundStyle(.inkSoft)
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .shadow(color: .white, radius: 2).shadow(color: .white, radius: 4)      // keeps the words apart from the arm behind them
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, alignment: movement.side == .right ? .trailing : .leading)      // beside the body
+            .accessibilityElement(children: .combine)
         } actions: {
             Button("Cara") { showsGuide = true }.buttonStyle(.pill(.quiet)).accessibilityLabel("Cara gerak")
             Button("Mulai") { flow.start(.workout(assignment)) }.buttonStyle(.pill())
@@ -76,16 +85,18 @@ struct PrepareScreen: View {
 
 struct CountdownScreen: View {
     let left: Int
+    /// Where the exercise begins: the angle and the count need the arm there.
+    let ready: MovementGuide.Step
 
     var body: some View {
         WatchScreen {
             VStack(spacing: 4) {
                 CountdownMark(left: left).frame(width: CGFloat(120).scaled, height: CGFloat(120).scaled)
-                Message(title: "Turunkan lengan", detail: "Mulai dari posisi diam", alignment: .center)
+                Message(title: ready.title, detail: ready.detail, alignment: .center)
             }
         } actions: {}
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Mulai dalam \(left). Turunkan lengan.")
+        .accessibilityLabel("Mulai dalam \(left). \(ready.title). \(ready.detail).")
     }
 }
 
@@ -108,27 +119,10 @@ private struct RunningScreen: View {
     let flow: WorkoutFlow
 
     var body: some View {
-        WatchScreen(title: flow.setTitle) {
-            Button(action: flow.askToEnd) {
-                VStack(spacing: 2) {
-                    ZStack {
-                        RepRing(count: flow.live.count, target: flow.target, width: CGFloat(14).scaled)
-                        VStack(spacing: -6) {
-                            BigNumber(value: flow.live.count)
-                            Text("dari \(flow.target)").font(.app(15))
-                        }
-                    }
-                    .frame(maxHeight: .infinity)
-                    Text("Ketuk untuk berhenti").font(.app(13, relativeTo: .caption)).foregroundStyle(.inkSoft)
-                }
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(flow.live.count) dari \(flow.target) repetisi")
-            .accessibilityHint("Ketuk untuk berhenti")
-            .accessibilityAddTraits([.isButton, .updatesFrequently])
-        } actions: {}
+        if let movement = flow.job?.movement {
+            MovingScreen(flow: flow, movement: movement, title: "Rep \(flow.live.count) dari \(flow.target)",
+                         goal: "Target \(movement.exercise.angleText(flow.targetAngle))", target: flow.targetAngle) {}
+        }
     }
 }
 
@@ -164,7 +158,7 @@ private struct ReachedScreen: View {
 }
 
 /// Lowered wrist: black, thin and without anything that moves.
-private struct DimmedCount: View {
+struct DimmedCount: View {
     let count: Int
     let target: Int
 

@@ -8,6 +8,8 @@ struct WatchScreen<Content: View, Actions: View>: View {
     var howTo: (() -> Void)?
     /// Shown behind the content, on the side that is trained.
     var movement: Movement?
+    /// Shows the way to this angle behind it.
+    var target: Double?
     var glows = false
     @ViewBuilder let content: Content
     @ViewBuilder let actions: Actions
@@ -30,7 +32,7 @@ struct WatchScreen<Content: View, Actions: View>: View {
             ZStack {
                 Color.white
                 if glows { Glow(center: .center) }
-                if let movement { ShoulderBackdrop(movement: movement) }
+                if let movement { ShoulderBackdrop(movement: movement, target: target) }
             }
             .ignoresSafeArea()
         }
@@ -40,10 +42,12 @@ struct WatchScreen<Content: View, Actions: View>: View {
 }
 
 /// Sits next to the system clock. A toolbar item would push the content down.
-private struct TopLine: View {
+struct TopLine: View {
     let title: String
     let back: (() -> Void)?
     let howTo: (() -> Void)?
+    /// Where the picture takes the place next to the clock.
+    var isBelowClock = false
 
     var body: some View {
         GeometryReader { space in
@@ -57,10 +61,7 @@ private struct TopLine: View {
                         .contentShape(.rect)
                 } else if let howTo {
                     Button(action: howTo) {
-                        HStack(spacing: 4) {
-                            Image(systemName: "play.fill").font(.system(size: 11, weight: .bold)).accessibilityHidden(true)
-                            Text("Cara")
-                        }
+                        Text("Cara")
                             .font(.app(15, .semibold)).dynamicTypeSize(...DynamicTypeSize.xxLarge)
                             .frame(minWidth: 44, minHeight: 40, alignment: .leading)
                             .contentShape(.rect)
@@ -75,37 +76,27 @@ private struct TopLine: View {
             .frame(height: height)
             .foregroundStyle(.ink)
             .padding(.leading, height * 0.45)
-            .offset(y: -height * 0.67 - 12)      // the middle of the clock, measured on 40 to 49 mm
+            .frame(maxWidth: .infinity, alignment: isBelowClock ? .trailing : .leading)
+            .padding(.trailing, isBelowClock ? 14 : 0)
+            .offset(y: isBelowClock ? -height * 0.67 + 8 : -height * 0.67 - 12)      // the middle of the clock, measured on 40 to 49 mm
         }
     }
 }
 
-/// The movement, twice. It stops while the arm is held at the end.
+/// The exercise, moving by itself behind the words.
 private struct ShoulderBackdrop: View {
     let movement: Movement
-    @State private var clock = GuideClock()
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let target: Double?
 
     var body: some View {
-        GeometryReader { space in
-            let isRight = movement.side == .right, size = space.size.height * 0.64
-            ZStack(alignment: .top) {
-                Glow(center: UnitPoint(x: isRight ? 0.2 : 0.8, y: 0.2))
-                GuideTimeline(clock: clock) { MovingShoulder(movement: movement, progress: $0.progress, showsPath: false) }
-                    .frame(width: size, height: size)
-                    .padding(.top, space.size.height * 0.09)      // the clock stays clear of the neck
-                    .mask {
-                        LinearGradient(stops: [.init(color: .clear, location: 0.14), .init(color: .black, location: 0.24),
-                                               .init(color: .black, location: 0.66), .init(color: .clear, location: 0.92)],
-                                       startPoint: .top, endPoint: .bottom)
-                    }
-            }
-            .frame(width: space.size.width, height: space.size.height, alignment: .top)
+        ZStack {
+            if target == nil { Glow(center: UnitPoint(x: movement.side == .right ? 0.2 : 0.8, y: 0.2)) }
+            AngleScene(movement: movement, target: target, square: movement.exercise.watchSquare)
         }
-        .task {
-            if !reduceMotion { try? await Task.sleep(for: .seconds(GuideMoment.duration + GuideMoment.seconds(at: 1) + 0.3)) }
-            clock.hold(1)
+        .mask {
+            LinearGradient(stops: [.init(color: .black, location: 0.5), .init(color: .black.opacity(0.12), location: 0.7)], startPoint: .top, endPoint: .bottom)
         }
+        .overlay { TopFade() }
     }
 }
 

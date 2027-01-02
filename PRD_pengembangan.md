@@ -299,7 +299,7 @@ Urutan membangun: warna dan huruf, lalu komponen bersama, lalu layar. Setiap lay
 | Kehilangan data | Paling banyak satu repetisi saat aplikasi mati | Matikan aplikasi di tengah set |
 | Jaringan | Tidak ada permintaan internet sama sekali | Cari `URLSession` di kode, lalu periksa saat aplikasi berjalan |
 | Area sentuh | Minimal 44 pt di iPhone | Pemeriksa Aksesibilitas Xcode |
-| Bahasa | "Mirip acuan" atau "berbeda dari acuan"; tanpa saran medis. Sudut hanya ada di panduan gerak sebagai gambaran umum, bukan hasil ukur | Pemeriksaan teks sebelum commit |
+| Bahasa | "Mirip acuan" atau "berbeda dari acuan"; tanpa saran medis. Sudut dari sensor jam tampil di samping target sebagai perkiraan, bukan penilaian | Pemeriksaan teks sebelum commit |
 
 ## 9. Pengujian
 

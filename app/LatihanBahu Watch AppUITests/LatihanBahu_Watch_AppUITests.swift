@@ -2,9 +2,17 @@ import XCTest
 
 /// Apple's own accessibility check on the workout screens, and the question about another exercise.
 final class LatihanBahuWatchUITests: XCTestCase {
-    @MainActor func testSetScreens() throws { try audit("today", "prepare", "counting", "reached", "confirmEnd", "interrupted", "unread", "which", "switched") }
+    @MainActor func testSetScreens() throws { try audit("today", "prepare", "rotation", "counting", "atTarget", "countingLeft", "countingRotation", "countingRow", "reached", "confirmEnd", "interrupted", "unread", "which", "switched") }
     @MainActor func testResultScreens() throws { try audit("similar", "different", "noReference", "counted", "correct", "delete", "exerciseDone", "allDone") }
     @MainActor func testReferenceScreens() throws { try audit("invite", "recording", "enough", "stop", "broken", "short", "review", "discard", "saved", "replaced", "otherArm") }
+    /// The whole screen ends a set when tapped; the button that keeps a recording must stay apart from it.
+    @MainActor func testAReferenceCanBeKept() {
+        let app = open("enough")
+        XCTAssert(app.buttons["Selesai"].waitForExistence(timeout: 5))
+        app.buttons["Selesai"].tap()
+        XCTAssert(app.buttons["Simpan"].waitForExistence(timeout: 5))
+    }
+
     @MainActor func testSetupScreens() throws { try audit("waiting", "wear", "sensor", "denied", "missing", "ready") }
 
     @MainActor

@@ -14,7 +14,9 @@ struct TodayScreen: View {
             let movement = next?.movement ?? today.last { $0.movement.exercise == current.exercise }?.movement ?? current.movements[0]
             RootPage {
                 VStack(spacing: 0) {
-                    ExerciseStage(day: now, movement: movement, status: next.map(status) ?? "Selesai untuk hari ini")
+                    ExerciseStage(movement: movement, target: diary.targetAngle(for: movement),
+                                  last: diary.sets.last { $0.movement == movement && $0.meanAngle != nil }?.meanAngle,
+                                  status: next.map(status) ?? "Selesai untuk hari ini")
                     VStack(alignment: .leading, spacing: 34) {
                         if today.isEmpty { StartOnWatch(isPlanOnWatch: diary.isPlanOnWatch) }      // first, so a small iPhone shows it too
                         DayProgress(items: plan.items, today: today, current: current.exercise) { focus = $0 }
@@ -27,7 +29,6 @@ struct TodayScreen: View {
                     }
                     .padding(.horizontal, 24).padding(.top, 30).padding(.bottom, 28)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.white, in: .rect(topLeadingRadius: 40, topTrailingRadius: 40))
                 }
             }
             .background(.white)
@@ -49,65 +50,77 @@ struct TodayScreen: View {
     }
 }
 
-/// The exercise itself, moving twice and then resting.
+/// The target of the exercise, and where the arm came in the last set.
 private struct ExerciseStage: View {
-    let day: Date
     let movement: Movement
+    let target: Double
+    /// Mean of the last set, or nil before the first.
+    let last: Double?
     let status: String
-    @State private var clock = GuideClock()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
+        let exercise = movement.exercise, isRight = movement.side == .right
         VStack(alignment: .leading, spacing: 0) {
-            RootHeader(title: day.dayTitle, isSmall: true, action: ("Rencana", "Rencana", .plan)).padding(.bottom, 10)
-            Text(movement.exercise.title).font(.app(46, .semibold, relativeTo: .largeTitle)).tracking(-1)
-                .foregroundStyle(.ink).lineLimit(2).minimumScaleFactor(0.6)
-                .fixedSize(horizontal: false, vertical: true)
-                .contentTransition(.opacity)
-                .accessibilityAddTraits(.isHeader)
-            Text(status).font(.app(17)).foregroundStyle(.ink).padding(.top, 4)
-            NavigationLink(value: Route.guide(movement)) {
-                VStack(alignment: .leading, spacing: 0) {
-                    if textSize.isAccessibilitySize { howTo.padding(.top, 14) }      // beside the picture it would cover the arm
-                    GuideTimeline(clock: clock) { MovingShoulder(movement: movement, progress: $0.progress) }
-                        .containerRelativeFrame(.vertical) { height, _ in min(290, height * 0.36) }     // the progress below must show too
-                        .frame(maxWidth: .infinity)
-                        .id(movement)
-                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))
-                        .overlay(alignment: movement.side == .right ? .bottomTrailing : .bottomLeading) {      // the movement ends higher up
-                            if !textSize.isAccessibilitySize { howTo.padding(.bottom, 14) }
-                        }
+            RootHeader(title: exercise.title, action: ("Cara gerak", "Cara gerak \(exercise.title)", .guide(movement)))
+                .padding(.horizontal, 24)
+            if textSize.isAccessibilitySize { words.padding(.horizontal, 24).padding(.top, 14) }      // beside the picture it would cover the arm
+            AngleScene(movement: movement, angle: last, target: target, still: last, radius: 0.76, fill: .glow, square: exercise.phoneSquare)
+                .containerRelativeFrame(.vertical) { height, _ in min(440, height * 0.5) }
+                .overlay(alignment: isRight ? .bottomTrailing : .bottomLeading) {
+                    if !textSize.isAccessibilitySize {
+                        words.multilineTextAlignment(isRight ? .trailing : .leading).padding(.horizontal, 24).padding(.bottom, exercise == .externalRotation ? 4 : 44)
+                            .shadow(color: .white, radius: 3).shadow(color: .white, radius: 6)
+                    }
                 }
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Cara gerak \(movement.exercise.title)")
-            .accessibilityHint(movement.exercise.guide.description)
-            .accessibilityAddTraits(.isButton)
+                .overlay {
+                    if isTargetAtLine {
+                        GeometryReader { space in
+                            targetText.shadow(color: .white, radius: 3).padding(.horizontal, 24)
+                                .frame(width: space.size.width, height: space.size.height * 0.25, alignment: isRight ? .bottomTrailing : .bottomLeading)
+                        }
+                    }
+                }
+                .id(movement)
+                .transition(.opacity)
+            Text(status).font(.app(24, .semibold, relativeTo: .title2)).tracking(-0.4).foregroundStyle(.ink)
+                .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24).padding(.top, 8)
         }
-        .padding(.horizontal, 24)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            ZStack {
-                Color.backdrop.padding(.top, -900)      // also where the page is pulled down
-                Glow(center: UnitPoint(x: movement.side == .right ? 0.35 : 0.65, y: 0.5)).padding(.top, -100)
-            }
-            .padding(.bottom, -44)
-        }
         .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: movement)
-        .task(id: movement) {
-            clock = GuideClock()
-            if !reduceMotion { try? await Task.sleep(for: .seconds(GuideMoment.duration + GuideMoment.seconds(at: 1) + 0.3)) }
-            if !Task.isCancelled { clock.hold(1) }
-        }
     }
 
-    private var howTo: some View {
-        Label("Cara gerak", systemImage: "play.fill").font(.app(15, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink)
-            .padding(.horizontal, 16).frame(minHeight: 44).background(.white, in: .capsule)
-            .shadow(color: .danger.opacity(0.1), radius: 10, y: 4)
+    /// A raised arm ends near the top, so its target stands there.
+    private var isTargetAtLine: Bool { movement.exercise == .forwardElevation && !textSize.isAccessibilitySize }
+    private var targetText: some View {
+        Text(movement.exercise.targetText(target)).font(.app(20, .semibold, relativeTo: .title3)).foregroundStyle(.action)
+    }
+
+    private var words: some View {
+        VStack(alignment: textSize.isAccessibilitySize || movement.side == .left ? .leading : .trailing, spacing: 0) {
+            if !isTargetAtLine { targetText }
+            if let last {
+                Text(movement.exercise.angleText(last)).font(.app(84, .semibold, relativeTo: .largeTitle)).tracking(-2).foregroundStyle(.ink)
+                    .padding(.vertical, -6)
+                Text(["perkiraan rata-rata set terakhir", movement.exercise.angleSide(last)].compactMap(\.self).joined(separator: ", "))
+                    .font(.app(15, .semibold, relativeTo: .subheadline)).foregroundStyle(.ink)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension Exercise {
+    /// Where the picture stands in the large scenes of the iPhone.
+    func phoneSquare(_ scene: CGSize) -> CGRect {
+        let joint = guidePoints[0], side = scene.height * (self == .externalRotation ? 0.92 : 1.05)      // its neck stands higher
+        let (pivot, x, y) = switch self {
+        case .forwardElevation: (joint.shoulder, 0.235, 0.27)
+        case .externalRotation: (joint.elbow, 0.36, 0.62)
+        case .trapeziusRow: (joint.shoulder, 0.4, 0.24)
+        }
+        return CGRect(x: scene.width * x - pivot.x * side, y: scene.height * y - pivot.y * side, width: side, height: side)
     }
 }
 
