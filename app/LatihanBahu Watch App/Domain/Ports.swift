@@ -48,6 +48,8 @@ nonisolated protocol ExerciseModel: Sendable {
 
 protocol Haptics {
     func success()
+    /// The arm came as far as the target.
+    func reachedTarget()
 }
 
 /// Messages to the iPhone. Events all arrive in order; of the states only the newest one does.

@@ -17,6 +17,10 @@ nonisolated struct MovementGuide {
     /// Negative behind the body.
     private func angle(at progress: Double) -> Int { Int((start + (end - start) * progress).rounded()) }
 
+    /// The angles as the Watch measures them: behind the body is positive, because the movement goes there.
+    var measuredStart: Double { start > 0 ? -start : start }
+    var measuredEnd: Double { abs(end) }
+
     func angleText(at progress: Double) -> String { "\(abs(angle(at: progress)))°" }
 
     /// What the angle on the screen means: where it goes, or on which side of the body the arm is.

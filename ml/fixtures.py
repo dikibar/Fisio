@@ -2,13 +2,15 @@
 
 Writes ml/fixtures/reps.json: for each case the samples (rad/s, 50 Hz) and the 0-based sample at
 which each count must happen. Writes ml/fixtures/reference.json: one made-up reference set, other sets,
-and the score each must get. No recorded data is used.
+and the score each must get. Writes ml/fixtures/angles.json: made-up arms and the angle at every
+sample. No recorded data is used.
 """
 import json
 from pathlib import Path
 
 import numpy as np
 
+from angle import measure
 from counter import RepCounter
 from data import HZ, features, windows
 from reference import ratio, score
@@ -54,6 +56,40 @@ def arm_set(n, angle, seconds, rng, order=(0, 1, 2, 3, 4, 5)):
     return (x + rng.normal(0, 0.02, x.shape)).round(4)
 
 
+def arm(exercise, side, angles, rng, crown=1, twist=0.0):
+    """A stiff arm that goes out to each of `angles` (degrees) and back: what the Watch feels, and the real angle.
+
+    World: x to the right, y ahead, z up. The palm is held between "to the body" and "to the back".
+    Another crown side turns the Watch half a turn; `twist` turns the forearm on the way out."""
+    begin = -35 if exercise == "trapezius_row" else 0
+    way = np.concatenate([np.zeros(HZ)] + [np.r_[h, h[::-1], np.zeros(10)] * (a - begin) for a in angles
+                                           for h in [(1 - np.cos(np.pi * (np.arange(65) + 0.5) / 65)) / 2]] + [np.zeros(HZ)])
+    real, out = begin + way, 1 if side == "R" else -1
+
+    def about(axis, degrees):
+        k, r = np.cross(np.eye(3), axis), np.radians(degrees)[:, None, None]
+        return np.eye(3) + np.sin(r) * k + (1 - np.cos(r)) * (k @ k)
+
+    x = np.array([0, 0, out], float)                      # the Watch's x is up the right arm and down the left
+    z = np.array([out, 1, 0]) / 2 ** 0.5
+    still = np.column_stack([crown * x, crown * np.cross(z, x), z])
+    hand = np.array([0, 0, -1.0])
+    turned = about(hand, twist * way / max(way.max(), 1)) @ still
+    if exercise == "external_rotation":
+        ahead = about(np.array([1.0, 0, 0]), np.full(len(way), 90.0))
+        pose = about(np.array([0, 0, 1.0]), -out * real) @ ahead
+        length = 0.25
+    else:
+        pose = about(np.array([1.0, 0, 0]), real if exercise == "forward_elevation" else -real)
+        length = 0.55
+    place, r = length * pose @ hand, pose @ turned
+    speed_up = np.gradient(np.gradient(place, 1 / HZ, axis=0), 1 / HZ, axis=0) / 9.81
+    a = np.einsum("nji,nj->ni", r, speed_up + [0, 0, -1])
+    step = np.einsum("nji,njk->nik", r[:-1], r[1:])
+    w = np.column_stack([step[:, 2, 1] - step[:, 1, 2], step[:, 0, 2] - step[:, 2, 0], step[:, 1, 0] - step[:, 0, 1]]) / 2 * HZ
+    return np.column_stack([a, np.r_[w, w[-1:]]]) + rng.normal(0, 0.01, (len(a), 6)), real
+
+
 # name: (reps, angle in rad, seconds per half rep)
 SETS = {"same": (12, 1.5, 1.2), "shorter": (12, 0.9, 1.2), "faster": (12, 1.5, 0.6), "too_short": (1, 1.5, 1.2)}
 OTHER = (2, 0, 1, 5, 3, 4)
@@ -82,6 +118,20 @@ def write_reference():
     print({k: v and round(v, 2) for k, v in s.items()}, f"{path.stat().st_size // 1024} KB")
 
 
+def write_angles():
+    saved = []
+    for i, (exercise, side, angles, crown, twist) in enumerate((("forward_elevation", "R", (90, 62, 110), 1, 60), ("external_rotation", "L", (45, 28, 50), -1, 0),
+                                                                 ("external_rotation", "R", (45, 30, 45), 1, 0), ("trapezius_row", "L", (25, 12, 30), 1, 0),
+                                                                 ("trapezius_row", "R", (25, 12, 30), -1, 0))):
+        x = arm(exercise, side, angles, np.random.default_rng(10 + i), crown, twist)[0].round(4)
+        now, peaks = measure(x, exercise, side)
+        assert np.abs(peaks - angles).max() < 5, (exercise, side, peaks)
+        saved.append(dict(exercise=exercise, side=side, samples=x.tolist(), now=now.round(6).tolist(), peaks=peaks.round(6).tolist()))
+    path = Path(__file__).parent / "fixtures/angles.json"
+    path.write_text(json.dumps(dict(hz=HZ, cases=saved), separators=(",", ":")) + "\n")
+    print(f"{len(saved)} arms, {path.stat().st_size // 1024} KB")
+
+
 if __name__ == "__main__":
     rng, saved = np.random.default_rng(0), []
     for name, (pieces, axis, noisy, expected) in CASES.items():
@@ -103,3 +153,4 @@ if __name__ == "__main__":
     path.write_text(json.dumps(dict(hz=HZ, cases=saved), separators=(",", ":")) + "\n")
     print(f"{len(saved)} cases, {path.stat().st_size // 1024} KB")
     write_reference()
+    write_angles()

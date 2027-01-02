@@ -14,9 +14,10 @@ import pandas as pd
 
 import final
 import own
+from angle import measure
 from counter import RepCounter
 from data import HZ, features, windows
-from fixtures import OTHER, arm_set, rest, swing
+from fixtures import OTHER, arm, arm_set, rest, swing
 from reference import ratio, score, variation
 from shortreps import heights
 from which import MARGIN
@@ -242,6 +243,33 @@ class Study(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaisesRegex(SystemExit, "commit"):
                 final.locked(Path(folder) / "limits.json")
+
+
+class Angle(unittest.TestCase):
+    """Made-up arms whose real angle is known, with the forces of the movement and sensor noise."""
+
+    def check(self, exercise, side, angles, crown=1, twist=0.0):
+        x, real = arm(exercise, side, angles, np.random.default_rng(3), crown, twist)
+        now, peaks = measure(x, exercise, side)
+        self.assertEqual(len(peaks), len(angles))
+        return now, real, peaks
+
+    def test_every_exercise_side_and_crown(self):
+        for exercise, angles in (("forward_elevation", (90, 60, 120)), ("external_rotation", (45, 30, 60)), ("trapezius_row", (25, 10, 30))):
+            for side in "LR":
+                for crown in (1, -1):
+                    with self.subTest(exercise=exercise, side=side, crown=crown):
+                        _, _, peaks = self.check(exercise, side, angles, crown)
+                        np.testing.assert_allclose(peaks, angles, atol=5)
+
+    def test_now_follows_the_arm(self):
+        for exercise in ("forward_elevation", "trapezius_row"):
+            now, real, _ = self.check(exercise, "R", (80, 80))
+            self.assertLess(np.abs(now - real)[HZ:].max(), 8, exercise)
+
+    def test_turning_the_forearm_does_not_raise_the_arm(self):
+        _, _, peaks = self.check("forward_elevation", "R", (90, 90), twist=60)
+        np.testing.assert_allclose(peaks, 90, atol=5)
 
 
 if __name__ == "__main__":

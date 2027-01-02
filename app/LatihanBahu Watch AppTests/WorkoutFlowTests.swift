@@ -49,14 +49,14 @@ final class WorkoutFlowTests {
 
     private func move(_ speed: Double, axis: SIMD3<Double> = SIMD3(0, 0, 1)) {
         time += 0.02
-        source.send(.success(MotionSample(timestamp: time, acceleration: SIMD3(0, 0, -1), rotation: axis * speed)))
+        source.send(.success(MotionSample(timestamp: time, acceleration: SIMD3(-1, 0, 0), rotation: axis * speed)))
     }
 
     /// Ten reps like those of `reps`, turning about the given axis.
     private func saveReference(_ movement: Movement, axis: SIMD3<Double>) {
         let samples = (0..<1000).map { i in
             let w = axis * 0.75 * .pi * sin(Double(i % 100) * 0.02 * .pi) * (i < 500 ? 1 : 1.02)
-            return [0, 0, -1, w.x, w.y, w.z]
+            return [-1, 0, 0, w.x, w.y, w.z]
         }
         _ = book.save(ReferenceRecording(summary: ReferenceSummary(movement: movement, recorded: day, swings: Array(repeating: 1.5, count: 10)),
                                          samples: samples))
@@ -278,6 +278,63 @@ final class WorkoutFlowTests {
         background.onExpire()
         #expect(flow.screen == .recordingBroken)
         #expect(book.references[raise]?.summary == old.summary && book.sets.isEmpty)
+    }
+
+    /// The arm hangs, goes up to `degrees` and comes back, twice as slow as `reps`.
+    private func lift(_ degrees: Double...) {
+        for top in degrees {
+            for i in 0..<100 {
+                let turn = top * .pi / 180, angle = turn * (1 - cos(Double(i) * 0.02 * .pi)) / 2, speed = turn * .pi / 2 * sin(Double(i) * 0.02 * .pi)
+                time += 0.02
+                source.send(.success(MotionSample(timestamp: time, acceleration: SIMD3(-cos(angle), sin(angle), 0), rotation: SIMD3(0, 0, speed))))
+            }
+        }
+    }
+
+    @Test func aSetKeepsTheAngleOfEveryRepAndItsTarget() async throws {
+        let flow = flow()
+        try await startSet(flow)
+        #expect(flow.targetAngle == 90, "the guide's angle while there is no reference")
+        lift(90, 90, 60)
+        try await until { flow.live.count == 3 }
+        #expect(haptics.reached == 2, "once for every rep that reaches the target")
+        flow.finish()
+        try await until { !self.book.sets.isEmpty }
+        let set = try #require(book.sets.first), angles = try #require(set.angles)
+        #expect(angles.count == 3 && zip(angles, [90, 90, 60]).allSatisfy { abs($0 - $1) < 5 }, "\(angles)")
+        #expect(set.targetAngle == 90 && set.reachedReps == 2)
+    }
+
+    @Test func theTargetIsTheAngleOfTheReference() async throws {
+        let flow = flow()
+        flow.start(.reference(raise))
+        try await until { flow.screen == .recording }
+        getReady()
+        lift(70, 70, 70, 70, 70, 70, 70, 70)
+        try await until { flow.live.count == 8 }
+        flow.finishRecording()
+        flow.saveRecording()
+        let end = try #require(book.references[raise]?.summary.endAngle)
+        #expect(abs(end - 70) <= 5)
+        flow.start(.workout(Assignment(movement: raise, target: 12, number: 1, sets: 2)))
+        #expect(flow.targetAngle == end)
+    }
+
+    @Test func aContinuedSetKeepsItsEarlierAngles() async throws {
+        let flow = flow()
+        try await startSet(flow)
+        lift(90, 90)
+        try await until { flow.live.count == 2 }
+        background.onExpire()
+        #expect(flow.screen == .interrupted)
+        flow.continueInterrupted()
+        try await until { flow.screen == .counting }
+        getReady()
+        lift(60)
+        try await until { flow.live.count == 3 }
+        flow.finish()
+        try await until { !self.book.sets.isEmpty }
+        #expect(book.sets.first?.angles?.count == 3)
     }
 
     @Test func aFailedRecordingCanBeLeft() async throws {
@@ -513,5 +570,7 @@ final class WorkoutFlowTests {
 @MainActor
 private final class FakeHaptics: Haptics {
     private(set) var count = 0
+    private(set) var reached = 0
     func success() { count += 1 }
+    func reachedTarget() { reached += 1 }
 }

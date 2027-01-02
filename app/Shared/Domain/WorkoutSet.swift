@@ -27,10 +27,20 @@ nonisolated struct WorkoutSet: Codable, Equatable, Identifiable {
     /// How far the set is from the reference, where 1 is as far as the reference is from itself. Nil when it was not
     /// compared, and for sets from before this was kept.
     var distance: Double?
+    /// The furthest angle of each rep in degrees, as the wrist felt it. Nil for sets from before this was kept.
+    var angles: [Double]?
+    /// The angle to reach in this set.
+    var targetAngle: Double?
     var methodVersion = Method.version
     var revision = 0
 
     var reps: Int { corrected ?? counted }
+
+    func reaches(_ angle: Double) -> Bool { targetAngle.map { angle >= $0 - Method.angleSlack } ?? false }
+    /// Reps that came as far as the target, or nil without angles.
+    var reachedReps: Int? { targetAngle == nil ? nil : angles?.count(where: reaches) }
+    /// Mean of the furthest angles.
+    var meanAngle: Double? { angles.flatMap { $0.isEmpty ? nil : $0.reduce(0, +) / Double($0.count) } }
 
     /// Distance for a drawing: 0 is as close as a set gets, 1 is the limit. The saved outcome decides the
     /// side of the limit, because the limit may change later.
@@ -53,8 +63,12 @@ nonisolated struct ReferenceSummary: Codable, Equatable, Identifiable {
     let movement: Movement
     let recorded: Date
     let swings: [Double]
+    /// The furthest angle of each rep in degrees. Nil for references from before this was kept.
+    var angles: [Double]?
 
     var reps: Int { swings.count }
+    /// The target for later sets. An arm that hardly moved does not make one.
+    var endAngle: Double? { angles?.median.flatMap { $0 >= 10 ? $0.rounded() : nil } }
     var usualSwing: Double { swings.median ?? 0 }
     var heights: [Double] { usualSwing > 0 ? swings.map { $0 / usualSwing } : [] }
 }
@@ -78,6 +92,9 @@ nonisolated enum Method {
     static let referenceReps = 8
     static let referenceSeconds = 10.0
     static let longestGap = 0.2
+    /// A rep this close to the target counts as there. In SPAR a rep is usually 2 to 5 degrees from the others of its set.
+    /// shortcut: never compared with a known angle on a real arm; replace after that test.
+    static let angleSlack = 5.0
 }
 
 /// Where the shorter reps are in a set.

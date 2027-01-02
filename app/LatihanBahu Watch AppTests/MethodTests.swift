@@ -37,6 +37,27 @@ struct MethodTests {
         }
     }
 
+    private struct Angles: Decodable {
+        struct Case: Decodable { let exercise: Exercise, side: String, samples: [[Double]], now: [Double], peaks: [Double] }
+        let cases: [Case]
+    }
+
+    @Test func readsTheSameAnglesAsPython() throws {
+        let cases = try fixture("angles", Angles.self).cases
+        #expect(cases.count == 5)
+        for example in cases {
+            var counter = RepCounter(), arm = ArmAngle(Movement(exercise: example.exercise, side: example.side == "L" ? .left : .right))
+            let now = example.samples.map { row in
+                let w = SIMD3(row[3], row[4], row[5])
+                let counted = counter.add(w)
+                return arm.add(SIMD3(row[0], row[1], row[2]), w, counter: counter, counted: counted)
+            }
+            let furthest = zip(now, example.now).map { abs($0 - $1) }.max() ?? .infinity
+            #expect(furthest < 1e-5, "\(example.exercise) \(example.side)")
+            #expect(arm.peaks.count == example.peaks.count && zip(arm.peaks, example.peaks).allSatisfy { abs($0 - $1) < 1e-5 })
+        }
+    }
+
     @Test func scoresLikePython() throws {
         let fixture = try fixture("reference", References.self)
         #expect(fixture.cases.count == 5)

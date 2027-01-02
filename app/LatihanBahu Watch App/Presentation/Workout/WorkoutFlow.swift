@@ -50,6 +50,8 @@ final class WorkoutFlow {
     private var doubtful: (set: WorkoutSet, samples: [[Double]])?
     private var recorded: ReferenceRecording?
     @ObservationIgnored private var saidEnough = false
+    /// This rep already came as far as the target.
+    @ObservationIgnored private var hasReached = false
     @ObservationIgnored private var waiting: Task<Void, Error>?
 
     init(live: LiveSet, book: TrainingBook, sensorIsAvailable: @escaping () -> Bool, haptics: Haptics,
@@ -73,6 +75,12 @@ final class WorkoutFlow {
     var hasEnoughForReference: Bool { live.count >= Method.referenceReps && live.seconds >= Method.referenceSeconds }
     var interruptedReps: Int { draft?.counted ?? 0 }
     var isAllDone: Bool { book.plan?.items.allSatisfy { Assignment.next(for: $0, doneToday: today) == nil } ?? false }
+    /// The person's own reference decides; the guide only helps until there is one.
+    var targetAngle: Double { job.map { targetAngle($0.movement) } ?? 90 }
+    func targetAngle(_ movement: Movement) -> Double {
+        book.references[movement]?.summary.endAngle ?? movement.exercise.guide.measuredEnd
+    }
+    var isAtTarget: Bool { live.angle >= targetAngle - Method.angleSlack }
     var recordedReps: Int { recorded?.summary.reps ?? live.count }
 
     /// True while a set is running.
@@ -196,14 +204,15 @@ final class WorkoutFlow {
         saidEnough = false
         recorded = nil
         if case .workout(let assignment) = job {
-            draft = WorkoutSet(movement: assignment.movement, start: now(), end: now(), target: assignment.target, counted: 0, swings: [])
+            draft = WorkoutSet(movement: assignment.movement, start: now(), end: now(), target: assignment.target, counted: 0, swings: [],
+                               angles: [], targetAngle: targetAngle)
         }
-        run(continuing: [])
+        run()
     }
 
     func continueInterrupted() {
         guard !isLive else { return }
-        run(continuing: draft?.swings ?? [])
+        run(continuing: draft)
     }
 
     func askToEnd() {
@@ -223,7 +232,7 @@ final class WorkoutFlow {
         let signal = live.end()
         guard var set = draft else { return goHome() }
         if !wasInterrupted {
-            set.swings = signal.swings
+            (set.swings, set.angles) = (signal.swings, signal.angles)
             set.counted = signal.swings.count
             set.end = now()
         }
@@ -277,6 +286,7 @@ final class WorkoutFlow {
         var set = WorkoutSet(movement: read, start: old.start, end: old.end, target: target, counted: old.counted, swings: old.swings)
         set.referenceID = reference?.summary.id
         set.referenceSwing = reference?.summary.usualSwing
+        (set.angles, set.targetAngle) = (ArmAngle.peaks(doubtful.samples, read), targetAngle(read))
         (set.outcome, set.distance) = Self.outcome(doubtful.samples, reference)
         job = .workout(Assignment(movement: read, target: target, number: today.count { $0.movement == read } + 1, sets: item.sets))
         save(set)
@@ -311,7 +321,7 @@ final class WorkoutFlow {
         guard screen == .recording, case .reference(let movement) = job else { return }
         let signal = live.end()
         guard signal.isWhole else { return screen = .recordingBroken }
-        recorded = ReferenceRecording(summary: ReferenceSummary(movement: movement, recorded: now(), swings: signal.swings),
+        recorded = ReferenceRecording(summary: ReferenceSummary(movement: movement, recorded: now(), swings: signal.swings, angles: signal.angles),
                                       samples: signal.samples)
         screen = .review
     }
@@ -355,10 +365,12 @@ final class WorkoutFlow {
     /// Nil when the plan does not train this arm.
     private func target(_ movement: Movement) -> Int? { item(movement.exercise)?[movement.side] }
 
-    private func run(continuing earlier: [Double]) {
+    private func run(continuing earlier: WorkoutSet? = nil) {
+        guard let movement = job?.movement else { return goHome() }
         waiting?.cancel()
         screen = .countdown
-        live.begin(continuing: earlier)
+        hasReached = false
+        live.begin(movement, continuing: earlier?.swings ?? [], angles: earlier?.angles ?? [])
         guard screen == .countdown else { return }  // the sensor failed at once
         waiting = Task { [pause] in
             for n in stride(from: Int(RepWriter.getReadySeconds), to: 0, by: -1) {
@@ -372,7 +384,12 @@ final class WorkoutFlow {
 
     private func liveChanged(_ change: LiveSet.Change) {
         switch change {
+        case .moved:
+            guard case .workout = job, isAtTarget, !hasReached else { return }
+            hasReached = true
+            haptics.reachedTarget()
         case .rep:
+            hasReached = false
             book.report(.working)
             guard case .workout(let assignment) = job else { return checkEnough() }
             keepDraft()
@@ -418,7 +435,7 @@ final class WorkoutFlow {
 
     private func keepDraft() {
         guard var set = draft else { return }
-        set.swings = live.swings
+        (set.swings, set.angles) = (live.swings, live.angles.count == live.count ? live.angles : nil)
         set.counted = live.count
         set.end = now()
         draft = set
